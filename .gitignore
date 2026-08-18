@@ -1,0 +1,27 @@
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Laravel (backend/)
+backend/vendor/
+backend/storage/*.key
+backend/bootstrap/cache/*
+backend/.phpunit.result.cache
+
+# React/Node (frontend/)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python (matchmaking/)
+matchmaking/venv/
+matchmaking/__pycache__/
+matchmaking/*.pyc
+matchmaking/.pytest_cache/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
