@@ -34,7 +34,7 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             return response()->json([
-                'message' => 'Credenciais invalidas.',
+                'message' => 'Credenciais inválidas.',
             ], 401);
         }
 
