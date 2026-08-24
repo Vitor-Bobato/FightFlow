@@ -1,20 +1,19 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import Home from './pages/Home'
+import Cadastro from './pages/Cadastro'
+import Login from './pages/Login'
+import RecuperarSenha from './pages/RecuperarSenha'
+import RedefinirSenha from './pages/RedefinirSenha'
 
 function App() {
-  const [status, setStatus] = useState('carregando...')
-
-  useEffect(() => {
-    fetch('http://localhost:8000/api/test')
-      .then((res) => res.json())
-      .then((data) => setStatus(data.message))
-      .catch((err) => setStatus('erro: ' + err.message))
-  }, [])
-
   return (
-    <div>
-      <h1>FightFlow</h1>
-      <p>Status do backend: {status}</p>
-    </div>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/cadastro" element={<Cadastro />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+      <Route path="/reset-password" element={<RedefinirSenha />} />
+    </Routes>
   )
 }
 
