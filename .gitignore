@@ -20,6 +20,11 @@ matchmaking/__pycache__/
 matchmaking/*.pyc
 matchmaking/.pytest_cache/
 
+# Documentação viva (mantida fora do histórico do repositório, por decisão do Vitor)
+docs/
+CLAUDE.md
+SYNC-PENDENTE.md
+
 # Editor / SO
 .vscode/
 .idea/
