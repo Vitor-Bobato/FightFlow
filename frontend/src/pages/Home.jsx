@@ -9,6 +9,11 @@ export default function Home() {
       <div>
         <h1>FightFlow</h1>
         <p>Logado como {user.name} ({user.tipo_conta})</p>
+        {user.tipo_conta === 'organizador' && (
+          <p>
+            <Link to="/dashboard">Meus eventos</Link>
+          </p>
+        )}
         <button onClick={logout}>Sair</button>
       </div>
     )

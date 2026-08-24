@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoriaPesoController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\ModalidadeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/test', function () {
@@ -16,4 +18,6 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::apiResource('eventos', EventoController::class);
+    Route::get('/modalidades', [ModalidadeController::class, 'index']);
+    Route::get('/categorias-peso', [CategoriaPesoController::class, 'index']);
 });

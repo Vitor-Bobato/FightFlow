@@ -28,4 +28,13 @@ export const api = {
   logout: (token) => request('/logout', { method: 'POST', token }),
   forgotPassword: (payload) => request('/forgot-password', { method: 'POST', body: payload }),
   resetPassword: (payload) => request('/reset-password', { method: 'POST', body: payload }),
+
+  listarEventos: (token) => request('/eventos', { token }),
+  buscarEvento: (id, token) => request(`/eventos/${id}`, { token }),
+  criarEvento: (payload, token) => request('/eventos', { method: 'POST', body: payload, token }),
+  atualizarEvento: (id, payload, token) => request(`/eventos/${id}`, { method: 'PUT', body: payload, token }),
+  excluirEvento: (id, token) => request(`/eventos/${id}`, { method: 'DELETE', token }),
+
+  listarModalidades: (token) => request('/modalidades', { token }),
+  listarCategoriasPeso: (token) => request('/categorias-peso', { token }),
 }

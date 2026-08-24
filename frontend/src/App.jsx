@@ -4,6 +4,9 @@ import Cadastro from './pages/Cadastro'
 import Login from './pages/Login'
 import RecuperarSenha from './pages/RecuperarSenha'
 import RedefinirSenha from './pages/RedefinirSenha'
+import Dashboard from './pages/Dashboard'
+import CriarEvento from './pages/CriarEvento'
+import EditarEvento from './pages/EditarEvento'
 
 function App() {
   return (
@@ -13,6 +16,9 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/recuperar-senha" element={<RecuperarSenha />} />
       <Route path="/reset-password" element={<RedefinirSenha />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/eventos/novo" element={<CriarEvento />} />
+      <Route path="/eventos/:id/editar" element={<EditarEvento />} />
     </Routes>
   )
 }
