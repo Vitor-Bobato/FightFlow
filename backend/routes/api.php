@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaPesoController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\EventoPublicoController;
 use App\Http\Controllers\ModalidadeController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,10 +15,11 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+Route::get('/eventos-publicos', [EventoPublicoController::class, 'index']);
+Route::get('/modalidades', [ModalidadeController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::apiResource('eventos', EventoController::class);
-    Route::get('/modalidades', [ModalidadeController::class, 'index']);
     Route::get('/categorias-peso', [CategoriaPesoController::class, 'index']);
 });

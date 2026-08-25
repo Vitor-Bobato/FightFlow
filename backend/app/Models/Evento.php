@@ -3,15 +3,17 @@
 namespace App\Models;
 
 use App\Enums\StatusEvento;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Evento extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'eventos';
 
@@ -26,6 +28,9 @@ class Evento extends Model
         'limite_vagas',
         'taxa_inscricao',
         'status',
+        'telefone_evento',
+        'email_evento',
+        'redes_sociais_evento',
     ];
 
     protected function casts(): array
@@ -67,5 +72,32 @@ class Evento extends Model
     {
         return $this->status === StatusEvento::Publicado
             && now()->between($this->inscricoes_inicio, $this->inscricoes_fim);
+    }
+
+    /**
+     * "Encerrado" é calculado (RF06), não um status gravado: cancelado ou com
+     * data_inicio já no passado. Independente do selo de inscricoesAbertas().
+     */
+    public function estaEncerrado(): bool
+    {
+        return $this->status === StatusEvento::Cancelado
+            || ($this->status === StatusEvento::Publicado && $this->data_inicio->lt(now()->startOfDay()));
+    }
+
+    public function scopeAtivos(Builder $query): Builder
+    {
+        return $query->where('status', StatusEvento::Publicado)
+            ->whereDate('data_inicio', '>=', now()->toDateString());
+    }
+
+    public function scopeEncerrados(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query) {
+            $query->where('status', StatusEvento::Cancelado)
+                ->orWhere(function (Builder $query) {
+                    $query->where('status', StatusEvento::Publicado)
+                        ->whereDate('data_inicio', '<', now()->toDateString());
+                });
+        });
     }
 }
