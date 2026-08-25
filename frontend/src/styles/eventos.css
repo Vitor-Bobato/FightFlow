@@ -64,6 +64,41 @@
   color: #c0392b;
 }
 
+.badge-inscricao {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin: 0.3rem 0;
+}
+
+.badge-inscricao.aberta {
+  background: #eafaf1;
+  color: #1e7e34;
+}
+
+.badge-inscricao.encerrada {
+  background: #eee;
+  color: #555;
+}
+
+.painel-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.painel-filtros .form-field {
+  margin-bottom: 0;
+  min-width: 160px;
+  flex: 1;
+}
+
 .acoes-card {
   display: flex;
   gap: 0.5rem;

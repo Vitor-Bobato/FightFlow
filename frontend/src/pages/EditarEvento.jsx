@@ -38,6 +38,9 @@ export default function EditarEvento() {
           limite_vagas: evento.limite_vagas ?? '',
           taxa_inscricao: evento.taxa_inscricao ?? '',
           status: evento.status,
+          telefone_evento: evento.telefone_evento || '',
+          email_evento: evento.email_evento || '',
+          redes_sociais_evento: evento.redes_sociais_evento || '',
           modalidade_ids: evento.modalidades.map((m) => m.id),
           categoria_peso_ids: evento.categorias_peso.map((c) => c.id),
         })

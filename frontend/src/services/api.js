@@ -37,4 +37,11 @@ export const api = {
 
   listarModalidades: (token) => request('/modalidades', { token }),
   listarCategoriasPeso: (token) => request('/categorias-peso', { token }),
+
+  listarEventosPublicos: (filtros = {}) => {
+    const query = new URLSearchParams(
+      Object.fromEntries(Object.entries(filtros).filter(([, valor]) => valor))
+    ).toString()
+    return request(`/eventos-publicos${query ? `?${query}` : ''}`)
+  },
 }

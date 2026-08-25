@@ -14,6 +14,9 @@ const CAMPOS_INICIAIS = {
   limite_vagas: '',
   taxa_inscricao: '',
   status: 'rascunho',
+  telefone_evento: '',
+  email_evento: '',
+  redes_sociais_evento: '',
   modalidade_ids: [],
   categoria_peso_ids: [],
 }
@@ -170,6 +173,46 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
           <option value="cancelado">Cancelado</option>
         </select>
         {erroDoCampo('status') && <span className="field-error">{erroDoCampo('status')}</span>}
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="telefone_evento">Telefone de contato do evento</label>
+        <input
+          id="telefone_evento"
+          type="text"
+          placeholder="(42) 99999-0000"
+          value={campos.telefone_evento}
+          onChange={(e) => atualizarCampo('telefone_evento', e.target.value)}
+          required
+        />
+        {erroDoCampo('telefone_evento') && (
+          <span className="field-error">{erroDoCampo('telefone_evento')}</span>
+        )}
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="email_evento">E-mail de contato do evento (opcional)</label>
+        <input
+          id="email_evento"
+          type="email"
+          value={campos.email_evento || ''}
+          onChange={(e) => atualizarCampo('email_evento', e.target.value)}
+        />
+        {erroDoCampo('email_evento') && <span className="field-error">{erroDoCampo('email_evento')}</span>}
+      </div>
+
+      <div className="form-field">
+        <label htmlFor="redes_sociais_evento">Rede social do evento (opcional)</label>
+        <input
+          id="redes_sociais_evento"
+          type="text"
+          placeholder="https://instagram.com/seu-evento"
+          value={campos.redes_sociais_evento || ''}
+          onChange={(e) => atualizarCampo('redes_sociais_evento', e.target.value)}
+        />
+        {erroDoCampo('redes_sociais_evento') && (
+          <span className="field-error">{erroDoCampo('redes_sociais_evento')}</span>
+        )}
       </div>
 
       <div className="form-field">
