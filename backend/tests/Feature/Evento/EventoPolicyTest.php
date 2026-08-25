@@ -43,6 +43,7 @@ class EventoPolicyTest extends TestCase
                 'inscricoes_inicio' => now()->addWeek()->toDateTimeString(),
                 'inscricoes_fim' => now()->addWeeks(2)->toDateTimeString(),
                 'modalidade_ids' => [$modalidade->id],
+                'telefone_evento' => '(42) 99999-0000',
             ]);
 
         $response->assertForbidden();

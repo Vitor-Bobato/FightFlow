@@ -27,7 +27,7 @@ class EventoValidationTest extends TestCase
 
         $response->assertUnprocessable()
             ->assertJsonValidationErrors([
-                'nome', 'local', 'data_inicio', 'inscricoes_inicio', 'inscricoes_fim', 'modalidade_ids',
+                'nome', 'local', 'data_inicio', 'inscricoes_inicio', 'inscricoes_fim', 'modalidade_ids', 'telefone_evento',
             ]);
     }
 

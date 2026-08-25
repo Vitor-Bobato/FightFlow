@@ -34,6 +34,7 @@ class EventoCrudTest extends TestCase
             'limite_vagas' => 32,
             'taxa_inscricao' => 50,
             'modalidade_ids' => [$modalidade->id],
+            'telefone_evento' => '(42) 99999-0000',
         ], $sobrescreve);
     }
 
@@ -144,6 +145,6 @@ class EventoCrudTest extends TestCase
 
         $response->assertNoContent();
 
-        $this->assertDatabaseMissing('eventos', ['id' => $evento->id]);
+        $this->assertSoftDeleted('eventos', ['id' => $evento->id]);
     }
 }

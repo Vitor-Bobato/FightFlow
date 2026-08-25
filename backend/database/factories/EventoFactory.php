@@ -31,6 +31,9 @@ class EventoFactory extends Factory
             'limite_vagas' => fake()->numberBetween(10, 100),
             'taxa_inscricao' => fake()->randomFloat(2, 0, 200),
             'status' => StatusEvento::Publicado,
+            'telefone_evento' => fake()->phoneNumber(),
+            'email_evento' => null,
+            'redes_sociais_evento' => null,
         ];
     }
 }
