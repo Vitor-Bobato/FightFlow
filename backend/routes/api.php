@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AtletaVinculadoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaPesoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoPublicoController;
+use App\Http\Controllers\InscricaoController;
 use App\Http\Controllers\ModalidadeController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +24,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::apiResource('eventos', EventoController::class);
     Route::get('/categorias-peso', [CategoriaPesoController::class, 'index']);
+
+    Route::get('/atletas-vinculados', [AtletaVinculadoController::class, 'index']);
+    Route::post('/eventos/{evento}/inscricoes', [InscricaoController::class, 'store']);
+    Route::get('/eventos/{evento}/inscricoes', [InscricaoController::class, 'verInscricoesDoEvento']);
+    Route::get('/minhas-inscricoes', [InscricaoController::class, 'minhas']);
+    Route::patch('/inscricoes/{inscricao}/cancelar', [InscricaoController::class, 'cancelar']);
+    Route::patch('/inscricoes/{inscricao}/pagamento', [InscricaoController::class, 'confirmarPagamento']);
 });

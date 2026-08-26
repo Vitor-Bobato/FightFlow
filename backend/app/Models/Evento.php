@@ -64,6 +64,11 @@ class Evento extends Model
         return $this->hasMany(CategoriaPeso::class, 'evento_personalizado_id');
     }
 
+    public function inscricoes(): HasMany
+    {
+        return $this->hasMany(Inscricao::class);
+    }
+
     /**
      * Inscrição aberta considerando só status e janela de datas.
      * Não checa limite_vagas ainda, depende da tabela de inscrições do RF07.

@@ -32,4 +32,9 @@ class EventoPolicy
     {
         return $user->id === $evento->organizador_id;
     }
+
+    public function verInscricoes(User $user, Evento $evento): bool
+    {
+        return $user->id === $evento->organizador_id;
+    }
 }

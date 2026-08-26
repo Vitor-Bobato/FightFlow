@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Sexo;
 use App\Enums\TipoConta;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -21,6 +21,7 @@ class User extends Authenticatable
         'cpf',
         'telefone',
         'data_nascimento',
+        'sexo',
     ];
 
     protected $hidden = [
@@ -35,18 +36,21 @@ class User extends Authenticatable
             'password' => 'hashed',
             'tipo_conta' => TipoConta::class,
             'data_nascimento' => 'date',
+            'sexo' => Sexo::class,
         ];
     }
 
     public function atletas()
     {
         return $this->belongsToMany(User::class, 'responsavel_atleta', 'responsavel_id', 'atleta_id')
-            ->withTimestamps();
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
     }
 
     public function responsaveis()
     {
         return $this->belongsToMany(User::class, 'responsavel_atleta', 'atleta_id', 'responsavel_id')
-            ->withTimestamps();
+            ->withTimestamps()
+            ->wherePivotNull('deleted_at');
     }
 }

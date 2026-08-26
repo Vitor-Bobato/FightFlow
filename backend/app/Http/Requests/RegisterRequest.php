@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\Sexo;
 use App\Enums\TipoConta;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -23,7 +24,15 @@ class RegisterRequest extends FormRequest
             'tipo_conta' => ['required', Rule::enum(TipoConta::class)],
             'cpf' => ['required', 'string', 'max:14', 'unique:users,cpf'],
             'telefone' => ['nullable', 'string', 'max:20'],
-            'data_nascimento' => ['required', 'date', 'before:today'],
+            'data_nascimento' => ['required', 'date', 'before_or_equal:-18 years'],
+            'sexo' => ['required', Rule::enum(Sexo::class)],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'data_nascimento.before_or_equal' => 'É necessário ter no mínimo 18 anos.',
         ];
     }
 }
