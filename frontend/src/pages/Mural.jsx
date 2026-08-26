@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import ModalInscricao from '../components/ModalInscricao'
 import '../styles/forms.css'
 import '../styles/eventos.css'
+
+const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
+const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
 
 function formatarData(valorIso) {
   if (!valorIso) return ''
@@ -11,17 +15,30 @@ function formatarData(valorIso) {
 }
 
 export default function Mural() {
-  const { token } = useAuth()
+  const { user, token } = useAuth()
 
   const [eventos, setEventos] = useState([])
   const [modalidades, setModalidades] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [filtros, setFiltros] = useState({ modalidade_id: '', data: '', status: 'ativo' })
+  const [eventoInscricao, setEventoInscricao] = useState(null)
+  const [toast, setToast] = useState(null)
+  const [atletasVinculados, setAtletasVinculados] = useState([])
+
+  const compete = user && TIPOS_QUE_COMPETEM.includes(user.tipo_conta)
+  const gerenciaAtletas = user && TIPOS_COM_ATLETAS.includes(user.tipo_conta)
+  const podeInscrever = compete || (gerenciaAtletas && atletasVinculados.length > 0)
 
   useEffect(() => {
     api.listarModalidades().then(setModalidades).catch(() => setModalidades([]))
   }, [])
+
+  useEffect(() => {
+    if (token && TIPOS_COM_ATLETAS.includes(user?.tipo_conta)) {
+      api.atletasVinculados(token).then(setAtletasVinculados).catch(() => setAtletasVinculados([]))
+    }
+  }, [token, user?.tipo_conta])
 
   useEffect(() => {
     api
@@ -31,14 +48,38 @@ export default function Mural() {
       .finally(() => setCarregando(false))
   }, [filtros])
 
+  useEffect(() => {
+    if (!toast) return
+    const temporizador = setTimeout(() => setToast(null), 3500)
+    return () => clearTimeout(temporizador)
+  }, [toast])
+
   function atualizarFiltro(nome, valor) {
     setFiltros((prev) => ({ ...prev, [nome]: valor }))
   }
 
+  function aoConcluirInscricao(inscricao) {
+    setEventoInscricao(null)
+    setToast({
+      tipo: 'sucesso',
+      texto:
+        inscricao.status === 'confirmada'
+          ? 'Inscrição confirmada!'
+          : 'Inscrição registrada. Aguardando o organizador confirmar o pagamento.',
+    })
+  }
+
   return (
     <div className="pagina-eventos">
+      {toast && <div className={`toast ${toast.tipo}`}>{toast.texto}</div>}
+
       <div className="cabecalho-dashboard">
         <h1>Mural de eventos</h1>
+        {(compete || gerenciaAtletas) && (
+          <Link to="/minhas-inscricoes">
+            <button type="button">Minhas inscrições</button>
+          </Link>
+        )}
       </div>
 
       <div className="painel-filtros">
@@ -114,19 +155,36 @@ export default function Mural() {
               )}
             </div>
             <div className="acoes-card">
-              {token ? (
-                <button type="button" disabled title="Inscrição chega com o RF07">
-                  Inscrever-se
-                </button>
-              ) : (
+              {!token && (
                 <Link to="/login">
                   <button type="button">Inscrever-se</button>
                 </Link>
+              )}
+              {token && podeInscrever && evento.inscricoes_abertas && (
+                <button type="button" onClick={() => setEventoInscricao(evento)}>
+                  Inscrever-se
+                </button>
+              )}
+              {token && podeInscrever && !evento.inscricoes_abertas && (
+                <button type="button" disabled>
+                  Inscrições encerradas
+                </button>
               )}
             </div>
           </div>
         ))}
       </div>
+
+      {eventoInscricao && (
+        <ModalInscricao
+          evento={eventoInscricao}
+          user={user}
+          token={token}
+          atletasVinculados={atletasVinculados}
+          onFechar={() => setEventoInscricao(null)}
+          onSucesso={aoConcluirInscricao}
+        />
+      )}
     </div>
   )
 }

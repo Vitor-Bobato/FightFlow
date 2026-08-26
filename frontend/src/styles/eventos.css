@@ -64,6 +64,21 @@
   color: #c0392b;
 }
 
+.badge-status.pendente {
+  background: #fff4e5;
+  color: #b26a00;
+}
+
+.badge-status.confirmada {
+  background: #eafaf1;
+  color: #1e7e34;
+}
+
+.badge-status.cancelada {
+  background: #fdecea;
+  color: #c0392b;
+}
+
 .badge-inscricao {
   display: inline-block;
   padding: 0.2rem 0.6rem;
@@ -201,4 +216,105 @@
   background: #c0392b;
   color: #fff;
   border-color: #c0392b;
+}
+
+.modal-form {
+  background: #fff;
+  color: #08060d;
+  padding: 1.5rem;
+  border-radius: 8px;
+  max-width: 460px;
+  width: 100%;
+  margin: 1rem;
+  text-align: left;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-form h2 {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.modal-form textarea {
+  padding: 0.5rem;
+  border: 1px solid #999;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal-form .acoes-modal {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.modal-form button {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: 1px solid #999;
+  background: #fff;
+  cursor: pointer;
+}
+
+.modal-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-form .botao-confirmar {
+  background: #1e7e34;
+  color: #fff;
+  border-color: #1e7e34;
+}
+
+.termo-aptidao {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.termo-aptidao p {
+  margin: 0 0 0.6rem;
+}
+
+.termo-aptidao label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-weight: normal;
+}
+
+.aviso-taxa {
+  font-size: 0.85rem;
+  color: #b26a00;
+}
+
+.aviso-cancelamento,
+.aviso-cancelamento-organizador {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.aviso-cancelamento {
+  background: #f4f4f4;
+  color: #555;
+}
+
+.aviso-cancelamento-organizador {
+  background: #fdecea;
+  color: #c0392b;
+  border: 1px solid #f5c6cb;
+}
+
+.aviso-cancelamento p,
+.aviso-cancelamento-organizador p {
+  margin: 0;
 }

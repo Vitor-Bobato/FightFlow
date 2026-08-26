@@ -19,6 +19,7 @@ const CAMPOS_INICIAIS = {
   cpf: '',
   telefone: '',
   data_nascimento: '',
+  sexo: '',
 }
 
 export default function Cadastro() {
@@ -141,6 +142,21 @@ export default function Cadastro() {
           {erroDoCampo('data_nascimento') && (
             <span className="field-error">{erroDoCampo('data_nascimento')}</span>
           )}
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="sexo">Sexo</label>
+          <select
+            id="sexo"
+            value={campos.sexo}
+            onChange={(e) => atualizarCampo('sexo', e.target.value)}
+            required
+          >
+            <option value="" disabled>Selecione</option>
+            <option value="masculino">Masculino</option>
+            <option value="feminino">Feminino</option>
+          </select>
+          {erroDoCampo('sexo') && <span className="field-error">{erroDoCampo('sexo')}</span>}
         </div>
 
         <div className="form-field">

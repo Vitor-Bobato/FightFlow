@@ -38,6 +38,13 @@ export const api = {
   listarModalidades: (token) => request('/modalidades', { token }),
   listarCategoriasPeso: (token) => request('/categorias-peso', { token }),
 
+  atletasVinculados: (token) => request('/atletas-vinculados', { token }),
+  criarInscricao: (eventoId, payload, token) =>
+    request(`/eventos/${eventoId}/inscricoes`, { method: 'POST', body: payload, token }),
+  minhasInscricoes: (token) => request('/minhas-inscricoes', { token }),
+  cancelarInscricao: (id, payload, token) =>
+    request(`/inscricoes/${id}/cancelar`, { method: 'PATCH', body: payload, token }),
+
   listarEventosPublicos: (filtros = {}) => {
     const query = new URLSearchParams(
       Object.fromEntries(Object.entries(filtros).filter(([, valor]) => valor))

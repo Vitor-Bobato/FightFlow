@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import CriarEvento from './pages/CriarEvento'
 import EditarEvento from './pages/EditarEvento'
 import Mural from './pages/Mural'
+import MinhasInscricoes from './pages/MinhasInscricoes'
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
       <Route path="/eventos/novo" element={<CriarEvento />} />
       <Route path="/eventos/:id/editar" element={<EditarEvento />} />
       <Route path="/mural" element={<Mural />} />
+      <Route path="/minhas-inscricoes" element={<MinhasInscricoes />} />
     </Routes>
   )
 }
