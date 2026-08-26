@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Sexo;
 use App\Enums\TipoConta;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -34,7 +35,8 @@ class UserFactory extends Factory
             'tipo_conta' => TipoConta::Competidor,
             'cpf' => fake()->unique()->numerify('###########'),
             'telefone' => fake()->numerify('###########'),
-            'data_nascimento' => fake()->dateTimeBetween('-60 years', '-16 years')->format('Y-m-d'),
+            'data_nascimento' => fake()->dateTimeBetween('-60 years', '-19 years')->format('Y-m-d'),
+            'sexo' => fake()->randomElement(Sexo::cases()),
         ];
     }
 

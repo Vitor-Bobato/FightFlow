@@ -33,6 +33,7 @@ class RegisterTest extends TestCase
             'cpf' => fake()->numerify('###########'),
             'telefone' => '45999999999',
             'data_nascimento' => '2000-01-01',
+            'sexo' => 'masculino',
         ];
 
         $response = $this->postJson('/api/register', $payload);
@@ -109,6 +110,56 @@ class RegisterTest extends TestCase
         $response = $this->postJson('/api/register', []);
 
         $response->assertUnprocessable()
-            ->assertJsonValidationErrors(['name', 'email', 'password', 'tipo_conta', 'cpf', 'data_nascimento']);
+            ->assertJsonValidationErrors(['name', 'email', 'password', 'tipo_conta', 'cpf', 'data_nascimento', 'sexo']);
+    }
+
+    public function test_nao_registra_menor_de_18_anos(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'Menor de Idade',
+            'email' => 'menor@fightflow.com',
+            'password' => 'SenhaForte123!',
+            'password_confirmation' => 'SenhaForte123!',
+            'tipo_conta' => 'competidor',
+            'cpf' => fake()->numerify('###########'),
+            'data_nascimento' => now()->subYears(17)->format('Y-m-d'),
+            'sexo' => 'feminino',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['data_nascimento']);
+    }
+
+    public function test_registra_com_exatamente_18_anos(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'Recem Maior',
+            'email' => 'dezoito@fightflow.com',
+            'password' => 'SenhaForte123!',
+            'password_confirmation' => 'SenhaForte123!',
+            'tipo_conta' => 'competidor',
+            'cpf' => fake()->numerify('###########'),
+            'data_nascimento' => now()->subYears(18)->format('Y-m-d'),
+            'sexo' => 'masculino',
+        ]);
+
+        $response->assertCreated();
+    }
+
+    public function test_nao_registra_com_sexo_invalido(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'Usuario Teste',
+            'email' => 'sexoinvalido@fightflow.com',
+            'password' => 'SenhaForte123!',
+            'password_confirmation' => 'SenhaForte123!',
+            'tipo_conta' => 'competidor',
+            'cpf' => fake()->numerify('###########'),
+            'data_nascimento' => '2000-01-01',
+            'sexo' => 'outro',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['sexo']);
     }
 }
