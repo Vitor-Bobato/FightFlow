@@ -41,7 +41,7 @@ class EventoPublicoTest extends TestCase
         Evento::factory()->create(['status' => 'publicado', 'data_inicio' => now()->addWeeks(2)]);
         $eventoDistante = Evento::factory()->create(['status' => 'publicado', 'data_inicio' => now()->addWeeks(6)]);
 
-        $this->getJson('/api/eventos-publicos?data=' . now()->addWeeks(4)->toDateString())
+        $this->getJson('/api/eventos-publicos?data='.now()->addWeeks(4)->toDateString())
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $eventoDistante->id);
@@ -85,7 +85,7 @@ class EventoPublicoTest extends TestCase
         $eventoDataErrada->modalidades()->attach($muayThai->id);
 
         $this->getJson(
-            "/api/eventos-publicos?modalidade_id={$muayThai->id}&data=" . now()->addWeeks(2)->toDateString()
+            "/api/eventos-publicos?modalidade_id={$muayThai->id}&data=".now()->addWeeks(2)->toDateString()
         )
             ->assertOk()
             ->assertJsonCount(1, 'data')
