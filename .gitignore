@@ -16,8 +16,8 @@ frontend/.vite/
 
 # Python (matchmaking/)
 matchmaking/venv/
-matchmaking/__pycache__/
-matchmaking/*.pyc
+matchmaking/**/__pycache__/
+matchmaking/**/*.pyc
 matchmaking/.pytest_cache/
 
 # Documentação viva (mantida fora do histórico do repositório, por decisão do Vitor)
