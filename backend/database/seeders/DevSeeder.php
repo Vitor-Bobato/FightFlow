@@ -4,8 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\Sexo;
 use App\Enums\StatusEvento;
+use App\Enums\StatusInscricao;
 use App\Models\CategoriaPeso;
 use App\Models\Evento;
+use App\Models\Inscricao;
 use App\Models\Modalidade;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -28,22 +30,24 @@ class DevSeeder extends Seeder
             'sexo' => Sexo::Masculino,
         ]);
 
-        User::factory()->competidor()->create([
+        $competidor = User::factory()->competidor()->create([
             'name' => 'Competidor Demo',
             'email' => 'competidor@fightflow.test',
             'cpf' => '22222222222',
             'telefone' => '42999990002',
             'data_nascimento' => '1998-07-22',
             'sexo' => Sexo::Masculino,
+            'cartel' => 6, 'vitorias' => 4, 'derrotas' => 2,
         ]);
 
-        User::factory()->competidorResponsavel()->create([
+        $capitao = User::factory()->competidorResponsavel()->create([
             'name' => 'Capitao Demo',
             'email' => 'capitao@fightflow.test',
             'cpf' => '33333333333',
             'telefone' => '42999990003',
             'data_nascimento' => '1995-11-05',
             'sexo' => Sexo::Feminino,
+            'cartel' => 3, 'vitorias' => 2, 'derrotas' => 1,
         ]);
 
         $responsavel = User::factory()->responsavel()->create([
@@ -62,6 +66,7 @@ class DevSeeder extends Seeder
             'telefone' => '42999990005',
             'data_nascimento' => '2002-05-14',
             'sexo' => Sexo::Masculino,
+            'cartel' => 2, 'vitorias' => 1, 'derrotas' => 1,
         ]);
 
         $atleta2 = User::factory()->competidor()->create([
@@ -71,6 +76,7 @@ class DevSeeder extends Seeder
             'telefone' => '42999990006',
             'data_nascimento' => '2004-09-01',
             'sexo' => Sexo::Feminino,
+            'cartel' => 0,
         ]);
 
         $responsavel->atletas()->attach([$atleta1->id, $atleta2->id]);
@@ -123,5 +129,49 @@ class DevSeeder extends Seeder
             $categoria('Peso Pesado', Sexo::Masculino),
             $categoria('Peso Galo', Sexo::Feminino),
         ]));
+
+        // Inscrições confirmadas no evento gratuito, para testar o chaveamento
+        // (RF03) de imediato. Cartel fictício até o registro de resultado existir.
+        $novoAtleta = function (string $nome, Sexo $sexo, int $cartel): User {
+            $vitorias = (int) round($cartel * 0.6);
+
+            return User::factory()->competidor()->create([
+                'name' => $nome,
+                'sexo' => $sexo,
+                'cartel' => $cartel,
+                'vitorias' => $vitorias,
+                'derrotas' => $cartel - $vitorias,
+            ]);
+        };
+
+        $inscrever = function (User $atleta, int $modalidadeId, int $categoriaId) use ($gratuito): void {
+            Inscricao::create([
+                'evento_id' => $gratuito->id,
+                'atleta_id' => $atleta->id,
+                'inscrito_por_id' => $atleta->id,
+                'modalidade_id' => $modalidadeId,
+                'categoria_peso_id' => $categoriaId,
+                'status' => StatusInscricao::Confirmada,
+                'aceite_termo_aptidao' => true,
+                'data_inscricao' => now(),
+            ]);
+        };
+
+        $muayThai = $modalidade('Muay Thai');
+        $leveMasculino = $categoria('Peso Leve', Sexo::Masculino);
+        $penaFeminino = $categoria('Peso Pena', Sexo::Feminino);
+
+        // Peso Leve M: seis atletas próximos em cartel fecham três lutas; o de
+        // cartel 20 sobra por diferença de cartel acima do teto.
+        $inscrever($competidor, $muayThai, $leveMasculino);
+        $inscrever($atleta1, $muayThai, $leveMasculino);
+        foreach ([['Bruno Alves', 0], ['Diego Costa', 1], ['Eduardo Lima', 3], ['Fabio Rocha', 5], ['Gustavo Dias', 20]] as [$nome, $cartel]) {
+            $inscrever($novoAtleta($nome, Sexo::Masculino, $cartel), $muayThai, $leveMasculino);
+        }
+
+        // Peso Pena F: três atletas, uma luta fecha e uma atleta vai para a espera.
+        $inscrever($atleta2, $muayThai, $penaFeminino);
+        $inscrever($capitao, $muayThai, $penaFeminino);
+        $inscrever($novoAtleta('Helena Souza', Sexo::Feminino, 1), $muayThai, $penaFeminino);
     }
 }

@@ -37,4 +37,9 @@ class EventoPolicy
     {
         return $user->id === $evento->organizador_id;
     }
+
+    public function gerarChaveamento(User $user, Evento $evento): bool
+    {
+        return $user->id === $evento->organizador_id;
+    }
 }

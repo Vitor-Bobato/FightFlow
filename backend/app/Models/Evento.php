@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\StatusChaveamento;
 use App\Enums\StatusEvento;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +32,9 @@ class Evento extends Model
         'telefone_evento',
         'email_evento',
         'redes_sociais_evento',
+        'chaveamento_status',
+        'chaveamento_gerado_em',
+        'chaveamento_erro',
     ];
 
     protected function casts(): array
@@ -41,6 +45,8 @@ class Evento extends Model
             'inscricoes_inicio' => 'datetime',
             'inscricoes_fim' => 'datetime',
             'taxa_inscricao' => 'decimal:2',
+            'chaveamento_status' => StatusChaveamento::class,
+            'chaveamento_gerado_em' => 'datetime',
         ];
     }
 
@@ -67,6 +73,16 @@ class Evento extends Model
     public function inscricoes(): HasMany
     {
         return $this->hasMany(Inscricao::class);
+    }
+
+    public function lutas(): HasMany
+    {
+        return $this->hasMany(Luta::class);
+    }
+
+    public function atletasEmEspera(): HasMany
+    {
+        return $this->hasMany(AtletaEmEspera::class);
     }
 
     /**

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AtletaVinculadoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaPesoController;
+use App\Http\Controllers\ChaveamentoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoPublicoController;
 use App\Http\Controllers\InscricaoController;
@@ -31,4 +32,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/minhas-inscricoes', [InscricaoController::class, 'minhas']);
     Route::patch('/inscricoes/{inscricao}/cancelar', [InscricaoController::class, 'cancelar']);
     Route::patch('/inscricoes/{inscricao}/pagamento', [InscricaoController::class, 'confirmarPagamento']);
+
+    Route::post('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'disparar']);
+    Route::get('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'mostrar']);
+    Route::post('/eventos/{evento}/lutas-casadas', [ChaveamentoController::class, 'criarLutaCasada']);
+    Route::delete('/lutas/{luta}', [ChaveamentoController::class, 'removerLutaCasada']);
 });
