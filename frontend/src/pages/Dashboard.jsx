@@ -86,6 +86,7 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="acoes-card">
+              <Link to={`/eventos/${evento.id}/chaveamento`}>Chaveamento</Link>
               <Link to={`/eventos/${evento.id}/editar`}>Editar</Link>
               <button
                 type="button"

@@ -38,6 +38,15 @@ export const api = {
   listarModalidades: (token) => request('/modalidades', { token }),
   listarCategoriasPeso: (token) => request('/categorias-peso', { token }),
 
+  inscricoesDoEvento: (eventoId, token) => request(`/eventos/${eventoId}/inscricoes`, { token }),
+
+  statusChaveamento: (eventoId, token) => request(`/eventos/${eventoId}/chaveamento`, { token }),
+  gerarChaveamento: (eventoId, token) =>
+    request(`/eventos/${eventoId}/chaveamento`, { method: 'POST', token }),
+  criarLutaCasada: (eventoId, payload, token) =>
+    request(`/eventos/${eventoId}/lutas-casadas`, { method: 'POST', body: payload, token }),
+  removerLuta: (lutaId, token) => request(`/lutas/${lutaId}`, { method: 'DELETE', token }),
+
   atletasVinculados: (token) => request('/atletas-vinculados', { token }),
   criarInscricao: (eventoId, payload, token) =>
     request(`/eventos/${eventoId}/inscricoes`, { method: 'POST', body: payload, token }),

@@ -1,0 +1,201 @@
+.subtitulo-evento {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+  margin: -0.5rem 0 1.25rem;
+}
+
+.painel-status {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.painel-status p {
+  margin: 0;
+}
+
+.painel-status .processando {
+  font-weight: bold;
+}
+
+.painel-status button {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: 1px solid #999;
+  background: #fff;
+  cursor: pointer;
+}
+
+.painel-status button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dica {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.cabecalho-secao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.cabecalho-secao h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.cabecalho-secao button {
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid #999;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.form-casada {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-casada .acoes-modal {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.form-casada .botao-confirmar {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  border: 1px solid #1e7e34;
+  background: #1e7e34;
+  color: #fff;
+  cursor: pointer;
+}
+
+.form-casada .botao-confirmar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lista-lutas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.card-luta {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.badge-origem {
+  align-self: flex-start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.badge-origem.algoritmo {
+  background: #eef2fb;
+  color: #274690;
+}
+
+.badge-origem.casada {
+  background: #fff4e5;
+  color: #b26a00;
+}
+
+.confronto {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.confronto small {
+  font-weight: normal;
+  color: #555;
+}
+
+.confronto .vs {
+  color: #888;
+  font-weight: normal;
+  font-size: 0.85rem;
+}
+
+.luta-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.card-luta .botao-excluir {
+  align-self: flex-start;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  border: 1px solid #c0392b;
+  background: #fff;
+  color: #c0392b;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.lista-espera {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lista-espera li {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lista-espera small {
+  color: #555;
+}
+
+.espera-grupo {
+  color: #555;
+  font-size: 0.85rem;
+}
+
+.lista-espera .motivo {
+  margin-left: auto;
+  background: #f4f4f4;
+  color: #555;
+  padding: 0.15rem 0.55rem;
+  border-radius: 12px;
+  font-size: 0.78rem;
+}
