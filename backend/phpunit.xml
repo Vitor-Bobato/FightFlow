@@ -12,6 +12,13 @@
             <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <groups>
+        <!-- Testes de performance (RNF03) ficam fora da suíte padrão: são
+             lentos e dependem da venv Python. Rodam com a flag `group`. -->
+        <exclude>
+            <group>performance</group>
+        </exclude>
+    </groups>
     <source>
         <include>
             <directory>app</directory>
