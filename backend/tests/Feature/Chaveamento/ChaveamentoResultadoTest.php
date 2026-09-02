@@ -4,7 +4,9 @@ namespace Tests\Feature\Chaveamento;
 
 use App\Enums\MotivoEspera;
 use App\Enums\OrigemLuta;
+use App\Enums\ResultadoLuta;
 use App\Enums\StatusChaveamento;
+use App\Enums\StatusLuta;
 use App\Models\User;
 
 class ChaveamentoResultadoTest extends ChaveamentoTestCase
@@ -54,6 +56,30 @@ class ChaveamentoResultadoTest extends ChaveamentoTestCase
         $bruto = $resposta->getContent();
         $this->assertStringNotContainsString($a->atleta->cpf, $bruto);
         $this->assertStringNotContainsString($a->atleta->email, $bruto);
+    }
+
+    public function test_resultado_traz_status_e_vencedor_de_luta_ja_resolvida(): void
+    {
+        $a = $this->inscrever(nome: 'Ana');
+        $b = $this->inscrever(nome: 'Bia');
+
+        $this->evento->lutas()->create([
+            'inscricao_a_id' => $a->id,
+            'inscricao_b_id' => $b->id,
+            'modalidade_id' => $this->muayThai->id,
+            'categoria_peso_id' => $this->leveM->id,
+            'diferenca_cartel' => 0,
+            'origem' => OrigemLuta::Algoritmo,
+            'status' => StatusLuta::Confirmada,
+            'resultado' => ResultadoLuta::AtletaA,
+        ]);
+        $this->evento->update(['chaveamento_status' => StatusChaveamento::Concluido]);
+
+        $this->getJson("/api/eventos/{$this->evento->id}/chaveamento", $this->auth($this->organizador))
+            ->assertOk()
+            ->assertJsonPath('lutas.0.status', StatusLuta::Confirmada->value)
+            ->assertJsonPath('lutas.0.resultado', ResultadoLuta::AtletaA->value)
+            ->assertJsonPath('lutas.0.vencedor_inscricao_id', $a->id);
     }
 
     public function test_resultado_traz_a_lista_de_espera_com_motivo(): void
