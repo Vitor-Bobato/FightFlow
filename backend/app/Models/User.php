@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Enums\Sexo;
 use App\Enums\TipoConta;
 use App\Support\Cpf;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Crypt;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -41,7 +43,6 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'cpf' => 'encrypted',
             'tipo_conta' => TipoConta::class,
             'data_nascimento' => 'date',
             'sexo' => Sexo::class,
@@ -52,15 +53,21 @@ class User extends Authenticatable
         ];
     }
 
-    protected static function booted(): void
+    /**
+     * O CPF é guardado criptografado na coluna `cpf` (RNF04) e, ao ser atribuído,
+     * também alimenta o blind index `cpf_hash` — o HMAC determinístico que
+     * sustenta a unicidade e a busca, já que a coluna cifrada não é pesquisável.
+     * As duas colunas são escritas juntas para nunca ficarem fora de sincronia.
+     */
+    protected function cpf(): Attribute
     {
-        // O CPF fica criptografado na coluna `cpf`; `cpf_hash` é o blind index
-        // determinístico que sustenta a unicidade e a busca (RNF04).
-        static::saving(function (User $user) {
-            if ($user->isDirty('cpf')) {
-                $user->cpf_hash = Cpf::hash($user->cpf);
-            }
-        });
+        return Attribute::make(
+            get: fn (?string $value) => $value === null ? null : Crypt::decryptString($value),
+            set: fn (?string $value) => $value === null ? ['cpf' => null, 'cpf_hash' => null] : [
+                'cpf' => Crypt::encryptString(Cpf::apenasDigitos($value)),
+                'cpf_hash' => Cpf::hash($value),
+            ],
+        );
     }
 
     public function atletas()
