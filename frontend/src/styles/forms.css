@@ -37,6 +37,12 @@
   margin-top: 0.25rem;
 }
 
+.field-hint {
+  color: #666;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
 .form-error {
   background: #fdecea;
   color: #c0392b;

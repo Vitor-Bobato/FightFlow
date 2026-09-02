@@ -12,11 +12,13 @@ export default function RedefinirSenha() {
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const [erro, setErro] = useState('')
+  const [erroSenha, setErroSenha] = useState('')
   const [enviando, setEnviando] = useState(false)
 
   async function enviarFormulario(event) {
     event.preventDefault()
     setErro('')
+    setErroSenha('')
     setEnviando(true)
 
     try {
@@ -28,7 +30,11 @@ export default function RedefinirSenha() {
       })
       navigate('/login')
     } catch (err) {
-      setErro(err.message)
+      if (err.status === 422 && err.errors?.password) {
+        setErroSenha(err.errors.password[0])
+      } else {
+        setErro(err.message)
+      }
     } finally {
       setEnviando(false)
     }
@@ -63,8 +69,12 @@ export default function RedefinirSenha() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            minLength={8}
+            maxLength={128}
             required
           />
+          <span className="field-hint">De 8 a 128 caracteres, com ao menos uma maiúscula, uma minúscula e um número.</span>
+          {erroSenha && <span className="field-error">{erroSenha}</span>}
         </div>
 
         <div className="form-field">

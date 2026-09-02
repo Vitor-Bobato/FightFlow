@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { dataAnosAtras, mascaraTelefone, soDigitos } from '../utils/formato'
 import '../styles/forms.css'
+
+const NASCIMENTO_MAX = dataAnosAtras(18)
+const NASCIMENTO_MIN = dataAnosAtras(120)
 
 const TIPOS_CONTA = [
   { value: 'competidor', label: 'Competidor' },
@@ -41,11 +45,13 @@ export default function Cadastro() {
     setEnviando(true)
 
     try {
-      await register(campos)
+      await register({ ...campos, telefone: soDigitos(campos.telefone) })
       navigate('/')
     } catch (erro) {
       if (erro.status === 422 && erro.errors) {
         setErros(erro.errors)
+      } else if (erro.status === 429) {
+        setErroGeral('Muitas tentativas. Aguarde um minuto e tente de novo.')
       } else {
         setErroGeral(erro.message)
       }
@@ -72,8 +78,10 @@ export default function Cadastro() {
             type="text"
             value={campos.name}
             onChange={(e) => atualizarCampo('name', e.target.value)}
+            maxLength={60}
             required
           />
+          <span className="field-hint">Apenas letras, espaços, ponto, apóstrofo ou hífen. Até 60 caracteres.</span>
           {erroDoCampo('name') && <span className="field-error">{erroDoCampo('name')}</span>}
         </div>
 
@@ -110,11 +118,13 @@ export default function Cadastro() {
           <input
             id="cpf"
             type="text"
+            inputMode="numeric"
             value={campos.cpf}
-            onChange={(e) => atualizarCampo('cpf', e.target.value)}
-            maxLength={14}
+            onChange={(e) => atualizarCampo('cpf', soDigitos(e.target.value).slice(0, 11))}
+            maxLength={11}
             required
           />
+          <span className="field-hint">Apenas números, 11 dígitos. Sem ponto ou traço.</span>
           {erroDoCampo('cpf') && <span className="field-error">{erroDoCampo('cpf')}</span>}
         </div>
 
@@ -123,10 +133,13 @@ export default function Cadastro() {
           <input
             id="telefone"
             type="text"
+            inputMode="numeric"
+            placeholder="(00) 00000-0000"
             value={campos.telefone}
-            onChange={(e) => atualizarCampo('telefone', e.target.value)}
-            maxLength={20}
+            onChange={(e) => atualizarCampo('telefone', mascaraTelefone(e.target.value))}
+            maxLength={15}
           />
+          <span className="field-hint">Celular com DDD.</span>
           {erroDoCampo('telefone') && <span className="field-error">{erroDoCampo('telefone')}</span>}
         </div>
 
@@ -137,8 +150,11 @@ export default function Cadastro() {
             type="date"
             value={campos.data_nascimento}
             onChange={(e) => atualizarCampo('data_nascimento', e.target.value)}
+            min={NASCIMENTO_MIN}
+            max={NASCIMENTO_MAX}
             required
           />
+          <span className="field-hint">É necessário ter no mínimo 18 anos.</span>
           {erroDoCampo('data_nascimento') && (
             <span className="field-error">{erroDoCampo('data_nascimento')}</span>
           )}
@@ -166,8 +182,11 @@ export default function Cadastro() {
             type="password"
             value={campos.password}
             onChange={(e) => atualizarCampo('password', e.target.value)}
+            minLength={8}
+            maxLength={128}
             required
           />
+          <span className="field-hint">De 8 a 128 caracteres, com ao menos uma maiúscula, uma minúscula e um número.</span>
           {erroDoCampo('password') && <span className="field-error">{erroDoCampo('password')}</span>}
         </div>
 

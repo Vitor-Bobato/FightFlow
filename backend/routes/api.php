@@ -15,8 +15,8 @@ Route::get('/test', function () {
     return response()->json(['status' => 'ok', 'message' => 'FightFlow backend rodando']);
 });
 
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/eventos-publicos', [EventoPublicoController::class, 'index']);

@@ -20,7 +20,11 @@ export default function Login() {
       await login({ email, password })
       navigate('/')
     } catch (err) {
-      setErro(err.message)
+      setErro(
+        err.status === 429
+          ? 'Muitas tentativas. Aguarde um minuto e tente de novo.'
+          : err.message,
+      )
     } finally {
       setEnviando(false)
     }

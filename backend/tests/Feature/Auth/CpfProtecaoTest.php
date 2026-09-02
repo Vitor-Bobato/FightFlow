@@ -54,20 +54,18 @@ class CpfProtecaoTest extends TestCase
             ->assertJsonMissingPath('user.cpf_hash');
     }
 
-    public function test_cpf_formatado_e_normalizado_para_digitos(): void
+    public function test_cpf_com_pontuacao_e_rejeitado(): void
     {
         $this->postJson('/api/register', $this->payload(['cpf' => '390.533.447-05']))
-            ->assertCreated();
-
-        $bruto = DB::table('users')->where('email', 'cpf@fightflow.com')->first();
-        $this->assertSame('39053344705', Crypt::decryptString($bruto->cpf));
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['cpf']);
     }
 
-    public function test_cpf_duplicado_e_recusado_mesmo_com_formatacao_diferente(): void
+    public function test_cpf_duplicado_e_recusado(): void
     {
         User::factory()->create(['cpf' => '39053344705']);
 
-        $this->postJson('/api/register', $this->payload(['cpf' => '390.533.447-05']))
+        $this->postJson('/api/register', $this->payload(['cpf' => '39053344705']))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['cpf']);
     }
