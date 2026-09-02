@@ -46,6 +46,10 @@ export const api = {
   criarLutaCasada: (eventoId, payload, token) =>
     request(`/eventos/${eventoId}/lutas-casadas`, { method: 'POST', body: payload, token }),
   removerLuta: (lutaId, token) => request(`/lutas/${lutaId}`, { method: 'DELETE', token }),
+  confirmarLuta: (lutaId, payload, token) =>
+    request(`/lutas/${lutaId}/confirmacao`, { method: 'PATCH', body: payload, token }),
+  registrarResultadoLuta: (lutaId, resultado, token) =>
+    request(`/lutas/${lutaId}/resultado`, { method: 'PATCH', body: { resultado }, token }),
 
   atletasVinculados: (token) => request('/atletas-vinculados', { token }),
   criarInscricao: (eventoId, payload, token) =>

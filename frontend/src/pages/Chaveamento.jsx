@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import LutaCard from '../components/LutaCard'
 import '../styles/forms.css'
 import '../styles/eventos.css'
 import '../styles/chaveamento.css'
@@ -26,6 +27,17 @@ function cartel(atleta) {
   return `${atleta.vitorias}-${atleta.derrotas}`
 }
 
+// Agrupa as opções de inscrição por sexo, para os selects da luta casada
+// deixarem óbvio quem pode enfrentar quem.
+function agruparPorSexo(opcoes) {
+  return [
+    { sexo: 'masculino', label: 'Masculino' },
+    { sexo: 'feminino', label: 'Feminino' },
+  ]
+    .map((g) => ({ ...g, itens: opcoes.filter((o) => o.sexo === g.sexo) }))
+    .filter((g) => g.itens.length > 0)
+}
+
 export default function Chaveamento() {
   const { id } = useParams()
   const { token } = useAuth()
@@ -47,6 +59,7 @@ export default function Chaveamento() {
   const [modalidadeCasada, setModalidadeCasada] = useState('')
   const [salvandoCasada, setSalvandoCasada] = useState(false)
   const [errosCasada, setErrosCasada] = useState({})
+  const [confirmarCasada, setConfirmarCasada] = useState(null)
 
   const [lutaParaRemover, setLutaParaRemover] = useState(null)
   const [removendo, setRemovendo] = useState(false)
@@ -96,17 +109,38 @@ export default function Chaveamento() {
     return () => clearTimeout(temporizador)
   }, [toast])
 
+  const inscricoesEmLuta = useMemo(() => {
+    const ids = new Set()
+    for (const luta of resultado?.lutas || []) {
+      if (luta.atleta_a?.inscricao_id) ids.add(luta.atleta_a.inscricao_id)
+      if (luta.atleta_b?.inscricao_id) ids.add(luta.atleta_b.inscricao_id)
+    }
+    return ids
+  }, [resultado])
+
   const opcoesInscricao = useMemo(
     () =>
       inscricoes.map((i) => ({
         id: i.id,
-        rotulo: `${i.atleta?.name} (${i.categoria_peso?.nome}, ${i.modalidade?.nome})`,
+        sexo: i.atleta?.sexo,
+        rotulo:
+          `${i.atleta?.name} · ${i.categoria_peso?.nome}` +
+          (inscricoesEmLuta.has(i.id) ? ' · já em outra luta' : ''),
       })),
-    [inscricoes],
+    [inscricoes, inscricoesEmLuta],
   )
+
+  const sexoAtletaA = opcoesInscricao.find((o) => String(o.id) === inscA)?.sexo
 
   function recarregarStatus() {
     return api.statusChaveamento(id, token).then(setResultado)
+  }
+
+  function aplicarLutaAtualizada(luta) {
+    setResultado((r) => ({
+      ...r,
+      lutas: r.lutas.map((l) => (l.id === luta.id ? luta : l)),
+    }))
   }
 
   async function disparar() {
@@ -124,8 +158,23 @@ export default function Chaveamento() {
     }
   }
 
-  async function criarCasada(event) {
+  function criarCasada(event) {
     event.preventDefault()
+    // Luta casada pode reusar atleta já pareado (decisão de 2026-08-28), mas o
+    // organizador precisa confirmar que a escolha é proposital.
+    const jaEmLuta = [inscA, inscB]
+      .map((v) => inscricoes.find((i) => String(i.id) === v))
+      .filter((i) => i && inscricoesEmLuta.has(i.id))
+      .map((i) => i.atleta?.name)
+    if (jaEmLuta.length > 0) {
+      setConfirmarCasada(jaEmLuta)
+      return
+    }
+    enviarCasada()
+  }
+
+  async function enviarCasada() {
+    setConfirmarCasada(null)
     setErrosCasada({})
     setSalvandoCasada(true)
     try {
@@ -246,7 +295,13 @@ export default function Chaveamento() {
 
           <div className="cabecalho-secao">
             <h2>Lutas ({resultado.lutas.length})</h2>
-            <button type="button" onClick={() => setFormCasadaAberto((v) => !v)}>
+            <button
+              type="button"
+              onClick={() => {
+                setFormCasadaAberto((v) => !v)
+                setConfirmarCasada(null)
+              }}
+            >
               {formCasadaAberto ? 'Fechar' : 'Adicionar luta casada'}
             </button>
           </div>
@@ -255,20 +310,33 @@ export default function Chaveamento() {
             <form className="form-casada" onSubmit={criarCasada}>
               <p className="dica">
                 A luta casada é um par montado por você, fora do algoritmo. Ignora categoria de peso e cartel,
-                exige só o mesmo sexo e uma modalidade do evento.
+                exige só o mesmo sexo e uma modalidade do evento. Depois de escolher o Atleta A, o Atleta B
+                mostra só quem pode enfrentá-lo.
               </p>
               {erroCasadaDe('inscricoes') && <div className="form-error">{erroCasadaDe('inscricoes')}</div>}
 
               <div className="form-field">
                 <label htmlFor="casada-a">Atleta A</label>
-                <select id="casada-a" value={inscA} onChange={(e) => setInscA(e.target.value)} required>
+                <select
+                  id="casada-a"
+                  value={inscA}
+                  onChange={(e) => {
+                    setInscA(e.target.value)
+                    setInscB('')
+                  }}
+                  required
+                >
                   <option value="" disabled>
                     Selecione
                   </option>
-                  {opcoesInscricao.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.rotulo}
-                    </option>
+                  {agruparPorSexo(opcoesInscricao).map((grupo) => (
+                    <optgroup key={grupo.sexo} label={grupo.label}>
+                      {grupo.itens.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.rotulo}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 {erroCasadaDe('inscricao_a_id') && (
@@ -280,15 +348,21 @@ export default function Chaveamento() {
                 <label htmlFor="casada-b">Atleta B</label>
                 <select id="casada-b" value={inscB} onChange={(e) => setInscB(e.target.value)} required>
                   <option value="" disabled>
-                    Selecione
+                    {inscA ? 'Selecione' : 'Escolha o Atleta A primeiro'}
                   </option>
-                  {opcoesInscricao
-                    .filter((o) => String(o.id) !== inscA)
-                    .map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.rotulo}
-                      </option>
-                    ))}
+                  {agruparPorSexo(
+                    opcoesInscricao.filter(
+                      (o) => String(o.id) !== inscA && (!sexoAtletaA || o.sexo === sexoAtletaA),
+                    ),
+                  ).map((grupo) => (
+                    <optgroup key={grupo.sexo} label={grupo.label}>
+                      {grupo.itens.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.rotulo}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
                 </select>
                 {erroCasadaDe('inscricao_b_id') && (
                   <span className="field-error">{erroCasadaDe('inscricao_b_id')}</span>
@@ -330,38 +404,14 @@ export default function Chaveamento() {
           ) : (
             <div className="lista-lutas">
               {resultado.lutas.map((luta) => (
-                <div className="card-luta" key={luta.id}>
-                  <span className={`badge-origem ${luta.origem}`}>
-                    {luta.origem === 'casada' ? 'Casada' : 'Algoritmo'}
-                  </span>
-                  <div className="confronto">
-                    <span>
-                      {luta.atleta_a?.nome} <small>({cartel(luta.atleta_a)})</small>
-                    </span>
-                    <span className="vs">vs</span>
-                    <span>
-                      {luta.atleta_b?.nome} <small>({cartel(luta.atleta_b)})</small>
-                    </span>
-                  </div>
-                  <p className="luta-meta">
-                    {[
-                      luta.modalidade?.nome,
-                      luta.categoria_peso?.nome,
-                      luta.diferenca_cartel != null ? `diferença de cartel ${luta.diferenca_cartel}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                  {luta.origem === 'casada' && (
-                    <button
-                      type="button"
-                      className="botao-excluir"
-                      onClick={() => setLutaParaRemover(luta)}
-                    >
-                      Remover
-                    </button>
-                  )}
-                </div>
+                <LutaCard
+                  key={luta.id}
+                  luta={luta}
+                  token={token}
+                  onAtualizada={aplicarLutaAtualizada}
+                  onRemover={setLutaParaRemover}
+                  onErro={(texto) => setToast({ tipo: 'erro', texto })}
+                />
               ))}
             </div>
           )}
@@ -398,6 +448,40 @@ export default function Chaveamento() {
               </button>
               <button type="button" className="botao-confirmar" onClick={disparar} disabled={disparando}>
                 {disparando ? 'Enviando...' : 'Refazer'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmarCasada && (
+        <div className="overlay-modal">
+          <div className="modal-confirmacao">
+            <p>
+              {confirmarCasada.length === 1 ? (
+                <>
+                  <strong>{confirmarCasada[0]}</strong> já tem uma luta marcada neste chaveamento.
+                </>
+              ) : (
+                <>
+                  <strong>{confirmarCasada[0]}</strong> e <strong>{confirmarCasada[1]}</strong> já têm lutas
+                  marcadas neste chaveamento.
+                </>
+              )}{' '}
+              Tem certeza de que quer incluir {confirmarCasada.length === 1 ? 'esse atleta' : 'esses atletas'} em
+              mais uma luta casada?
+            </p>
+            <div className="acoes-modal">
+              <button type="button" onClick={() => setConfirmarCasada(null)} disabled={salvandoCasada}>
+                Voltar
+              </button>
+              <button
+                type="button"
+                className="botao-confirmar"
+                onClick={enviarCasada}
+                disabled={salvandoCasada}
+              >
+                {salvandoCasada ? 'Salvando...' : 'Adicionar mesmo assim'}
               </button>
             </div>
           </div>
