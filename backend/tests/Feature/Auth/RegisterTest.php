@@ -41,7 +41,8 @@ class RegisterTest extends TestCase
         $response->assertCreated()
             ->assertJsonStructure(['user' => ['id', 'name', 'email', 'tipo_conta'], 'token'])
             ->assertJsonPath('user.tipo_conta', $tipoConta)
-            ->assertJsonPath('user.email', $payload['email']);
+            ->assertJsonPath('user.email', $payload['email'])
+            ->assertJsonMissingPath('user.cpf');
 
         $this->assertDatabaseHas('users', [
             'email' => $payload['email'],

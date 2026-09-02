@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Sexo;
 use App\Enums\TipoConta;
+use App\Support\Cpf;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -31,6 +32,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'cpf',
+        'cpf_hash',
     ];
 
     protected function casts(): array
@@ -38,6 +41,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'cpf' => 'encrypted',
             'tipo_conta' => TipoConta::class,
             'data_nascimento' => 'date',
             'sexo' => Sexo::class,
@@ -46,6 +50,17 @@ class User extends Authenticatable
             'derrotas' => 'integer',
             'empates' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // O CPF fica criptografado na coluna `cpf`; `cpf_hash` é o blind index
+        // determinístico que sustenta a unicidade e a busca (RNF04).
+        static::saving(function (User $user) {
+            if ($user->isDirty('cpf')) {
+                $user->cpf_hash = Cpf::hash($user->cpf);
+            }
+        });
     }
 
     public function atletas()
