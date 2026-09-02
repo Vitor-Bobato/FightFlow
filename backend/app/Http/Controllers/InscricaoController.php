@@ -65,7 +65,7 @@ class InscricaoController extends Controller
         Gate::authorize('verInscricoes', $evento);
 
         $inscricoes = $evento->inscricoes()
-            ->with(['atleta:id,name', 'modalidade', 'categoriaPeso', 'inscritoPor:id,name', 'canceladaPor:id,name'])
+            ->with(['atleta:id,name,sexo', 'modalidade', 'categoriaPeso', 'inscritoPor:id,name', 'canceladaPor:id,name'])
             ->orderByDesc('data_inscricao')
             ->get();
 

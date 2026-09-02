@@ -288,7 +288,10 @@ class InscricaoStoreTest extends TestCase
         $response = $this->withHeaders($this->tokenHeader($organizador))
             ->getJson("/api/eventos/{$evento->id}/inscricoes");
 
-        $response->assertOk()->assertJsonCount(1);
+        $response->assertOk()
+            ->assertJsonCount(1)
+            // o sexo do atleta é exposto para a tela de luta casada agrupar por sexo (RF03)
+            ->assertJsonPath('0.atleta.sexo', 'masculino');
     }
 
     public function test_outro_organizador_nao_ve_inscricoes_do_evento(): void
