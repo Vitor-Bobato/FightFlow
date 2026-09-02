@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\MotivoCancelamentoLuta;
 use App\Enums\OrigemLuta;
+use App\Enums\ResultadoLuta;
 use App\Enums\StatusLuta;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +25,9 @@ class Luta extends Model
         'diferenca_cartel',
         'origem',
         'status',
+        'resultado',
+        'motivo_cancelamento',
+        'motivo_cancelamento_outro',
     ];
 
     protected function casts(): array
@@ -30,6 +35,8 @@ class Luta extends Model
         return [
             'origem' => OrigemLuta::class,
             'status' => StatusLuta::class,
+            'resultado' => ResultadoLuta::class,
+            'motivo_cancelamento' => MotivoCancelamentoLuta::class,
         ];
     }
 

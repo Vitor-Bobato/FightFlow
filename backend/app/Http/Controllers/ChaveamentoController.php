@@ -6,6 +6,7 @@ use App\Enums\OrigemLuta;
 use App\Enums\StatusChaveamento;
 use App\Enums\StatusInscricao;
 use App\Http\Requests\LutaCasadaRequest;
+use App\Http\Resources\LutaResource;
 use App\Jobs\GerarChaveamento;
 use App\Models\Evento;
 use App\Models\Luta;
@@ -75,23 +76,6 @@ class ChaveamentoController extends Controller
         return response()->json($this->formatarLuta($this->carregarLuta($luta)), 201);
     }
 
-    // Remove uma luta casada criada por engano. Lutas do algoritmo não se apagam
-    // por aqui: mudam refazendo o chaveamento.
-    public function removerLutaCasada(Luta $luta): JsonResponse
-    {
-        Gate::authorize('gerarChaveamento', $luta->evento);
-
-        if ($luta->origem !== OrigemLuta::Casada) {
-            throw ValidationException::withMessages([
-                'luta' => 'Só lutas casadas podem ser removidas. Para alterar as lutas do algoritmo, refaça o chaveamento.',
-            ]);
-        }
-
-        $luta->delete();
-
-        return response()->json(null, 204);
-    }
-
     private function lutasDoEvento(Evento $evento): array
     {
         return $evento->lutas()
@@ -128,26 +112,12 @@ class ChaveamentoController extends Controller
 
     private function relacoesDaLuta(): array
     {
-        return [
-            'inscricaoA.atleta:id,name,cartel,vitorias,derrotas,empates',
-            'inscricaoB.atleta:id,name,cartel,vitorias,derrotas,empates',
-            'modalidade:id,nome',
-            'categoriaPeso:id,nome',
-        ];
+        return LutaResource::relacoes();
     }
 
     private function formatarLuta(Luta $luta): array
     {
-        return [
-            'id' => $luta->id,
-            'origem' => $luta->origem,
-            'status' => $luta->status,
-            'diferenca_cartel' => $luta->diferenca_cartel,
-            'modalidade' => $luta->modalidade?->only(['id', 'nome']),
-            'categoria_peso' => $luta->categoriaPeso?->only(['id', 'nome']),
-            'atleta_a' => $this->dadosDoAtleta($luta->inscricaoA),
-            'atleta_b' => $this->dadosDoAtleta($luta->inscricaoB),
-        ];
+        return (new LutaResource($luta))->resolve();
     }
 
     private function dadosDoAtleta($inscricao): ?array

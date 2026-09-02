@@ -6,5 +6,5 @@ enum StatusLuta: string
 {
     case Pendente = 'pendente';
     case Confirmada = 'confirmada';
-    case Negada = 'negada';
+    case Cancelada = 'cancelada';
 }

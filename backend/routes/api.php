@@ -7,6 +7,7 @@ use App\Http\Controllers\ChaveamentoController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoPublicoController;
 use App\Http\Controllers\InscricaoController;
+use App\Http\Controllers\LutaController;
 use App\Http\Controllers\ModalidadeController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,5 +37,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'disparar']);
     Route::get('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'mostrar']);
     Route::post('/eventos/{evento}/lutas-casadas', [ChaveamentoController::class, 'criarLutaCasada']);
-    Route::delete('/lutas/{luta}', [ChaveamentoController::class, 'removerLutaCasada']);
+
+    Route::patch('/lutas/{luta}/confirmacao', [LutaController::class, 'confirmar']);
+    Route::patch('/lutas/{luta}/resultado', [LutaController::class, 'registrarResultado']);
+    Route::delete('/lutas/{luta}', [LutaController::class, 'removerCasada']);
 });
