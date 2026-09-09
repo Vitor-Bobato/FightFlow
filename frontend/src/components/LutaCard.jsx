@@ -24,8 +24,17 @@ const MOTIVO_CANCELAMENTO = {
 }
 
 // Card de uma luta do chaveamento, com as ações do RF05: o organizador confirma
-// ou cancela a luta (com motivo opcional) e registra o vencedor das confirmadas.
-export default function LutaCard({ luta, numero, token, onAtualizada, onRemover, onErro }) {
+// ou cancela a luta (com motivo opcional) e, depois que o evento acontece,
+// registra o vencedor das confirmadas.
+export default function LutaCard({
+  luta,
+  numero,
+  token,
+  resultadoLiberado,
+  onAtualizada,
+  onRemover,
+  onErro,
+}) {
   const [salvando, setSalvando] = useState(false)
   const [cancelando, setCancelando] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -202,19 +211,25 @@ export default function LutaCard({ luta, numero, token, onAtualizada, onRemover,
           {luta.status === 'confirmada' && (
             <div className="chav-rebaixado">
               <span className="ff-kicker">Resultado</span>
-              <div className="ff-seg">
-                {opcoesResultado.map((o) => (
-                  <button
-                    type="button"
-                    key={o.valor}
-                    aria-pressed={luta.resultado === o.valor}
-                    onClick={() => registrarResultado(o.valor)}
-                    disabled={salvando}
-                  >
-                    {o.rotulo}
-                  </button>
-                ))}
-              </div>
+              {resultadoLiberado ? (
+                <div className="ff-seg">
+                  {opcoesResultado.map((o) => (
+                    <button
+                      type="button"
+                      key={o.valor}
+                      aria-pressed={luta.resultado === o.valor}
+                      onClick={() => registrarResultado(o.valor)}
+                      disabled={salvando}
+                    >
+                      {o.rotulo}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="ff-ajuda">
+                  O resultado é registrado a partir do dia seguinte ao evento.
+                </p>
+              )}
               <div className="chav-luta-acoes">
                 <button
                   type="button"

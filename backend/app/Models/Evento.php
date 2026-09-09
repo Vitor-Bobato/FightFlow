@@ -37,6 +37,10 @@ class Evento extends Model
         'chaveamento_erro',
     ];
 
+    // Vai no JSON do evento para a interface do organizador saber se o
+    // resultado das lutas já pode ser registrado.
+    protected $appends = ['ja_ocorreu'];
+
     protected function casts(): array
     {
         return [
@@ -114,6 +118,11 @@ class Evento extends Model
     {
         return $this->status === StatusEvento::Publicado
             && $this->data_inicio->lt(now()->startOfDay());
+    }
+
+    public function getJaOcorreuAttribute(): bool
+    {
+        return $this->jaOcorreu();
     }
 
     public function scopeJaOcorridos(Builder $query): Builder

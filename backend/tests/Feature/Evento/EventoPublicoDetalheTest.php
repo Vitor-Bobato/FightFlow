@@ -11,6 +11,7 @@ use App\Enums\StatusLuta;
 use App\Models\CategoriaPeso;
 use App\Models\Evento;
 use App\Models\Inscricao;
+use App\Models\Luta;
 use App\Models\Modalidade;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,21 +63,29 @@ class EventoPublicoDetalheTest extends TestCase
         ]);
     }
 
-    private function comChaveamento(Evento $evento, ?ResultadoLuta $resultado = null): void
+    private function luta(Evento $evento, StatusLuta $status, ?ResultadoLuta $resultado = null): Luta
     {
         $a = User::factory()->competidor()->create(['name' => 'Lucas Prado', 'sexo' => 'masculino']);
         $b = User::factory()->competidor()->create(['name' => 'João Mendes', 'sexo' => 'masculino']);
 
-        $evento->lutas()->create([
+        return $evento->lutas()->create([
             'inscricao_a_id' => $this->inscricao($evento, $a)->id,
             'inscricao_b_id' => $this->inscricao($evento, $b)->id,
             'modalidade_id' => $this->muayThai->id,
             'categoria_peso_id' => $this->leveM->id,
             'diferenca_cartel' => 0,
             'origem' => OrigemLuta::Algoritmo,
-            'status' => $resultado ? StatusLuta::Confirmada : StatusLuta::Pendente,
+            'status' => $status,
             'resultado' => $resultado,
         ]);
+    }
+
+    private function comChaveamento(
+        Evento $evento,
+        StatusLuta $status = StatusLuta::Confirmada,
+        ?ResultadoLuta $resultado = null,
+    ): void {
+        $this->luta($evento, $status, $resultado);
 
         $evento->update([
             'chaveamento_status' => StatusChaveamento::Concluido,
@@ -119,13 +128,26 @@ class EventoPublicoDetalheTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.chaveamento.lutas.0.atleta_a.nome', 'Lucas Prado')
             ->assertJsonPath('data.chaveamento.lutas.0.atleta_b.nome', 'João Mendes')
-            ->assertJsonPath('data.chaveamento.lutas.0.status', StatusLuta::Pendente->value);
+            ->assertJsonPath('data.chaveamento.lutas.0.status', StatusLuta::Confirmada->value);
+    }
+
+    public function test_card_publico_so_traz_lutas_confirmadas(): void
+    {
+        $evento = $this->evento();
+        $this->comChaveamento($evento, StatusLuta::Confirmada);
+        $this->luta($evento, StatusLuta::Pendente);
+        $this->luta($evento, StatusLuta::Cancelada);
+
+        $this->getJson("/api/eventos-publicos/{$evento->id}")
+            ->assertOk()
+            ->assertJsonCount(1, 'data.chaveamento.lutas')
+            ->assertJsonPath('data.chaveamento.lutas.0.status', StatusLuta::Confirmada->value);
     }
 
     public function test_resultado_so_aparece_depois_que_o_evento_acontece(): void
     {
         $futuro = $this->evento(['data_inicio' => now()->addWeek()->toDateString()]);
-        $this->comChaveamento($futuro, ResultadoLuta::AtletaA);
+        $this->comChaveamento($futuro, StatusLuta::Confirmada, ResultadoLuta::AtletaA);
 
         $this->getJson("/api/eventos-publicos/{$futuro->id}")
             ->assertOk()
@@ -133,7 +155,7 @@ class EventoPublicoDetalheTest extends TestCase
             ->assertJsonPath('data.chaveamento.lutas.0.resultado', null);
 
         $passado = $this->evento(['data_inicio' => now()->subWeek()->toDateString()]);
-        $this->comChaveamento($passado, ResultadoLuta::AtletaA);
+        $this->comChaveamento($passado, StatusLuta::Confirmada, ResultadoLuta::AtletaA);
 
         $this->getJson("/api/eventos-publicos/{$passado->id}")
             ->assertOk()

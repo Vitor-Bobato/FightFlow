@@ -14,8 +14,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-// RF05: o organizador confirma ou cancela cada luta gerada e registra o vencedor
-// das confirmadas. Também remove luta casada criada por engano (RF03).
+// RF05: o organizador confirma ou cancela cada luta gerada e, depois que o
+// evento acontece, registra o vencedor das confirmadas. Também remove luta
+// casada criada por engano (RF03).
 class LutaController extends Controller
 {
     public function confirmar(ConfirmarLutaRequest $request, Luta $luta): JsonResponse
@@ -46,6 +47,15 @@ class LutaController extends Controller
         if ($luta->status !== StatusLuta::Confirmada) {
             throw ValidationException::withMessages([
                 'resultado' => 'Só é possível registrar o resultado de uma luta confirmada.',
+            ]);
+        }
+
+        // O resultado só entra depois que o evento acontece: a partir do dia
+        // seguinte à data do evento, a mesma regra que libera o resultado no
+        // card público e conta o cartel.
+        if (! $luta->evento->jaOcorreu()) {
+            throw ValidationException::withMessages([
+                'resultado' => 'O resultado só pode ser registrado depois que o evento acontece.',
             ]);
         }
 

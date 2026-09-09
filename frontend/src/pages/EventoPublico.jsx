@@ -6,12 +6,6 @@ import { cartel } from '../utils/formato'
 import '../styles/chaveamento.css'
 import '../styles/evento-publico.css'
 
-const STATUS_SELO = {
-  pendente: { classe: 'ff-selo ff-selo--espera', rotulo: 'Pendente' },
-  confirmada: { classe: 'ff-selo ff-selo--ok', rotulo: 'Confirmada' },
-  cancelada: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelada' },
-}
-
 const MOTIVO_ESPERA = {
   cartel_incompativel: 'Cartel muito distante do grupo',
   sem_par_disponivel: 'Sem par disponível na categoria',
@@ -189,31 +183,31 @@ export default function EventoPublico() {
           </div>
         )}
 
-        {chaveamento && (
+        {chaveamento && chaveamento.lutas.length === 0 && (
+          <div className="ff-vazio">
+            <p>Nenhuma luta confirmada ainda. As lutas aparecem aqui conforme o organizador confirma cada uma.</p>
+          </div>
+        )}
+
+        {chaveamento && chaveamento.lutas.length > 0 && (
           <>
             <p className="evp-chav-nota">
               {evento.ja_ocorreu
-                ? 'Evento encerrado. As lutas confirmadas trazem o resultado.'
-                : 'Chaveamento divulgado. Os resultados aparecem depois que o evento acontece.'}
+                ? 'Evento encerrado. Cada luta traz o resultado.'
+                : 'Lutas confirmadas pelo organizador. Os resultados aparecem depois que o evento acontece.'}
             </p>
 
             <div className="evp-lutas">
               {chaveamento.lutas.map((luta, indice) => {
-                const selo = STATUS_SELO[luta.status]
                 const casada = luta.origem === 'casada'
-                const cancelada = luta.status === 'cancelada'
                 const venceuA = luta.resultado === 'atleta_a'
                 const venceuB = luta.resultado === 'atleta_b'
                 return (
-                  <article
-                    className={`ff-card chav-luta${cancelada ? ' chav-luta--cancelada' : ''}`}
-                    key={luta.id}
-                  >
+                  <article className="ff-card chav-luta" key={luta.id}>
                     <div className="chav-luta-topo">
                       <span className={casada ? 'ff-origem ff-origem--casada' : 'ff-origem'}>
                         {casada ? 'Casada' : 'Algoritmo'}
                       </span>
-                      {selo && <span className={selo.classe}>{selo.rotulo}</span>}
                       <span className="chav-luta-num">#{indice + 1}</span>
                     </div>
 

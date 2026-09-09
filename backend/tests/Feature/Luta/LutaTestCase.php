@@ -49,6 +49,13 @@ abstract class LutaTestCase extends TestCase
         return ['Authorization' => 'Bearer '.$user->createToken('t')->plainTextToken];
     }
 
+    // Move o evento para ontem: o resultado só pode ser registrado a partir do
+    // dia seguinte ao evento.
+    protected function eventoJaOcorreu(): void
+    {
+        $this->evento->update(['data_inicio' => now()->subDay()->toDateString()]);
+    }
+
     protected function inscrever(): Inscricao
     {
         $atleta = User::factory()->competidor()->create(['sexo' => 'masculino']);

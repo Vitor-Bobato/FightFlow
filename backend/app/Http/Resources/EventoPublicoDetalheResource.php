@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\StatusChaveamento;
+use App\Enums\StatusLuta;
 use App\Models\Luta;
 use App\Models\User;
 use App\Support\CartelDoPerfil;
@@ -10,9 +11,10 @@ use Illuminate\Http\Request;
 
 /**
  * Detalhe público de um evento: o que o card do mural já traz, mais o
- * chaveamento quando concluído (lutas e lista de espera, com os nomes dos
- * atletas). Sem dado pessoal do organizador nem do atleta além do nome, e o
- * resultado da luta só aparece depois que o evento acontece (RF05).
+ * chaveamento quando concluído (só as lutas confirmadas e a lista de espera,
+ * com os nomes dos atletas). Sem dado pessoal do organizador nem do atleta
+ * além do nome, e o resultado da luta só aparece depois que o evento acontece
+ * (RF05).
  */
 class EventoPublicoDetalheResource extends EventoPublicoResource
 {
@@ -28,7 +30,12 @@ class EventoPublicoDetalheResource extends EventoPublicoResource
             'chaveamento_status' => $this->chaveamento_status,
             'chaveamento' => $temChaveamento ? [
                 'gerado_em' => $this->chaveamento_gerado_em,
-                'lutas' => $this->lutas->map(fn (Luta $luta) => $this->luta($luta, $jaOcorreu))->values(),
+                // Pendente e cancelada ficam de fora: o público só vê o que o
+                // organizador confirmou.
+                'lutas' => $this->lutas
+                    ->filter(fn (Luta $luta) => $luta->status === StatusLuta::Confirmada)
+                    ->map(fn (Luta $luta) => $this->luta($luta, $jaOcorreu))
+                    ->values(),
                 'lista_espera' => $this->atletasEmEspera->map(fn ($item) => [
                     'atleta' => $this->atleta($item->inscricao?->atleta),
                     'motivo' => $item->motivo,

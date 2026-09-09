@@ -346,6 +346,7 @@ export default function Chaveamento() {
                       luta={luta}
                       numero={String(indice + 1).padStart(2, '0')}
                       token={token}
+                      resultadoLiberado={Boolean(evento?.ja_ocorreu)}
                       onAtualizada={aplicarLutaAtualizada}
                       onRemover={setLutaParaRemover}
                       onErro={(texto) => setToast({ tipo: 'erro', texto })}
