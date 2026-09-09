@@ -296,6 +296,43 @@ class DevSeeder extends Seeder
         $this->inscrever($e2, $igor, $k1, $leveM, StatusInscricao::Pendente, ['valor_taxa' => 80]);
         $this->inscrever($e2, $this->atleta('Camila Reis', Sexo::Feminino), $k1, $galoF, StatusInscricao::Pendente, ['valor_taxa' => 80]);
 
+        // E12 — publicado, com massa confirmada e SEM chaveamento gerado.
+        // É o evento para demonstrar a geração do chaveamento pela primeira vez:
+        // 10 confirmadas devem virar 4 lutas mais 2 na lista de espera (um grupo
+        // ímpar no Peso Leve e um atleta sozinho no Peso Médio). As 2 pendentes
+        // ficam de fora, que é a regra do algoritmo.
+        $e12 = $this->evento($organizador, [
+            'nome' => 'Copa Guarapuava de Muay Thai',
+            'descricao' => 'Inscrições abertas e chaveamento ainda não gerado. Serve para gerar o pareamento do zero.',
+            'local' => 'Ginásio Municipal, Guarapuava PR',
+            'data_inicio' => now()->addDays(26)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(15),
+            'inscricoes_fim' => now()->addDays(9),
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 99999-0001',
+            'email_evento' => 'contato@copaguarapuava.com.br',
+        ], ['Muay Thai'], [
+            ['Peso Leve', 'masculino'], ['Peso Pena', 'feminino'], ['Peso Médio', 'masculino'],
+        ]);
+
+        // Peso Leve masculino: cinco confirmados, número ímpar de propósito
+        foreach ([$fabio, $igor, $diegoC, $eduardo, $otavio] as $atleta) {
+            $this->inscrever($e12, $atleta, $mt, $leveM, StatusInscricao::Confirmada);
+        }
+
+        // Peso Pena feminino: quatro confirmadas, uma delas inscrita pelo responsável
+        $this->inscrever($e12, $helena, $mt, $penaF, StatusInscricao::Confirmada);
+        $this->inscrever($e12, $juliana, $mt, $penaF, StatusInscricao::Confirmada);
+        $this->inscrever($e12, $amanda, $mt, $penaF, StatusInscricao::Confirmada);
+        $this->inscrever($e12, $atleta2, $mt, $penaF, StatusInscricao::Confirmada, ['inscrito_por_id' => $responsavel->id]);
+
+        // Peso Médio masculino: um atleta só, vai para a lista de espera
+        $this->inscrever($e12, $ricardo, $mt, $medioM, StatusInscricao::Confirmada);
+
+        // Pendentes: não entram no chaveamento enquanto não forem confirmadas
+        $this->inscrever($e12, $novato, $mt, $leveM, StatusInscricao::Pendente, ['inscrito_por_id' => $novato->id]);
+        $this->inscrever($e12, $capitao, $mt, $penaF, StatusInscricao::Pendente, ['inscrito_por_id' => $capitao->id]);
+
         // E3 — rascunho: não aparece no mural, ninguém se inscreve
         $this->evento($organizador, [
             'nome' => 'Torneio de Boxe Amador',
