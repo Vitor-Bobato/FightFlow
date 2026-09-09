@@ -147,6 +147,7 @@ export default function Mural() {
             : token && podeInscrever
           return (
             <article className="ff-card mural-card" key={evento.id}>
+              <Link to={`/eventos/${evento.id}`} className="mural-card-link">
               {data && (
                 <div className="mural-data">
                   <span className="ff-num mural-data-dia">{data.dia}</span>
@@ -181,15 +182,11 @@ export default function Mural() {
                   {evento.telefone_evento && <span>Telefone: {evento.telefone_evento}</span>}
                   {evento.email_evento && <span>E-mail: {evento.email_evento}</span>}
                   {evento.redes_sociais_evento && (
-                    <span>
-                      Redes sociais:{' '}
-                      <a href={evento.redes_sociais_evento} target="_blank" rel="noreferrer">
-                        {evento.redes_sociais_evento}
-                      </a>
-                    </span>
+                    <span>Redes sociais: {evento.redes_sociais_evento}</span>
                   )}
                 </div>
               </div>
+              </Link>
 
               {mostrarAcoes && (
                 <div className="mural-acoes">

@@ -21,6 +21,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/eventos-publicos', [EventoPublicoController::class, 'index']);
+Route::get('/eventos-publicos/{evento}', [EventoPublicoController::class, 'mostrar']);
 Route::get('/modalidades', [ModalidadeController::class, 'index']);
 Route::get('/atletas/{atleta}', [PerfilAtletaController::class, 'mostrar']);
 

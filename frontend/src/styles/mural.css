@@ -46,12 +46,35 @@
   gap: var(--ff-e4);
 }
 
-/* cartão: placa de data | corpo | ações */
+/* cartão: (placa de data | corpo, dentro do link) | ações */
 .mural-card {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: var(--ff-e6);
   align-items: start;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+/* hover do cartão inteiro: só um leve deslocamento de fundo e borda, no padrão
+   dos botões secundários. Sem sublinhar nada. */
+.mural-card:hover {
+  border-color: var(--ff-borda-forte);
+  background: var(--ff-marca-tinta);
+}
+
+/* o corpo do cartão inteiro é um link para o detalhe do evento */
+.mural-card-link,
+.mural-card-link:hover {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ff-e6);
+  align-items: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mural-card:hover h3 {
+  color: var(--ff-marca-texto);
 }
 
 /* placa lateral de data */
@@ -142,7 +165,7 @@
 
 @media (max-width: 640px) {
   .mural-card {
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 1fr;
   }
 
   .mural-acoes {
