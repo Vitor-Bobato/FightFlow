@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import BotaoVoltar from '../components/BotaoVoltar'
 import { api } from '../services/api'
 import { formatarData, formatarDataHora, partesData } from '../utils/datas'
 import { cartel } from '../utils/formato'
@@ -75,9 +76,7 @@ export default function EventoPublico() {
 
   return (
     <div className="evp-pagina">
-      <Link to="/mural" className="evp-voltar">
-        ← Mural de eventos
-      </Link>
+      <BotaoVoltar para="/mural" />
 
       <header className="evp-cabecalho">
         {data && (
@@ -105,161 +104,167 @@ export default function EventoPublico() {
         </div>
       </header>
 
-      <section className="evp-bloco">
-        <h2>Sobre o evento</h2>
-        <dl className="evp-dados">
-          <div>
-            <dt>Data</dt>
-            <dd>{formatarData(evento.data_inicio)}</dd>
-          </div>
-          <div>
-            <dt>Local</dt>
-            <dd>{evento.local}</dd>
-          </div>
-          <div>
-            <dt>Organização</dt>
-            <dd>{evento.organizador_nome}</dd>
-          </div>
-          <div>
-            <dt>Inscrição</dt>
-            <dd>
-              {evento.taxa_inscricao ? `R$ ${Number(evento.taxa_inscricao).toFixed(2)}` : 'Gratuita'}
-              {evento.limite_vagas ? ` · ${evento.limite_vagas} vagas` : ''}
-            </dd>
-          </div>
-          <div>
-            <dt>Janela de inscrições</dt>
-            <dd>
-              {formatarDataHora(evento.inscricoes_inicio)} até {formatarDataHora(evento.inscricoes_fim)}
-            </dd>
-          </div>
-          {evento.modalidades.length > 0 && (
-            <div>
-              <dt>Modalidades</dt>
-              <dd>{evento.modalidades.map((m) => m.nome).join(', ')}</dd>
-            </div>
-          )}
-          {evento.categorias_peso.length > 0 && (
-            <div>
-              <dt>Categorias de peso</dt>
-              <dd>{evento.categorias_peso.map((c) => c.nome).join(', ')}</dd>
-            </div>
-          )}
-        </dl>
-
-        {(evento.telefone_evento || evento.email_evento || evento.redes_sociais_evento) && (
-          <div className="evp-contato">
-            <h3 className="ff-kicker">Contato do evento</h3>
-            <ul>
-              {evento.telefone_evento && <li>Telefone: {evento.telefone_evento}</li>}
-              {evento.email_evento && (
-                <li>
-                  E-mail: <a href={`mailto:${evento.email_evento}`}>{evento.email_evento}</a>
-                </li>
+      <div className="ff-layout ff-layout--trilha-esq evp-layout">
+        <aside className="evp-trilha">
+          <section className="evp-bloco">
+            <h2>Sobre o evento</h2>
+            <dl className="evp-dados">
+              <div>
+                <dt>Data</dt>
+                <dd>{formatarData(evento.data_inicio)}</dd>
+              </div>
+              <div>
+                <dt>Local</dt>
+                <dd>{evento.local}</dd>
+              </div>
+              <div>
+                <dt>Organização</dt>
+                <dd>{evento.organizador_nome}</dd>
+              </div>
+              <div>
+                <dt>Inscrição</dt>
+                <dd>
+                  {evento.taxa_inscricao ? `R$ ${Number(evento.taxa_inscricao).toFixed(2)}` : 'Gratuita'}
+                  {evento.limite_vagas ? ` · ${evento.limite_vagas} vagas` : ''}
+                </dd>
+              </div>
+              <div>
+                <dt>Janela de inscrições</dt>
+                <dd>
+                  {formatarDataHora(evento.inscricoes_inicio)} até {formatarDataHora(evento.inscricoes_fim)}
+                </dd>
+              </div>
+              {evento.modalidades.length > 0 && (
+                <div>
+                  <dt>Modalidades</dt>
+                  <dd>{evento.modalidades.map((m) => m.nome).join(', ')}</dd>
+                </div>
               )}
-              {evento.redes_sociais_evento && (
-                <li>
-                  Redes:{' '}
-                  <a href={evento.redes_sociais_evento} target="_blank" rel="noreferrer">
-                    {evento.redes_sociais_evento}
-                  </a>
-                </li>
+              {evento.categorias_peso.length > 0 && (
+                <div>
+                  <dt>Categorias de peso</dt>
+                  <dd>{evento.categorias_peso.map((c) => c.nome).join(', ')}</dd>
+                </div>
               )}
-            </ul>
-          </div>
-        )}
-      </section>
+            </dl>
 
-      <section className="evp-bloco">
-        <h2>Card de lutas</h2>
-
-        {!chaveamento && (
-          <div className="ff-vazio">
-            <p>
-              {chaveamentoProcessando
-                ? 'O chaveamento deste evento está sendo gerado.'
-                : 'O chaveamento deste evento ainda não foi divulgado.'}
-            </p>
-          </div>
-        )}
-
-        {chaveamento && chaveamento.lutas.length === 0 && (
-          <div className="ff-vazio">
-            <p>Nenhuma luta confirmada ainda. As lutas aparecem aqui conforme o organizador confirma cada uma.</p>
-          </div>
-        )}
-
-        {chaveamento && chaveamento.lutas.length > 0 && (
-          <>
-            <p className="evp-chav-nota">
-              {evento.ja_ocorreu
-                ? 'Evento encerrado. Cada luta traz o resultado.'
-                : 'Lutas confirmadas pelo organizador. Os resultados aparecem depois que o evento acontece.'}
-            </p>
-
-            <div className="evp-lutas">
-              {chaveamento.lutas.map((luta, indice) => {
-                const casada = luta.origem === 'casada'
-                const venceuA = luta.resultado === 'atleta_a'
-                const venceuB = luta.resultado === 'atleta_b'
-                return (
-                  <article className="ff-card chav-luta" key={luta.id}>
-                    <div className="chav-luta-topo">
-                      <span className={casada ? 'ff-origem ff-origem--casada' : 'ff-origem'}>
-                        {casada ? 'Casada' : 'Algoritmo'}
-                      </span>
-                      <span className="chav-luta-num">#{indice + 1}</span>
-                    </div>
-
-                    <div className="ff-confronto">
-                      <div className="chav-confronto-lado">
-                        <AtletaLink atleta={luta.atleta_a} />
-                        <span className="ff-cartel">{cartel(luta.atleta_a)}</span>
-                      </div>
-                      <span className="ff-vs">vs</span>
-                      <div className="chav-confronto-lado chav-confronto-lado--b">
-                        <AtletaLink atleta={luta.atleta_b} />
-                        <span className="ff-cartel">{cartel(luta.atleta_b)}</span>
-                      </div>
-                    </div>
-
-                    <p className="chav-luta-meta">
-                      {[luta.modalidade?.nome, luta.categoria_peso?.nome].filter(Boolean).join(' · ')}
-                    </p>
-
-                    {(venceuA || venceuB) && (
-                      <p className="evp-resultado">
-                        Venceu{' '}
-                        <strong>
-                          {nomeCurto(venceuA ? luta.atleta_a?.nome : luta.atleta_b?.nome)}
-                        </strong>
-                      </p>
-                    )}
-                    {luta.resultado === 'empate' && <p className="evp-resultado">Empate</p>}
-                  </article>
-                )
-              })}
-            </div>
-
-            {chaveamento.lista_espera.length > 0 && (
-              <div className="evp-espera">
-                <h3 className="ff-kicker">Lista de espera</h3>
+            {(evento.telefone_evento || evento.email_evento || evento.redes_sociais_evento) && (
+              <div className="evp-contato">
+                <h3 className="ff-kicker">Contato do evento</h3>
                 <ul>
-                  {chaveamento.lista_espera.map((item, indice) => (
-                    <li key={item.atleta?.id ?? indice}>
-                      <AtletaLink atleta={item.atleta} />
-                      <span className="ff-chip">{MOTIVO_ESPERA[item.motivo] || item.motivo}</span>
-                      {item.categoria_peso?.nome && (
-                        <span className="evp-espera-cat">{item.categoria_peso.nome}</span>
-                      )}
+                  {evento.telefone_evento && <li>Telefone: {evento.telefone_evento}</li>}
+                  {evento.email_evento && (
+                    <li>
+                      E-mail: <a href={`mailto:${evento.email_evento}`}>{evento.email_evento}</a>
                     </li>
-                  ))}
+                  )}
+                  {evento.redes_sociais_evento && (
+                    <li>
+                      Redes:{' '}
+                      <a href={evento.redes_sociais_evento} target="_blank" rel="noreferrer">
+                        {evento.redes_sociais_evento}
+                      </a>
+                    </li>
+                  )}
                 </ul>
               </div>
             )}
-          </>
-        )}
-      </section>
+          </section>
+        </aside>
+
+        <div className="evp-conteudo">
+          <section className="evp-bloco">
+            <h2>Card de lutas</h2>
+
+            {!chaveamento && (
+              <div className="ff-vazio">
+                <p>
+                  {chaveamentoProcessando
+                    ? 'O chaveamento deste evento está sendo gerado.'
+                    : 'O chaveamento deste evento ainda não foi divulgado.'}
+                </p>
+              </div>
+            )}
+
+            {chaveamento && chaveamento.lutas.length === 0 && (
+              <div className="ff-vazio">
+                <p>Nenhuma luta confirmada ainda. As lutas aparecem aqui conforme o organizador confirma cada uma.</p>
+              </div>
+            )}
+
+            {chaveamento && chaveamento.lutas.length > 0 && (
+              <>
+                <p className="evp-chav-nota">
+                  {evento.ja_ocorreu
+                    ? 'Evento encerrado. Cada luta traz o resultado.'
+                    : 'Lutas confirmadas pelo organizador. Os resultados aparecem depois que o evento acontece.'}
+                </p>
+
+                <div className="evp-lutas">
+                  {chaveamento.lutas.map((luta, indice) => {
+                    const casada = luta.origem === 'casada'
+                    const venceuA = luta.resultado === 'atleta_a'
+                    const venceuB = luta.resultado === 'atleta_b'
+                    return (
+                      <article className="ff-card chav-luta" key={luta.id}>
+                        <div className="chav-luta-topo">
+                          <span className={casada ? 'ff-origem ff-origem--casada' : 'ff-origem'}>
+                            {casada ? 'Casada' : 'Algoritmo'}
+                          </span>
+                          <span className="chav-luta-num">#{indice + 1}</span>
+                        </div>
+
+                        <div className="ff-confronto">
+                          <div className="chav-confronto-lado">
+                            <AtletaLink atleta={luta.atleta_a} />
+                            <span className="ff-cartel">{cartel(luta.atleta_a)}</span>
+                          </div>
+                          <span className="ff-vs">vs</span>
+                          <div className="chav-confronto-lado chav-confronto-lado--b">
+                            <AtletaLink atleta={luta.atleta_b} />
+                            <span className="ff-cartel">{cartel(luta.atleta_b)}</span>
+                          </div>
+                        </div>
+
+                        <p className="chav-luta-meta">
+                          {[luta.modalidade?.nome, luta.categoria_peso?.nome].filter(Boolean).join(' · ')}
+                        </p>
+
+                        {(venceuA || venceuB) && (
+                          <p className="evp-resultado">
+                            Venceu{' '}
+                            <strong>
+                              {nomeCurto(venceuA ? luta.atleta_a?.nome : luta.atleta_b?.nome)}
+                            </strong>
+                          </p>
+                        )}
+                        {luta.resultado === 'empate' && <p className="evp-resultado">Empate</p>}
+                      </article>
+                    )
+                  })}
+                </div>
+
+                {chaveamento.lista_espera.length > 0 && (
+                  <div className="evp-espera">
+                    <h3 className="ff-kicker">Lista de espera</h3>
+                    <ul>
+                      {chaveamento.lista_espera.map((item, indice) => (
+                        <li key={item.atleta?.id ?? indice}>
+                          <AtletaLink atleta={item.atleta} />
+                          <span className="ff-chip">{MOTIVO_ESPERA[item.motivo] || item.motivo}</span>
+                          {item.categoria_peso?.nome && (
+                            <span className="evp-espera-cat">{item.categoria_peso.nome}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   )
 }

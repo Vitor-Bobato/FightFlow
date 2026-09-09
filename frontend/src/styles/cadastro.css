@@ -2,9 +2,37 @@
    Os blocos vêm de blocos.css; campo, ajuda, erro e segmentado de
    fightflow-theme.css. Aqui só o que é específico da página. */
 
+/* formulário na medida de leitura + trilha com os quatro tipos de conta.
+   A página inteira tem a largura das duas colunas somadas, para o h1 e o erro
+   geral ficarem alinhados com a borda esquerda do formulário. */
 .cadastro-pagina {
-  max-width: 560px;
+  max-width: calc(var(--ff-larg-form) + 300px + var(--ff-e8));
   margin: 0 auto;
+}
+
+.cadastro-layout {
+  --ff-trilha: 300px;
+  grid-template-columns: minmax(0, var(--ff-larg-form)) var(--ff-trilha);
+}
+
+.cadastro-tipos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e3);
+  margin: 0;
+}
+
+.cadastro-tipos dt {
+  font: 600 14px/1.15 var(--ff-display);
+  text-transform: uppercase;
+  color: var(--ff-texto);
+}
+
+.cadastro-tipos dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ff-texto-fraco);
 }
 
 .cadastro-pagina > h1 {
@@ -33,4 +61,16 @@
   margin-top: var(--ff-e6);
   font-size: 13px;
   color: var(--ff-texto-fraco);
+}
+
+@media (max-width: 980px) {
+  /* a trilha desce para depois do formulário e tudo vira uma coluna só,
+     na largura de leitura */
+  .cadastro-pagina {
+    max-width: var(--ff-larg-form);
+  }
+
+  .cadastro-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

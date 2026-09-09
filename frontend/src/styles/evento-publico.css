@@ -3,20 +3,25 @@
    confronto e chip vêm de fightflow-theme.css. */
 
 .evp-pagina {
-  max-width: 820px;
-  margin: 0 auto;
+  max-width: none;
 }
 
-.evp-voltar {
-  display: inline-block;
-  margin-bottom: var(--ff-e4);
-  font-size: 13px;
-  color: var(--ff-texto-fraco);
-  text-decoration: none;
+/* a ficha do evento (dados + contato) fica na trilha da esquerda; a coluna
+   principal é o card de lutas, que precisa da largura do confronto espelhado.
+   A trilha não é fixa aqui: a ficha é comprida e passaria da altura da tela. */
+.evp-layout {
+  --ff-trilha: 320px;
 }
 
-.evp-voltar:hover {
-  color: var(--ff-marca-texto);
+.evp-trilha .evp-bloco {
+  margin-bottom: 0;
+  padding: var(--ff-e4);
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+}
+
+.evp-trilha h2 {
+  font-size: 19px;
 }
 
 /* ---------- cabeçalho ---------- */
@@ -90,10 +95,11 @@
   font-size: 22px;
 }
 
+/* uma coluna: os pares rótulo/valor moram na trilha estreita */
 .evp-dados {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--ff-e4);
+  grid-template-columns: 1fr;
+  gap: var(--ff-e3);
   margin: 0;
 }
 
@@ -196,7 +202,21 @@
     grid-template-columns: 1fr;
   }
 
-  .evp-dados {
-    grid-template-columns: 1fr;
+  /* a placa de data vira faixa horizontal, como no cartão do mural */
+  .evp-data {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--ff-e2);
+    justify-self: start;
+    padding: var(--ff-e2) var(--ff-e3);
+  }
+
+  .evp-data-dia {
+    font-size: 28px;
+  }
+
+  .evp-data-mes,
+  .evp-data-ano {
+    margin-top: 0;
   }
 }

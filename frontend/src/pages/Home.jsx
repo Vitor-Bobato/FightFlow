@@ -188,7 +188,7 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            <div className="home-eventos">
+            <div className="home-eventos ff-grade">
               {meusEventos.map((evento) => (
                 <CartaoEventoOrganizador key={evento.id} evento={evento} onExcluir={setEventoParaExcluir} />
               ))}

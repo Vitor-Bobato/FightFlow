@@ -4,7 +4,7 @@
    fightflow-theme.css. */
 
 .home {
-  max-width: 720px;
+  max-width: var(--ff-larg-conteudo);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -130,9 +130,7 @@
 
 /* cartões do organizador, os mesmos do Meus eventos (evento-organizador.css) */
 .home-eventos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ff-e4);
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
 }
 
 .home-lista {

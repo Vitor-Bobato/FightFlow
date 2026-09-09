@@ -2,11 +2,12 @@
    modal de exclusão (ModalExcluirEvento), usados no Meus eventos e na Home.
    Selo, cartão, botões, modal e toast vêm de fightflow-theme.css. */
 
+/* corpo em cima, ações como rodapé: na grade o cartão é estreito demais para
+   uma coluna de botões ao lado do texto */
 .evo-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--ff-e6);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
 }
 
 .evo-corpo {
@@ -45,13 +46,16 @@
 
 .evo-acoes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--ff-e2);
-  min-width: 168px;
+  margin-top: auto;
+  padding-top: var(--ff-e3);
+  border-top: 1px solid var(--ff-borda);
 }
 
 .evo-acoes .ff-btn {
-  width: 100%;
+  flex: 1;
+  min-width: 96px;
 }
 
 .evo-modal-texto {
@@ -77,18 +81,9 @@
 }
 
 @media (max-width: 640px) {
-  .evo-card {
-    grid-template-columns: 1fr;
-  }
-
-  .evo-acoes {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-
+  /* .ff-btn vira 100% de largura no mobile pelo tema; aqui as três ações
+     continuam dividindo a linha, que é o que cabe no cartão */
   .evo-acoes .ff-btn {
     width: auto;
-    flex: 1;
   }
 }

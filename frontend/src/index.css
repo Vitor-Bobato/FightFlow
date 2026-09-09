@@ -9,9 +9,11 @@
 .app-main {
   flex: 1 0 auto;
   width: 100%;
-  max-width: 960px;
+  max-width: var(--ff-larg-app);
   margin: 0 auto;
-  padding: var(--ff-e8) var(--ff-e4) var(--ff-e12);
+  /* a margem lateral cresce com a tela, para o conteúdo não encostar na borda
+     do monitor nem ficar espremido no notebook */
+  padding: var(--ff-e8) clamp(16px, 3vw, 40px) var(--ff-e12);
 }
 
 @media (max-width: 640px) {

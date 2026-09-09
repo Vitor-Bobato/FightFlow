@@ -2,9 +2,27 @@
    Cor, tipografia, selos e botões vêm de fightflow-theme.css.
    Aqui mora só o layout: cabeçalho, painel de filtros, cartão com placa de data. */
 
+/* a página ocupa a coluna inteira da casca; quem estreita é cada bloco */
 .mural-pagina {
-  max-width: 900px;
-  margin: 0 auto;
+  max-width: none;
+}
+
+.mural-trilha-titulo {
+  display: block;
+  margin: 0 0 var(--ff-e3);
+}
+
+/* duas colunas fixas em vez de auto-fill: com a trilha ocupando 300px, o
+   auto-fill cairia para coluna única entre 980 e 1150 e o cartão voltaria a
+   ficar esticado, que é justamente o que se quer evitar */
+.mural-lista {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .mural-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .mural-cabecalho {
@@ -16,21 +34,19 @@
   margin-bottom: var(--ff-e6);
 }
 
-/* painel de filtros — .ff-filtros só tem regra mobile na folha, o desktop é aqui */
+/* painel de filtros: mora na trilha da esquerda, então empilha em qualquer
+   largura. O espaçamento com a lista vem do gap do .ff-layout. */
 .ff-filtros {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--ff-e4);
+  flex-direction: column;
+  gap: var(--ff-e3);
   padding: var(--ff-e4);
   background: var(--ff-superficie);
   border: 1px solid var(--ff-borda);
-  margin-bottom: var(--ff-e6);
 }
 
 .ff-filtros .ff-field {
-  flex: 1;
-  min-width: 168px;
+  min-width: 0;
 }
 
 .mural-carregando {
@@ -40,18 +56,13 @@
   color: var(--ff-texto-fraco);
 }
 
-.mural-lista {
+/* cartão: placa de data | corpo (dentro do link), e as ações como rodapé.
+   Na grade os cartões ficam estreitos, então a ação empilha embaixo em vez de
+   disputar largura com o corpo. */
+.mural-card {
   display: flex;
   flex-direction: column;
   gap: var(--ff-e4);
-}
-
-/* cartão: (placa de data | corpo, dentro do link) | ações */
-.mural-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--ff-e6);
-  align-items: start;
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
@@ -144,8 +155,9 @@
 
 .mural-acoes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--ff-e2);
+  margin-top: auto;
 }
 
 .mural-toast {
@@ -164,12 +176,26 @@
 }
 
 @media (max-width: 640px) {
-  .mural-card {
+  /* a placa de data sai da lateral e vira uma faixa acima do nome */
+  .mural-card-link {
     grid-template-columns: 1fr;
+    gap: var(--ff-e3);
   }
 
-  .mural-acoes {
-    grid-column: 1 / -1;
+  .mural-data {
     flex-direction: row;
+    align-items: baseline;
+    gap: var(--ff-e2);
+    justify-self: start;
+    padding: var(--ff-e2) var(--ff-e3);
+  }
+
+  .mural-data-dia {
+    font-size: 26px;
+  }
+
+  .mural-data-mes,
+  .mural-data-ano {
+    margin-top: 0;
   }
 }

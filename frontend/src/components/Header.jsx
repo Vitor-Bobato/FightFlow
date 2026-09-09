@@ -27,49 +27,51 @@ export default function Header() {
 
   return (
     <nav className="ff-nav">
-      <Link to="/" className="ff-wordmark">
-        <span className="ff-simbolo">FF</span>
-        Fight<em>Flow</em>
-      </Link>
-
-      <NavLink to="/mural">Mural</NavLink>
-      {user && TIPOS_COM_INSCRICOES.includes(user.tipo_conta) && (
-        <NavLink to="/minhas-inscricoes">Minhas inscrições</NavLink>
-      )}
-      {user?.tipo_conta === 'organizador' && (
-        <NavLink to="/dashboard">Meus eventos</NavLink>
-      )}
-
-      <button
-        type="button"
-        className="ff-btn-icone"
-        onClick={alternarTema}
-        aria-label={rotuloTema}
-        title={rotuloTema}
-      >
-        {escuro ? '◑' : '◐'}
-      </button>
-
-      {user ? (
-        <>
-          <span className="ff-nav-divisor" aria-hidden="true" />
-          <div className="ff-nav-conta">
-            {TIPOS_QUE_COMPETEM.includes(user.tipo_conta) ? (
-              <Link to={`/atletas/${user.id}`}>{user.name}</Link>
-            ) : (
-              user.name
-            )}
-            <span>{ROTULO_CONTA[user.tipo_conta] ?? user.tipo_conta}</span>
-          </div>
-          <button type="button" className="ff-btn ff-btn--secundario" onClick={sair}>
-            Sair
-          </button>
-        </>
-      ) : (
-        <Link to="/login" className="ff-btn ff-btn--secundario">
-          Entrar
+      <div className="ff-nav-interno">
+        <Link to="/" className="ff-wordmark">
+          <span className="ff-simbolo">FF</span>
+          Fight<em>Flow</em>
         </Link>
-      )}
+
+        <NavLink to="/mural">Mural</NavLink>
+        {user && TIPOS_COM_INSCRICOES.includes(user.tipo_conta) && (
+          <NavLink to="/minhas-inscricoes">Minhas inscrições</NavLink>
+        )}
+        {user?.tipo_conta === 'organizador' && (
+          <NavLink to="/dashboard">Meus eventos</NavLink>
+        )}
+
+        <button
+          type="button"
+          className="ff-btn-icone"
+          onClick={alternarTema}
+          aria-label={rotuloTema}
+          title={rotuloTema}
+        >
+          {escuro ? '◑' : '◐'}
+        </button>
+
+        {user ? (
+          <>
+            <span className="ff-nav-divisor" aria-hidden="true" />
+            <div className="ff-nav-conta">
+              {TIPOS_QUE_COMPETEM.includes(user.tipo_conta) ? (
+                <Link to={`/atletas/${user.id}`}>{user.name}</Link>
+              ) : (
+                user.name
+              )}
+              <span>{ROTULO_CONTA[user.tipo_conta] ?? user.tipo_conta}</span>
+            </div>
+            <button type="button" className="ff-btn ff-btn--secundario" onClick={sair}>
+              Sair
+            </button>
+          </>
+        ) : (
+          <Link to="/login" className="ff-btn ff-btn--secundario">
+            Entrar
+          </Link>
+        )}
+      </div>
     </nav>
   )
 }

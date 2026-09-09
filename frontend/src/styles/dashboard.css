@@ -2,8 +2,7 @@
    evento-organizador.css; aqui só o layout da página. */
 
 .dash-pagina {
-  max-width: 860px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 .dash-cabecalho {
@@ -22,8 +21,8 @@
   color: var(--ff-texto-fraco);
 }
 
+/* a grade vem de .ff-grade no tema; aqui só o piso de largura do cartão,
+   que precisa caber selo, nome, três linhas de meta e as três ações */
 .dash-lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ff-e4);
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
 }

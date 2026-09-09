@@ -84,7 +84,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="dash-lista">
+      <div className="dash-lista ff-grade">
         {eventos.map((evento) => (
           <CartaoEventoOrganizador key={evento.id} evento={evento} onExcluir={setEventoParaExcluir} />
         ))}

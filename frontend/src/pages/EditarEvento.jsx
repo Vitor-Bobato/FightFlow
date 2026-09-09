@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import BotaoVoltar from '../components/BotaoVoltar'
 import EventoForm from '../components/EventoForm'
 import { isoParaInputLocal } from '../utils/datas'
 import '../styles/evento-form.css'
@@ -85,6 +86,7 @@ export default function EditarEvento() {
 
   return (
     <div className="evento-form-pagina">
+      <BotaoVoltar para="/dashboard" />
       <h1>Editar evento</h1>
       <EventoForm
         valoresIniciais={valoresIniciais}

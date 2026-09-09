@@ -4,8 +4,7 @@
    chip, modal e toast vêm de fightflow-theme.css. */
 
 .chav-pagina {
-  max-width: 1040px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 .chav-cabecalho {
@@ -124,11 +123,18 @@
 
 /* ---------- corpo: principal + trilha da direita ---------- */
 
+/* corpo + trilha da direita. A lista de lutas fica em coluna única de propósito:
+   o confronto é espelhado e precisa da largura para os dois nomes. */
 .chav-corpo {
   display: grid;
-  grid-template-columns: 1fr 300px;
-  gap: var(--ff-e6);
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--ff-e8);
   align-items: start;
+}
+
+.chav-trilha {
+  position: sticky;
+  top: var(--ff-e6);
 }
 
 .chav-secao-titulo {
@@ -316,9 +322,14 @@ a.chav-confronto-nome:hover {
   gap: 4px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .chav-corpo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ff-e6);
+  }
+
+  .chav-trilha {
+    position: static;
   }
 }
 
