@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
-import { formatarData, partesData } from '../utils/datas'
+import CarrosselEventos from '../components/CarrosselEventos'
+import { formatarData } from '../utils/datas'
 import '../styles/home.css'
+
+const CARROSSEL_MAX = 8
 
 const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 
@@ -41,7 +44,19 @@ export default function Home() {
   const [meusEventos, setMeusEventos] = useState([])
   const [eventos, setEventos] = useState([])
   const [cartel, setCartel] = useState(null)
-  const [carregado, setCarregado] = useState({ pessoal: false, eventos: false })
+  const [carregado, setCarregado] = useState(false)
+
+  // Eventos futuros publicados alimentam o carrossel nos dois estados da Home.
+  useEffect(() => {
+    let vivo = true
+    api
+      .listarEventosPublicos({ status: 'ativo' })
+      .then((resposta) => vivo && setEventos(resposta.data))
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!token || !user) return undefined
@@ -57,7 +72,7 @@ export default function Home() {
 
     pessoal
       .catch(() => {})
-      .finally(() => vivo && setCarregado((c) => ({ ...c, pessoal: true })))
+      .finally(() => vivo && setCarregado(true))
 
     // O cartel é derivado das lutas e vem do perfil público do atleta, não do
     // objeto do usuário logado.
@@ -67,21 +82,19 @@ export default function Home() {
         .then((resposta) => vivo && setCartel(resposta.data.cartel))
         .catch(() => {})
     }
-
-    api
-      .listarEventosPublicos({ status: 'ativo' })
-      .then((resposta) => vivo && setEventos(resposta.data))
-      .catch(() => {})
-      .finally(() => vivo && setCarregado((c) => ({ ...c, eventos: true })))
-
     return () => {
       vivo = false
     }
   }, [token, user, ehOrganizador, compete])
 
+  const proximos = [...eventos]
+    .sort((a, b) => (a.data_inicio || '').localeCompare(b.data_inicio || ''))
+    .slice(0, CARROSSEL_MAX)
+
   if (!user) {
     return (
       <div className="home">
+        <CarrosselEventos eventos={proximos} />
         <section className="home-hero">
           <p className="ff-kicker">Gestão e matchmaking para eventos de luta</p>
           <h1 className="home-titulo">
@@ -118,10 +131,10 @@ export default function Home() {
   }
 
   const inscricoesAtivas = inscricoes.filter((i) => i.status !== 'cancelada')
-  const eventosAbertos = eventos.filter((e) => e.inscricoes_abertas).slice(0, 4)
 
   return (
     <div className="home">
+      <CarrosselEventos eventos={proximos} />
       <section className="home-saudacao">
         <p className="ff-kicker">Painel</p>
         <h1 className="home-titulo">Olá, {user.name}</h1>
@@ -141,7 +154,7 @@ export default function Home() {
             <h2>Meus eventos</h2>
             <Link to="/dashboard">Ver todos</Link>
           </div>
-          {carregado.pessoal && meusEventos.length === 0 ? (
+          {carregado && meusEventos.length === 0 ? (
             <div className="ff-vazio">
               <p>
                 Você ainda não criou eventos. <Link to="/eventos/novo">Criar evento</Link>.
@@ -172,7 +185,7 @@ export default function Home() {
             <h2>Inscrições ativas</h2>
             <Link to="/minhas-inscricoes">Ver todas</Link>
           </div>
-          {carregado.pessoal && inscricoesAtivas.length === 0 ? (
+          {carregado && inscricoesAtivas.length === 0 ? (
             <div className="ff-vazio">
               <p>
                 Você não tem inscrições ativas. <Link to="/mural">Ver o mural</Link>.
@@ -199,44 +212,6 @@ export default function Home() {
           )}
         </section>
       )}
-
-      <section className="home-bloco">
-        <div className="home-bloco-cab">
-          <h2>Eventos abertos</h2>
-          <Link to="/mural">Ver o mural</Link>
-        </div>
-        {carregado.eventos && eventosAbertos.length === 0 ? (
-          <div className="ff-vazio">
-            <p>Nenhum evento com inscrições abertas agora.</p>
-          </div>
-        ) : (
-          <ul className="home-trilha">
-            {eventosAbertos.map((evento) => {
-              const data = partesData(evento.data_inicio)
-              return (
-                <li key={evento.id}>
-                  <Link to="/mural" className="home-trilha-item">
-                    {data && (
-                      <span className="home-trilha-data">
-                        <span className="ff-num home-trilha-dia">{data.dia}</span>
-                        <span className="home-trilha-mes">{data.mes}</span>
-                      </span>
-                    )}
-                    <span>
-                      <span className="home-trilha-nome">{evento.nome}</span>
-                      <span className="home-trilha-sub">
-                        {evento.local}
-                        {evento.modalidades?.length > 0 &&
-                          ` · ${evento.modalidades.map((m) => m.nome).join(', ')}`}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
     </div>
   )
 }

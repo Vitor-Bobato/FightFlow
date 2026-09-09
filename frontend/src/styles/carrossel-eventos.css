@@ -1,0 +1,125 @@
+/* Carrossel de eventos em breve, no topo da Home. Trilho horizontal com
+   scroll-snap, setas nas pontas e um cartão por evento. Cor, tipografia,
+   selo e botão de ícone vêm de fightflow-theme.css. */
+
+.cev {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e3);
+}
+
+.cev-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-e3);
+}
+
+.cev-cab .ff-kicker {
+  margin: 0;
+}
+
+.cev-setas {
+  display: flex;
+  gap: var(--ff-e2);
+}
+
+.cev-setas .ff-btn-icone {
+  font-size: 18px;
+}
+
+.cev-trilho {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--ff-e1);
+  display: flex;
+  gap: var(--ff-e4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.cev-trilho::-webkit-scrollbar {
+  display: none;
+}
+
+.cev-item {
+  flex: 0 0 min(280px, 82vw);
+  scroll-snap-align: start;
+}
+
+.cev-card,
+.cev-card:hover {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ff-e4);
+  height: 100%;
+  padding: var(--ff-e4);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms ease;
+}
+
+.cev-card:hover {
+  border-color: var(--ff-borda-forte);
+}
+
+.cev-card:hover .cev-nome {
+  color: var(--ff-marca-texto);
+}
+
+.cev-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  min-width: 56px;
+  padding: var(--ff-e2);
+  border: 1px solid var(--ff-borda-forte);
+  background: var(--ff-bg-baixo);
+}
+
+.cev-data-dia {
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ff-texto);
+}
+
+.cev-data-mes {
+  margin-top: 3px;
+  font: 600 12px/1 var(--ff-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ff-marca-texto);
+}
+
+.cev-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+  min-width: 0;
+}
+
+.cev-corpo .ff-selo {
+  align-self: flex-start;
+}
+
+.cev-nome {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 600 16px/1.15 var(--ff-display);
+  text-transform: uppercase;
+  color: var(--ff-texto);
+}
+
+.cev-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ff-texto-fraco);
+}

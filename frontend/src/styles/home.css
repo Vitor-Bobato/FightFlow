@@ -1,6 +1,7 @@
-/* Home. Dois estados: deslogado (hero + como funciona)
-   e logado (saudação + inscrições ativas + eventos abertos).
-   Cor, tipografia, selos e botões vêm de fightflow-theme.css. */
+/* Home. Carrossel de eventos em breve no topo (carrossel-eventos.css) e dois
+   estados: deslogado (hero + como funciona) e logado (saudação + meus eventos
+   ou inscrições ativas). Cor, tipografia, selos e botões vêm de
+   fightflow-theme.css. */
 
 .home {
   max-width: 720px;
@@ -123,8 +124,7 @@
   font-size: 13px;
 }
 
-.home-lista,
-.home-trilha {
+.home-lista {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -152,54 +152,6 @@
 }
 
 .home-item-meta {
-  font-size: 12px;
-  color: var(--ff-texto-fraco);
-}
-
-.home-trilha-item {
-  display: flex;
-  align-items: center;
-  gap: var(--ff-e4);
-  padding: var(--ff-e3) 0;
-  border-bottom: 1px solid var(--ff-borda);
-  color: var(--ff-texto);
-}
-
-.home-trilha li:last-child .home-trilha-item {
-  border-bottom: 0;
-}
-
-.home-trilha-item:hover {
-  text-decoration: none;
-  color: var(--ff-marca-texto);
-}
-
-.home-trilha-data {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 48px;
-}
-
-.home-trilha-dia {
-  font-size: 22px;
-  line-height: 1;
-  color: var(--ff-texto);
-}
-
-.home-trilha-mes {
-  font: 600 11px/1 var(--ff-display);
-  letter-spacing: 0.1em;
-  color: var(--ff-marca-texto);
-}
-
-.home-trilha-nome {
-  font: 600 15px/1.15 var(--ff-display);
-  text-transform: uppercase;
-}
-
-.home-trilha-sub {
-  display: block;
   font-size: 12px;
   color: var(--ff-texto-fraco);
 }
