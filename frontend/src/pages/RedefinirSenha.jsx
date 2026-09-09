@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../services/api'
-import '../styles/forms.css'
+import '../styles/auth.css'
 
 export default function RedefinirSenha() {
   const [searchParams] = useSearchParams()
@@ -20,7 +20,6 @@ export default function RedefinirSenha() {
     setErro('')
     setErroSenha('')
     setEnviando(true)
-
     try {
       await api.resetPassword({
         token,
@@ -42,56 +41,62 @@ export default function RedefinirSenha() {
 
   if (!token || !email) {
     return (
-      <div className="form-container">
-        <h1>Redefinir senha</h1>
-        <div className="form-error">
-          Link inválido. Solicite um novo link de recuperação de senha.
-        </div>
-        <div className="form-links">
-          <Link to="/recuperar-senha">Solicitar novo link</Link>
+      <div className="auth-pagina">
+        <div className="auth-card">
+          <h1>Redefinir senha</h1>
+          <div className="auth-aviso auth-aviso--perigo">
+            Link inválido. Solicite um novo link de recuperação de senha.
+          </div>
+          <div className="auth-links">
+            <Link to="/recuperar-senha">Solicitar novo link</Link>
+          </div>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="form-container">
-      <h1>Redefinir senha</h1>
-      <p>Definindo nova senha para {email}</p>
+    <div className="auth-pagina">
+      <div className="auth-card">
+        <h1>Redefinir senha</h1>
+        <p className="auth-intro">Definindo nova senha para {email}.</p>
 
-      {erro && <div className="form-error">{erro}</div>}
+        {erro && <div className="auth-aviso auth-aviso--perigo">{erro}</div>}
 
-      <form onSubmit={enviarFormulario}>
-        <div className="form-field">
-          <label htmlFor="password">Nova senha</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={8}
-            maxLength={128}
-            required
-          />
-          <span className="field-hint">De 8 a 128 caracteres, com ao menos uma maiúscula, uma minúscula e um número.</span>
-          {erroSenha && <span className="field-error">{erroSenha}</span>}
-        </div>
+        <form className="auth-form" onSubmit={enviarFormulario}>
+          <div className={erroSenha ? 'ff-field ff-field--erro' : 'ff-field'}>
+            <label htmlFor="password">Nova senha</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={8}
+              maxLength={128}
+              required
+            />
+            <span className="ff-ajuda">
+              De 8 a 128 caracteres, com ao menos uma maiúscula, uma minúscula e um número.
+            </span>
+            {erroSenha && <span className="ff-erro">{erroSenha}</span>}
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="password_confirmation">Confirmar nova senha</label>
-          <input
-            id="password_confirmation"
-            type="password"
-            value={passwordConfirmation}
-            onChange={(e) => setPasswordConfirmation(e.target.value)}
-            required
-          />
-        </div>
+          <div className="ff-field">
+            <label htmlFor="password_confirmation">Confirmar nova senha</label>
+            <input
+              id="password_confirmation"
+              type="password"
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Redefinindo...' : 'Redefinir senha'}
-        </button>
-      </form>
+          <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
+            {enviando ? 'Redefinindo...' : 'Redefinir senha'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

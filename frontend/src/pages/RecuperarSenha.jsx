@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
-import '../styles/forms.css'
+import '../styles/auth.css'
 
 export default function RecuperarSenha() {
   const [email, setEmail] = useState('')
@@ -14,7 +14,6 @@ export default function RecuperarSenha() {
     setErro('')
     setMensagem('')
     setEnviando(true)
-
     try {
       const data = await api.forgotPassword({ email })
       setMensagem(data.message)
@@ -26,31 +25,36 @@ export default function RecuperarSenha() {
   }
 
   return (
-    <div className="form-container">
-      <h1>Recuperar senha</h1>
+    <div className="auth-pagina">
+      <div className="auth-card">
+        <h1>Recuperar senha</h1>
+        <p className="auth-intro">
+          Informe o e-mail da conta e enviaremos um link para redefinir a senha.
+        </p>
 
-      {erro && <div className="form-error">{erro}</div>}
-      {mensagem && <div className="form-success">{mensagem}</div>}
+        {erro && <div className="auth-aviso auth-aviso--perigo">{erro}</div>}
+        {mensagem && <div className="auth-aviso auth-aviso--ok">{mensagem}</div>}
 
-      <form onSubmit={enviarFormulario}>
-        <div className="form-field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <form className="auth-form" onSubmit={enviarFormulario}>
+          <div className="ff-field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
+            {enviando ? 'Enviando...' : 'Enviar link de recuperação'}
+          </button>
+        </form>
+
+        <div className="auth-links">
+          <Link to="/login">Voltar para o login</Link>
         </div>
-
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Enviando...' : 'Enviar link de recuperação'}
-        </button>
-      </form>
-
-      <div className="form-links">
-        <Link to="/login">Voltar para o login</Link>
       </div>
     </div>
   )

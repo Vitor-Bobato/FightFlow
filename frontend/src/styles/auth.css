@@ -1,0 +1,83 @@
+/* Login, recuperar e redefinir senha: cartão único
+   centrado, máx. 440px. Campo, ajuda e erro vêm de fightflow-theme.css. */
+
+.auth-pagina {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--ff-e8);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e6);
+  padding: var(--ff-e8);
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+  border-radius: var(--ff-raio);
+}
+
+.auth-card h1 {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.auth-intro {
+  margin-top: calc(var(--ff-e4) * -1);
+  font: 400 13px/1.5 var(--ff-corpo);
+  color: var(--ff-texto-fraco);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
+}
+
+.auth-form .ff-btn {
+  width: 100%;
+  margin-top: var(--ff-e2);
+}
+
+.auth-aviso {
+  padding: var(--ff-e3) var(--ff-e4);
+  border: 1px solid var(--ff-borda);
+  border-left: 3px solid var(--ff-neutro);
+  background: var(--ff-neutro-tinta);
+  font: 500 13px/1.45 var(--ff-corpo);
+  color: var(--ff-texto);
+}
+
+.auth-aviso--ok {
+  border-color: var(--ff-ok-borda);
+  border-left-color: var(--ff-ok);
+  background: var(--ff-ok-tinta);
+  color: var(--ff-ok-texto);
+}
+
+.auth-aviso--perigo {
+  border-color: var(--ff-perigo-borda);
+  border-left-color: var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+}
+
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
+@media (max-width: 640px) {
+  .auth-pagina {
+    padding-top: var(--ff-e4);
+  }
+
+  .auth-card {
+    padding: var(--ff-e6);
+  }
+}

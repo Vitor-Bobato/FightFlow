@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
-import '../styles/forms.css'
+import '../styles/auth.css'
 
 export default function Login() {
   const { login } = useAuth()
@@ -15,7 +15,6 @@ export default function Login() {
     event.preventDefault()
     setErro('')
     setEnviando(true)
-
     try {
       await login({ email, password })
       navigate('/')
@@ -31,43 +30,46 @@ export default function Login() {
   }
 
   return (
-    <div className="form-container">
-      <h1>Entrar</h1>
+    <div className="auth-pagina">
+      <div className="auth-card">
+        <h1>Entrar</h1>
 
-      {erro && <div className="form-error">{erro}</div>}
+        {erro && <div className="auth-aviso auth-aviso--perigo">{erro}</div>}
 
-      <form onSubmit={enviarFormulario}>
-        <div className="form-field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <form className="auth-form" onSubmit={enviarFormulario}>
+          <div className="ff-field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="ff-field">
+            <label htmlFor="password">Senha</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
+            {enviando ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+
+        <div className="auth-links">
+          <Link to="/recuperar-senha">Esqueci minha senha</Link>
+          <span>
+            Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+          </span>
         </div>
-
-        <div className="form-field">
-          <label htmlFor="password">Senha</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
-
-      <div className="form-links">
-        <Link to="/recuperar-senha">Esqueci minha senha</Link>
-        <br />
-        Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
       </div>
     </div>
   )
