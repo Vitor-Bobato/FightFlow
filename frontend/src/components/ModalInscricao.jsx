@@ -48,7 +48,6 @@ export default function ModalInscricao({ evento, user, token, atletasVinculados 
     setErros({})
     setErroGeral('')
     setEnviando(true)
-
     try {
       const inscricao = await api.criarInscricao(
         evento.id,

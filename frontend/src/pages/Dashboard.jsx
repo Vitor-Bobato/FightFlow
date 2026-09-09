@@ -14,7 +14,6 @@ const SELO_STATUS = {
 export default function Dashboard() {
   const { user, token } = useAuth()
   const location = useLocation()
-
   const [eventos, setEventos] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erroCarregamento, setErroCarregamento] = useState('')

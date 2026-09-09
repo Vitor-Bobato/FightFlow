@@ -44,7 +44,6 @@ export default function Cadastro() {
     setErros({})
     setErroGeral('')
     setEnviando(true)
-
     try {
       await register({ ...campos, telefone: soDigitos(campos.telefone) })
       navigate('/')

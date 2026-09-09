@@ -15,8 +15,6 @@ use Illuminate\Support\Facades\Schema;
  * - `cpf_hash` é o blind index: HMAC-SHA256 determinístico do CPF, com índice
  *   único, para garantir "um CPF por conta" e permitir a busca na validação
  *   sem descriptografar a coluna.
- *
- * Ver docs/DECISOES.md (seção RNF04) e docs/GOTCHAS.md.
  */
 return new class extends Migration
 {

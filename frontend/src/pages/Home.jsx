@@ -35,10 +35,8 @@ const PASSOS = [
 
 export default function Home() {
   const { user, token } = useAuth()
-
   const ehOrganizador = user?.tipo_conta === 'organizador'
   const compete = TIPOS_QUE_COMPETEM.includes(user?.tipo_conta)
-
   const [inscricoes, setInscricoes] = useState([])
   const [meusEventos, setMeusEventos] = useState([])
   const [eventos, setEventos] = useState([])
@@ -49,8 +47,8 @@ export default function Home() {
     if (!token || !user) return undefined
     let vivo = true
 
-    // O organizador não se inscreve em evento, ele cria. O primeiro bloco da
-    // Home é "Meus eventos" para ele e "Inscrições ativas" para os demais.
+    // O primeiro bloco é "Meus eventos" para o organizador e "Inscrições
+    // ativas" para quem compete ou inscreve atletas.
     const pessoal = ehOrganizador
       ? api
           .listarEventos(token)
@@ -61,8 +59,8 @@ export default function Home() {
       .catch(() => {})
       .finally(() => vivo && setCarregado((c) => ({ ...c, pessoal: true })))
 
-    // O cartel não vem mais no usuário logado: é derivado das lutas do
-    // FightFlow (RF08) e servido pelo perfil público do atleta.
+    // O cartel é derivado das lutas e vem do perfil público do atleta, não do
+    // objeto do usuário logado.
     if (compete) {
       api
         .perfilAtleta(user.id)

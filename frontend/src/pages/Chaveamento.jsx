@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import LutaCard from '../components/LutaCard'
 import { formatarDataHora } from '../utils/datas'
+import { cartel } from '../utils/formato'
 import '../styles/chaveamento.css'
 
 const MOTIVO_ESPERA = {
@@ -29,12 +30,6 @@ const STATUS_VERBO = {
 const POLL_INTERVALO_MS = 2000
 const POLL_TENTATIVAS_MAX = 60
 
-// Cartel exibido no formato vitórias-derrotas (ver DECISOES.md, RF03).
-function cartel(atleta) {
-  if (!atleta) return ''
-  return `${atleta.vitorias}-${atleta.derrotas}`
-}
-
 // Agrupa as opções de inscrição por sexo, para os selects da luta casada
 // deixarem óbvio quem pode enfrentar quem.
 function agruparPorSexo(opcoes) {
@@ -49,7 +44,6 @@ function agruparPorSexo(opcoes) {
 export default function Chaveamento() {
   const { id } = useParams()
   const { token } = useAuth()
-
   const [carregando, setCarregando] = useState(Boolean(token))
   const [erro, setErro] = useState('')
   const [evento, setEvento] = useState(null)
@@ -93,7 +87,6 @@ export default function Chaveamento() {
 
   useEffect(() => {
     if (status !== 'processando') return
-
     let tentativas = 0
     const temporizador = setInterval(() => {
       tentativas += 1
@@ -107,7 +100,6 @@ export default function Chaveamento() {
         .then((res) => setResultado(res))
         .catch(() => {})
     }, POLL_INTERVALO_MS)
-
     return () => clearInterval(temporizador)
   }, [status, id, token])
 
@@ -168,8 +160,8 @@ export default function Chaveamento() {
 
   function criarCasada(event) {
     event.preventDefault()
-    // Luta casada pode reusar atleta já pareado (decisão de 2026-08-28), mas o
-    // organizador precisa confirmar que a escolha é proposital.
+    // Um atleta pode estar em mais de uma luta casada, mas o organizador
+    // precisa confirmar que a repetição é proposital.
     const jaEmLuta = [inscA, inscB]
       .map((v) => inscricoes.find((i) => String(i.id) === v))
       .filter((i) => i && inscricoesEmLuta.has(i.id))

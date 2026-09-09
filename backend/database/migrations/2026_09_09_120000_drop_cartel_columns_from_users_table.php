@@ -5,9 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * RF08, 2026-09-09: não há mais cartel declarado. O cartel do atleta é sempre
- * derivado das lutas do próprio FightFlow (App\Support\CartelDoPerfil), então
- * as colunas de cache em `users` deixam de existir. Ver docs/DECISOES.md.
+ * Remove o cartel declarado. O cartel do atleta é sempre derivado das lutas do
+ * próprio FightFlow (App\Support\CartelDoPerfil), então as colunas de cache em
+ * `users` deixam de existir.
  */
 return new class extends Migration
 {

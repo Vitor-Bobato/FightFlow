@@ -30,9 +30,8 @@ function motivoLegivel(valor) {
 
 export default function PerfilAtleta() {
   const { id } = useParams()
-
   const [atleta, setAtleta] = useState(null)
-  const [erro, setErro] = useState(null) // { id, msg } — atrelado ao id que falhou
+  const [erro, setErro] = useState(null)
 
   useEffect(() => {
     let vivo = true

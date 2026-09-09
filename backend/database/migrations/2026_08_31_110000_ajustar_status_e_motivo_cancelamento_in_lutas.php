@@ -5,9 +5,9 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-// RF05, Sprint 7: o "negar luta" virou "cancelar luta" (termo do Vitor, mais
-// próximo do cancelamento de inscrição do RF07), e o organizador pode registrar
-// um motivo opcional (lista pré-definida mais "outro" com texto livre).
+// O status "negada" vira "cancelada", alinhado ao cancelamento de inscrição,
+// e o organizador passa a poder registrar um motivo opcional (lista
+// pré-definida mais "outro" com texto livre).
 return new class extends Migration
 {
     public function up(): void

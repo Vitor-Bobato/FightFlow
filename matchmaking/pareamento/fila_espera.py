@@ -4,14 +4,10 @@
 atletas entre rodadas de um mesmo evento: registra quando cada um entrou, tenta
 formar novos pares quando a composição muda e aponta quem passou do prazo.
 
-O que fica de fora, para o Sprint 6:
-
-- Persistência (a fila real vive no Redis).
-- O gatilho de quando re-parear. Se um cancelamento dispara re-pareamento
-  automático é a pendência aberta em PENDENCIAS.md.
-
-Por isso a fila é uma estrutura em memória e o instante atual (``agora``) é
-sempre recebido de fora, nunca lido do relógio do sistema.
+Fica de fora deste módulo a persistência (a fila real vive no Redis) e o
+gatilho de quando re-parear, que é responsabilidade do backend. Por isso a fila
+é uma estrutura em memória e o instante atual (``agora``) é sempre recebido de
+fora, nunca lido do relógio do sistema.
 """
 
 from dataclasses import dataclass, field

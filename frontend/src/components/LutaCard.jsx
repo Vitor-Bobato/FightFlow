@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../services/api'
+import { cartel } from '../utils/formato'
 import '../styles/chaveamento.css'
-
-// Cartel no formato vitórias-derrotas (ver DECISOES.md, RF03).
-function cartel(atleta) {
-  if (!atleta) return ''
-  return `${atleta.vitorias}-${atleta.derrotas}`
-}
 
 function primeiroNome(nome) {
   return (nome || '').split(' ')[0]

@@ -25,16 +25,15 @@ use Illuminate\Database\Seeder;
  *
  * A ideia é um circuito regional amador de Guarapuava/PR com história coerente:
  * cinco eventos que já aconteceram (com resultados, lista de espera e lutas
- * canceladas por lesão), e vários eventos futuros nos estados que o DESIGN.md
- * cobre (aberto, encerrado, rascunho, cancelado, pago com pendências).
+ * canceladas por lesão), e vários eventos futuros em todos os estados que a
+ * interface mostra (aberto, encerrado, rascunho, cancelado, pago com pendências).
  *
- * Não existe cartel declarado (RF08, opção C — ver docs/DECISOES.md,
- * "Cartel só do FightFlow (RF08)"). O cartel de cada atleta é sempre derivado
- * das lutas confirmadas dos eventos já ocorridos, calculado na hora por
+ * Não existe cartel declarado. O cartel de cada atleta é sempre derivado das
+ * lutas confirmadas dos eventos já ocorridos, calculado na hora por
  * App\Support\CartelDoPerfil. Aqui só semeamos as lutas; os números do perfil
  * saem delas.
  *
- * Espelhado em docs/CONTAS-DEV.md. Senha de todas as contas: password
+ * Senha de todas as contas: password
  */
 class DevSeeder extends Seeder
 {

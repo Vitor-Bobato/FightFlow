@@ -13,7 +13,6 @@ const SELO_INSCRICAO = {
 
 export default function MinhasInscricoes() {
   const { user, token } = useAuth()
-
   const [inscricoes, setInscricoes] = useState([])
   const [carregando, setCarregando] = useState(Boolean(token))
   const [erro, setErro] = useState('')

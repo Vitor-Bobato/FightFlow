@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../services/api'
 import { formatarData, formatarDataHora, partesData } from '../utils/datas'
+import { cartel } from '../utils/formato'
 import '../styles/chaveamento.css'
 import '../styles/evento-publico.css'
 
@@ -21,11 +22,6 @@ function nomeCurto(nome) {
   return (nome || '').split(' ')[0]
 }
 
-function cartel(atleta) {
-  if (!atleta) return ''
-  return `${atleta.vitorias}-${atleta.derrotas}`
-}
-
 function AtletaLink({ atleta }) {
   if (!atleta) return <span className="ff-confronto-nome">a definir</span>
   return (
@@ -37,9 +33,8 @@ function AtletaLink({ atleta }) {
 
 export default function EventoPublico() {
   const { id } = useParams()
-
   const [evento, setEvento] = useState(null)
-  const [erro, setErro] = useState(null) // { id, msg }
+  const [erro, setErro] = useState(null)
 
   useEffect(() => {
     let vivo = true

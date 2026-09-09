@@ -1,8 +1,8 @@
 """Interface de linha de comando do motor de pareamento.
 
 Lê o payload de inscrições em JSON no stdin e escreve o resultado em JSON no
-stdout. Existe para verificação manual e testes de ponta a ponta; a integração
-do Sprint 6 chama ``pareamento.motor.parear`` diretamente por import.
+stdout. É o ponto de entrada que o backend chama por processo; para uso em
+Python, importe ``pareamento.motor.parear`` diretamente.
 
 Entrada:
 

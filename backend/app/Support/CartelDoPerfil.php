@@ -9,11 +9,10 @@ use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * Cartel do atleta (RF08). É a **única** fonte do cartel no FightFlow: não há
+ * Cartel do atleta (RF08). É a única fonte do cartel no FightFlow: não há
  * cartel declarado, o número é sempre derivado das lutas do próprio sistema.
  * Só contam lutas confirmadas, com resultado registrado, de eventos que já
  * aconteceram (`Evento::jaOcorreu()`). Calculado na hora, nunca gravado.
- * Ver docs/DECISOES.md, "Cartel só do FightFlow (RF08), 2026-09-09".
  */
 class CartelDoPerfil
 {

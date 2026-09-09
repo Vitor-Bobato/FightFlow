@@ -13,7 +13,6 @@ const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
 
 export default function Mural() {
   const { user, token } = useAuth()
-
   const [eventos, setEventos] = useState([])
   const [modalidades, setModalidades] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -139,53 +138,52 @@ export default function Mural() {
       <div className="mural-lista">
         {eventos.map((evento) => {
           const data = partesData(evento.data_inicio)
-          // Sem inscrições abertas (encerrado ou cancelado): nenhuma ação para
-          // quem não pode se inscrever, e um aviso desabilitado só para quem
-          // poderia. Com inscrições abertas: o CTA (login, ou o modal).
+          // Com inscrições abertas mostra o botão para todo mundo que pode se
+          // inscrever (ou o login); fechadas, só o aviso para quem poderia.
           const mostrarAcoes = evento.inscricoes_abertas
             ? !token || podeInscrever
             : token && podeInscrever
           return (
             <article className="ff-card mural-card" key={evento.id}>
               <Link to={`/eventos/${evento.id}`} className="mural-card-link">
-              {data && (
-                <div className="mural-data">
-                  <span className="ff-num mural-data-dia">{data.dia}</span>
-                  <span className="mural-data-mes">{data.mes}</span>
-                  <span className="mural-data-ano">{data.ano}</span>
-                </div>
-              )}
+                {data && (
+                  <div className="mural-data">
+                    <span className="ff-num mural-data-dia">{data.dia}</span>
+                    <span className="mural-data-mes">{data.mes}</span>
+                    <span className="mural-data-ano">{data.ano}</span>
+                  </div>
+                )}
 
-              <div className="mural-corpo">
-                <div className="mural-selos">
-                  <span
-                    className={
-                      evento.inscricoes_abertas
-                        ? 'ff-selo ff-selo--ok ff-selo--forte'
-                        : 'ff-selo ff-selo--forte'
-                    }
-                  >
-                    {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
-                  </span>
-                  {evento.encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
-                </div>
+                <div className="mural-corpo">
+                  <div className="mural-selos">
+                    <span
+                      className={
+                        evento.inscricoes_abertas
+                          ? 'ff-selo ff-selo--ok ff-selo--forte'
+                          : 'ff-selo ff-selo--forte'
+                      }
+                    >
+                      {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
+                    </span>
+                    {evento.encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
+                  </div>
 
-                <h3>{evento.nome}</h3>
-                {evento.descricao && <p className="mural-desc">{evento.descricao}</p>}
+                  <h3>{evento.nome}</h3>
+                  {evento.descricao && <p className="mural-desc">{evento.descricao}</p>}
 
-                <div className="mural-meta">
-                  <span>{evento.local}</span>
-                  <span>Organizador: {evento.organizador_nome}</span>
-                  {evento.modalidades.length > 0 && (
-                    <span>Modalidades: {evento.modalidades.map((modalidade) => modalidade.nome).join(', ')}</span>
-                  )}
-                  {evento.telefone_evento && <span>Telefone: {evento.telefone_evento}</span>}
-                  {evento.email_evento && <span>E-mail: {evento.email_evento}</span>}
-                  {evento.redes_sociais_evento && (
-                    <span>Redes sociais: {evento.redes_sociais_evento}</span>
-                  )}
+                  <div className="mural-meta">
+                    <span>{evento.local}</span>
+                    <span>Organizador: {evento.organizador_nome}</span>
+                    {evento.modalidades.length > 0 && (
+                      <span>Modalidades: {evento.modalidades.map((modalidade) => modalidade.nome).join(', ')}</span>
+                    )}
+                    {evento.telefone_evento && <span>Telefone: {evento.telefone_evento}</span>}
+                    {evento.email_evento && <span>E-mail: {evento.email_evento}</span>}
+                    {evento.redes_sociais_evento && (
+                      <span>Redes sociais: {evento.redes_sociais_evento}</span>
+                    )}
+                  </div>
                 </div>
-              </div>
               </Link>
 
               {mostrarAcoes && (

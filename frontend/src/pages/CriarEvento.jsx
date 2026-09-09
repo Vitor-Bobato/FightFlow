@@ -16,7 +16,6 @@ export default function CriarEvento() {
     setErroGeral('')
     setErros({})
     setEnviando(true)
-
     try {
       await api.criarEvento(payload, token)
       navigate('/dashboard', { state: { mensagem: 'Evento criado com sucesso.' } })

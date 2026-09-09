@@ -1,5 +1,5 @@
-/* Blocos numerados de formulário longo. Cadastro (tela 2) e criar/editar
-   evento (tela 7) do DESIGN.md compartilham este padrão. */
+/* Blocos numerados de formulário longo. Cadastro e criar/editar evento
+   compartilham este padrão. */
 
 .form-blocos {
   display: flex;

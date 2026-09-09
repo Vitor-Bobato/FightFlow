@@ -5,7 +5,7 @@ namespace App\Support;
 /**
  * Utilitários de CPF: normalização e o hash determinístico (blind index) que
  * sustenta a unicidade e a busca sem descriptografar a coluna `users.cpf`, que
- * fica criptografada em repouso (RNF04, decisão de 2026-09-01).
+ * fica criptografada em repouso (RNF04).
  */
 class Cpf
 {

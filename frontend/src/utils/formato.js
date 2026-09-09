@@ -1,4 +1,4 @@
-// Helpers de formatação de campos do cadastro (RF01).
+// Helpers de formatação de texto para a interface.
 
 export function soDigitos(valor) {
   return (valor ?? '').replace(/\D/g, '')
@@ -18,4 +18,10 @@ export function dataAnosAtras(anos) {
   const hoje = new Date()
   const d = new Date(hoje.getFullYear() - anos, hoje.getMonth(), hoje.getDate())
   return d.toISOString().slice(0, 10)
+}
+
+// Cartel no formato vitórias-derrotas, como aparece na placa do card de luta.
+export function cartel(atleta) {
+  if (!atleta) return ''
+  return `${atleta.vitorias}-${atleta.derrotas}`
 }

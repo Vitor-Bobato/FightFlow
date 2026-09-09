@@ -86,8 +86,8 @@ class Evento extends Model
     }
 
     /**
-     * Inscrição aberta considerando só status e janela de datas.
-     * Não checa limite_vagas ainda, depende da tabela de inscrições do RF07.
+     * Inscrição aberta considerando só status e janela de datas. O limite de
+     * vagas é checado na confirmação de pagamento, não aqui.
      */
     public function inscricoesAbertas(): bool
     {
