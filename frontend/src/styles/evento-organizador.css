@@ -1,0 +1,94 @@
+/* Cartão de evento na visão do organizador (CartaoEventoOrganizador) e o
+   modal de exclusão (ModalExcluirEvento), usados no Meus eventos e na Home.
+   Selo, cartão, botões, modal e toast vêm de fightflow-theme.css. */
+
+.evo-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ff-e6);
+  align-items: start;
+}
+
+.evo-corpo {
+  min-width: 0;
+}
+
+.evo-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+  margin-bottom: var(--ff-e3);
+}
+
+.evo-corpo h3 {
+  margin: 0 0 var(--ff-e2);
+}
+
+.evo-nome,
+.evo-nome:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.evo-nome:hover {
+  color: var(--ff-marca-texto);
+}
+
+.evo-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
+.evo-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+  min-width: 168px;
+}
+
+.evo-acoes .ff-btn {
+  width: 100%;
+}
+
+.evo-modal-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ff-texto-medio);
+}
+
+.evo-toast {
+  position: fixed;
+  top: var(--ff-e4);
+  left: var(--ff-e4);
+  right: var(--ff-e4);
+  z-index: 100;
+}
+
+@media (min-width: 640px) {
+  .evo-toast {
+    left: auto;
+    max-width: 380px;
+  }
+}
+
+@media (max-width: 640px) {
+  .evo-card {
+    grid-template-columns: 1fr;
+  }
+
+  .evo-acoes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .evo-acoes .ff-btn {
+    width: auto;
+    flex: 1;
+  }
+}

@@ -1,6 +1,5 @@
-/* Dashboard "Meus eventos".
-   Selo, cartão, botões, modal e toast vêm de fightflow-theme.css.
-   Aqui só o layout da página e dos cartões. */
+/* Dashboard "Meus eventos". O cartão de evento e o modal de exclusão vêm de
+   evento-organizador.css; aqui só o layout da página. */
 
 .dash-pagina {
   max-width: 860px;
@@ -27,85 +26,4 @@
   display: flex;
   flex-direction: column;
   gap: var(--ff-e4);
-}
-
-.dash-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--ff-e6);
-  align-items: start;
-}
-
-.dash-card-corpo {
-  min-width: 0;
-}
-
-.dash-card-selos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ff-e2);
-  margin-bottom: var(--ff-e3);
-}
-
-.dash-card-corpo h3 {
-  margin: 0 0 var(--ff-e2);
-}
-
-.dash-meta {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 13px;
-  color: var(--ff-texto-fraco);
-}
-
-.dash-acoes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ff-e2);
-  min-width: 168px;
-}
-
-.dash-acoes .ff-btn {
-  width: 100%;
-}
-
-.dash-modal-texto {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--ff-texto-medio);
-}
-
-.dash-toast {
-  position: fixed;
-  top: var(--ff-e4);
-  left: var(--ff-e4);
-  right: var(--ff-e4);
-  z-index: 100;
-}
-
-@media (min-width: 640px) {
-  .dash-toast {
-    left: auto;
-    max-width: 380px;
-  }
-}
-
-@media (max-width: 640px) {
-  .dash-card {
-    grid-template-columns: 1fr;
-  }
-
-  .dash-acoes {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-
-  .dash-acoes .ff-btn {
-    width: auto;
-    flex: 1;
-  }
 }

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import CarrosselEventos from '../components/CarrosselEventos'
+import CartaoEventoOrganizador from '../components/CartaoEventoOrganizador'
+import ModalExcluirEvento from '../components/ModalExcluirEvento'
 import { formatarData } from '../utils/datas'
 import '../styles/home.css'
 
@@ -13,12 +15,6 @@ const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 const SELO_INSCRICAO = {
   confirmada: { classe: 'ff-selo ff-selo--ok', rotulo: 'Confirmada' },
   pendente: { classe: 'ff-selo ff-selo--espera', rotulo: 'Pendente' },
-}
-
-const SELO_EVENTO = {
-  rascunho: { classe: 'ff-selo', rotulo: 'Rascunho' },
-  publicado: { classe: 'ff-selo ff-selo--ok', rotulo: 'Publicado' },
-  cancelado: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelado' },
 }
 
 const PASSOS = [
@@ -45,6 +41,9 @@ export default function Home() {
   const [eventos, setEventos] = useState([])
   const [cartel, setCartel] = useState(null)
   const [carregado, setCarregado] = useState(false)
+  const [eventoParaExcluir, setEventoParaExcluir] = useState(null)
+  const [excluindo, setExcluindo] = useState(false)
+  const [toast, setToast] = useState(null)
 
   // Eventos futuros publicados alimentam o carrossel nos dois estados da Home.
   useEffect(() => {
@@ -86,6 +85,26 @@ export default function Home() {
       vivo = false
     }
   }, [token, user, ehOrganizador, compete])
+
+  useEffect(() => {
+    if (!toast) return
+    const temporizador = setTimeout(() => setToast(null), 3500)
+    return () => clearTimeout(temporizador)
+  }, [toast])
+
+  async function confirmarExclusao() {
+    setExcluindo(true)
+    try {
+      await api.excluirEvento(eventoParaExcluir.id, token)
+      setMeusEventos((prev) => prev.filter((e) => e.id !== eventoParaExcluir.id))
+      setToast({ tipo: 'sucesso', texto: `Evento "${eventoParaExcluir.nome}" excluído.` })
+    } catch (erro) {
+      setToast({ tipo: 'erro', texto: erro.message })
+    } finally {
+      setExcluindo(false)
+      setEventoParaExcluir(null)
+    }
+  }
 
   const proximos = [...eventos]
     .sort((a, b) => (a.data_inicio || '').localeCompare(b.data_inicio || ''))
@@ -134,6 +153,12 @@ export default function Home() {
 
   return (
     <div className="home">
+      {toast && (
+        <div className={`ff-toast evo-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+          {toast.texto}
+        </div>
+      )}
+
       <CarrosselEventos eventos={proximos} />
       <section className="home-saudacao">
         <p className="ff-kicker">Painel</p>
@@ -152,7 +177,9 @@ export default function Home() {
         <section className="home-bloco">
           <div className="home-bloco-cab">
             <h2>Meus eventos</h2>
-            <Link to="/dashboard">Ver todos</Link>
+            <Link to="/eventos/novo" className="ff-btn ff-btn--primario">
+              Criar evento
+            </Link>
           </div>
           {carregado && meusEventos.length === 0 ? (
             <div className="ff-vazio">
@@ -161,22 +188,11 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            <ul className="home-lista">
-              {meusEventos.slice(0, 5).map((evento) => {
-                const selo = SELO_EVENTO[evento.status]
-                return (
-                  <li className="home-item" key={evento.id}>
-                    <div>
-                      <strong>{evento.nome}</strong>
-                      <span className="home-item-meta">
-                        {evento.local} · {formatarData(evento.data_inicio)}
-                      </span>
-                    </div>
-                    {selo && <span className={selo.classe}>{selo.rotulo}</span>}
-                  </li>
-                )
-              })}
-            </ul>
+            <div className="home-eventos">
+              {meusEventos.map((evento) => (
+                <CartaoEventoOrganizador key={evento.id} evento={evento} onExcluir={setEventoParaExcluir} />
+              ))}
+            </div>
           )}
         </section>
       ) : (
@@ -198,7 +214,9 @@ export default function Home() {
                 return (
                   <li className="home-item" key={inscricao.id}>
                     <div>
-                      <strong>{inscricao.evento?.nome}</strong>
+                      <Link to={`/eventos/${inscricao.evento?.id}`} className="home-item-nome">
+                        {inscricao.evento?.nome}
+                      </Link>
                       <span className="home-item-meta">
                         {inscricao.modalidade?.nome} · {inscricao.categoria_peso?.nome} ·{' '}
                         {formatarData(inscricao.evento?.data_inicio)}
@@ -211,6 +229,15 @@ export default function Home() {
             </ul>
           )}
         </section>
+      )}
+
+      {eventoParaExcluir && (
+        <ModalExcluirEvento
+          evento={eventoParaExcluir}
+          excluindo={excluindo}
+          onVoltar={() => setEventoParaExcluir(null)}
+          onConfirmar={confirmarExclusao}
+        />
       )}
     </div>
   )

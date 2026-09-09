@@ -108,7 +108,7 @@
 
 .home-bloco-cab {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--ff-e3);
   padding-bottom: var(--ff-e2);
@@ -122,6 +122,17 @@
 
 .home-bloco-cab a {
   font-size: 13px;
+}
+
+.home-bloco-cab a.ff-btn {
+  font-size: 14px;
+}
+
+/* cartões do organizador, os mesmos do Meus eventos (evento-organizador.css) */
+.home-eventos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
 }
 
 .home-lista {
@@ -145,10 +156,17 @@
   border-bottom: 0;
 }
 
-.home-item strong {
+.home-item-nome,
+.home-item-nome:hover {
   display: block;
   font: 600 16px/1.15 var(--ff-display);
   text-transform: uppercase;
+  color: var(--ff-texto);
+  text-decoration: none;
+}
+
+.home-item-nome:hover {
+  color: var(--ff-marca-texto);
 }
 
 .home-item-meta {
