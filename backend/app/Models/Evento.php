@@ -33,6 +33,7 @@ class Evento extends Model
         'email_evento',
         'redes_sociais_evento',
         'chaveamento_status',
+        'chaveamento_iniciado_em',
         'chaveamento_gerado_em',
         'chaveamento_erro',
     ];
@@ -50,6 +51,7 @@ class Evento extends Model
             'inscricoes_fim' => 'datetime',
             'taxa_inscricao' => 'decimal:2',
             'chaveamento_status' => StatusChaveamento::class,
+            'chaveamento_iniciado_em' => 'datetime',
             'chaveamento_gerado_em' => 'datetime',
         ];
     }

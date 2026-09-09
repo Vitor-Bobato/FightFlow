@@ -13,7 +13,9 @@ use App\Models\Luta;
 use App\Support\CartelDoPerfil;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class ChaveamentoController extends Controller
 {
@@ -35,10 +37,31 @@ class ChaveamentoController extends Controller
 
         $evento->update([
             'chaveamento_status' => StatusChaveamento::Processando,
+            'chaveamento_iniciado_em' => now(),
             'chaveamento_erro' => null,
         ]);
 
-        GerarChaveamento::dispatch($evento);
+        try {
+            GerarChaveamento::dispatch($evento);
+        } catch (Throwable $e) {
+            // O status já foi para "processando" acima. Se o enfileiramento
+            // falhar (Redis fora do ar), não existe Job nenhum para concluir o
+            // evento, e sem este catch ele ficaria travado nesse estado.
+            Log::error('Falha ao enfileirar o chaveamento', [
+                'evento_id' => $evento->id,
+                'erro' => $e->getMessage(),
+            ]);
+
+            $evento->update([
+                'chaveamento_status' => StatusChaveamento::Erro,
+                'chaveamento_erro' => 'Não foi possível enfileirar o chaveamento. Verifique se o Redis está no ar.',
+            ]);
+
+            return response()->json([
+                'message' => 'Não foi possível enfileirar o chaveamento. Verifique se o Redis está no ar.',
+                'chaveamento_status' => $evento->chaveamento_status,
+            ], 503);
+        }
 
         return response()->json([
             'chaveamento_status' => $evento->chaveamento_status,
@@ -50,6 +73,8 @@ class ChaveamentoController extends Controller
     public function mostrar(Evento $evento): JsonResponse
     {
         Gate::authorize('gerarChaveamento', $evento);
+
+        $this->destravarSeParado($evento);
 
         // Calcula o cartel de todos os atletas do evento numa consulta só,
         // preenchendo o cache que LutaResource e a lista de espera consomem.
@@ -63,6 +88,41 @@ class ChaveamentoController extends Controller
             'chaveamento_erro' => $evento->chaveamento_erro,
             'lutas' => $this->lutasDoEvento($evento),
             'lista_espera' => $this->listaEsperaDoEvento($evento),
+        ]);
+    }
+
+    /**
+     * Um chaveamento parado em "processando" por tempo demais não está mais
+     * sendo processado: ou o worker da fila não está rodando, ou o processo
+     * morreu sem passar pelo `failed()` do Job. Marcar como erro é o que dá
+     * saída ao organizador, que aí consegue tentar de novo pela tela.
+     */
+    private function destravarSeParado(Evento $evento): void
+    {
+        if ($evento->chaveamento_status !== StatusChaveamento::Processando) {
+            return;
+        }
+
+        $iniciadoEm = $evento->chaveamento_iniciado_em;
+        $limite = (int) config('matchmaking.travado_apos');
+
+        // Sem instante de início o evento vem de antes desta coluna existir.
+        // Cair no `updated_at` evita deixá-lo preso para sempre.
+        $referencia = $iniciadoEm ?? $evento->updated_at;
+
+        if ($referencia === null || $referencia->diffInSeconds(now()) < $limite) {
+            return;
+        }
+
+        Log::warning('Chaveamento travado em processando', [
+            'evento_id' => $evento->id,
+            'iniciado_em' => $referencia->toDateTimeString(),
+        ]);
+
+        $evento->update([
+            'chaveamento_status' => StatusChaveamento::Erro,
+            'chaveamento_erro' => 'O processamento não respondeu no tempo esperado. '
+                .'Confira se o worker da fila está rodando (php artisan queue:work redis) e tente de novo.',
         ]);
     }
 

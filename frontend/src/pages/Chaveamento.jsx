@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import BotaoVoltar from '../components/BotaoVoltar'
 import { api } from '../services/api'
 import LutaCard from '../components/LutaCard'
 import { formatarDataHora } from '../utils/datas'
@@ -28,7 +29,10 @@ const STATUS_VERBO = {
 }
 
 const POLL_INTERVALO_MS = 2000
-const POLL_TENTATIVAS_MAX = 60
+// Um pouco além do limite que o backend usa para dar um chaveamento como
+// travado (matchmaking.travado_apos, 120 s). Assim a própria consulta seguinte
+// já traz o estado de erro e a tela sai sozinha do "processando".
+const POLL_TENTATIVAS_MAX = 90
 
 // Agrupa as opções de inscrição por sexo, para os selects da luta casada
 // deixarem óbvio quem pode enfrentar quem.
@@ -237,11 +241,10 @@ export default function Chaveamento() {
         </div>
       )}
 
+      <BotaoVoltar para="/dashboard" />
+
       <div className="chav-cabecalho">
         <h1>Chaveamento</h1>
-        <Link to="/dashboard" className="ff-btn ff-btn--secundario">
-          Voltar aos eventos
-        </Link>
       </div>
 
       {evento && <p className="chav-evento">{evento.nome}</p>}
@@ -287,7 +290,10 @@ export default function Chaveamento() {
                 </div>
                 {pollEstourou && (
                   <div className="chav-status-linha">
-                    <p>Está demorando mais que o esperado.</p>
+                    <p>
+                      Está demorando mais que o esperado. Confira se o worker da fila está rodando
+                      (<code>php artisan queue:work redis</code>).
+                    </p>
                     <button type="button" className="ff-btn ff-btn--secundario" onClick={recarregarStatus}>
                       Verificar de novo
                     </button>

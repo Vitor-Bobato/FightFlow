@@ -19,6 +19,13 @@ return [
     // Tempo máximo, em segundos, para o processo Python responder.
     'timeout' => (int) env('MATCHMAKING_TIMEOUT', 30),
 
+    // Tempo, em segundos, depois do qual um chaveamento parado em "processando"
+    // é dado como travado. Serve para o caso em que o Job foi enfileirado mas
+    // ninguém o consumiu (worker da fila parado): sem isto o evento ficaria em
+    // "processando" para sempre e a tela giraria sem fim. Folga generosa sobre o
+    // teto do RNF03 (5 s para 50 atletas) e sobre o timeout do processo Python.
+    'travado_apos' => (int) env('MATCHMAKING_TRAVADO_APOS', 120),
+
     // Diferença máxima de cartel tolerada num par (ver núcleo Python).
     'max_diferenca_cartel' => (int) env('MATCHMAKING_MAX_DIFERENCA_CARTEL', 4),
 
