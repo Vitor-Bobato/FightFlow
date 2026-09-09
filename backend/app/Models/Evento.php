@@ -41,7 +41,7 @@ class Evento extends Model
     {
         return [
             'status' => StatusEvento::class,
-            'data_inicio' => 'date',
+            'data_inicio' => 'date:Y-m-d',
             'inscricoes_inicio' => 'datetime',
             'inscricoes_fim' => 'datetime',
             'taxa_inscricao' => 'decimal:2',

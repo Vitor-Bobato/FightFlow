@@ -44,7 +44,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'tipo_conta' => TipoConta::class,
-            'data_nascimento' => 'date',
+            'data_nascimento' => 'date:Y-m-d',
             'sexo' => Sexo::class,
             'cartel' => 'integer',
             'vitorias' => 'integer',

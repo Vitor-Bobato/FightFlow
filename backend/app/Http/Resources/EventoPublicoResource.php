@@ -19,7 +19,7 @@ class EventoPublicoResource extends JsonResource
             'nome' => $this->nome,
             'descricao' => $this->descricao,
             'local' => $this->local,
-            'data_inicio' => $this->data_inicio,
+            'data_inicio' => $this->data_inicio?->format('Y-m-d'),
             'inscricoes_inicio' => $this->inscricoes_inicio,
             'inscricoes_fim' => $this->inscricoes_fim,
             'limite_vagas' => $this->limite_vagas,

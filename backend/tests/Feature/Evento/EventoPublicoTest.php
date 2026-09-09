@@ -19,6 +19,18 @@ class EventoPublicoTest extends TestCase
         $this->getJson('/api/eventos-publicos')->assertOk();
     }
 
+    public function test_data_inicio_sai_como_data_de_calendario_sem_hora(): void
+    {
+        Evento::factory()->create([
+            'status' => 'publicado',
+            'data_inicio' => '2026-10-17',
+        ]);
+
+        $this->getJson('/api/eventos-publicos')
+            ->assertOk()
+            ->assertJsonPath('data.0.data_inicio', '2026-10-17');
+    }
+
     public function test_filtra_por_modalidade(): void
     {
         $muayThai = Modalidade::create(['nome' => 'Muay Thai']);
