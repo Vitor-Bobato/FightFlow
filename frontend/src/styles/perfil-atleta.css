@@ -3,8 +3,7 @@
    Selo, cartel, card, número e kicker vêm de fightflow-theme.css. */
 
 .perfil-pagina {
-  max-width: 760px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 .perfil-carregando {
@@ -20,7 +19,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ff-e2);
-  padding-bottom: var(--ff-e6);
+  padding-bottom: var(--ff-e4);
   margin-bottom: var(--ff-e6);
   border-bottom: 1px solid var(--ff-borda);
 }
@@ -29,22 +28,26 @@
   margin: 0;
 }
 
+/* o cartel é o número herói da página e vive na trilha da esquerda, empilhado:
+   placa compacta em cima, os três valores abertos embaixo */
 .perfil-cartel {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--ff-e6);
-  margin-top: var(--ff-e3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ff-e4);
 }
 
 .perfil-cartel-placa {
-  font-size: 22px;
+  font-size: 24px;
   padding: 4px 12px;
 }
 
+/* na trilha estreita os três rótulos ("VITÓRIAS", "DERROTAS", "EMPATES")
+   só cabem lado a lado com o espaçamento menor */
 .perfil-cartel-detalhe {
   display: flex;
-  gap: var(--ff-e6);
+  flex-wrap: wrap;
+  gap: var(--ff-e4);
   margin: 0;
 }
 
@@ -65,8 +68,6 @@
   margin: 0;
 }
 
-/* ---------- histórico ---------- */
-
 .perfil-secao-titulo {
   margin: 0 0 var(--ff-e4);
   padding-bottom: var(--ff-e2);
@@ -78,125 +79,12 @@
   font-size: 22px;
 }
 
-.perfil-eventos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ff-e4);
-}
-
-.perfil-evento {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--ff-e6);
-  align-items: start;
-}
-
-.perfil-evento-data {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 76px;
-  padding: var(--ff-e3) var(--ff-e3) var(--ff-e2);
-  border: 1px solid var(--ff-borda-forte);
-  background: var(--ff-bg-baixo);
-}
-
-.perfil-evento-dia {
-  font-size: 34px;
-  line-height: 1;
-  color: var(--ff-texto);
-}
-
-.perfil-evento-mes {
-  margin-top: 3px;
-  font: 600 14px/1 var(--ff-display);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ff-marca-texto);
-}
-
-.perfil-evento-ano {
-  margin-top: 2px;
-  font: 400 11px/1 var(--ff-mono);
-  letter-spacing: 0.06em;
-  color: var(--ff-texto-apagado);
-}
-
-.perfil-evento-corpo {
-  min-width: 0;
-}
-
-.perfil-evento-corpo h3 {
-  margin: 0 0 var(--ff-e3);
-}
-
-.perfil-lutas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.perfil-luta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ff-e4);
-  padding: var(--ff-e3) 0;
-  border-top: 1px solid var(--ff-borda);
-}
-
-.perfil-luta:first-child {
-  border-top: 0;
-}
-
-.perfil-luta--cancelada {
-  color: var(--ff-texto-apagado);
-}
-
-.perfil-luta-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.perfil-luta-vs {
-  font-size: 14px;
-}
-
-.perfil-luta-vs strong {
-  font: 600 15px/1.15 var(--ff-display);
-  text-transform: uppercase;
-}
-
-.perfil-luta-meta {
-  font-size: 12px;
-  color: var(--ff-texto-fraco);
-}
-
-.perfil-luta-motivo {
-  font-size: 12px;
-  color: var(--ff-perigo-texto);
-}
-
 @media (max-width: 640px) {
   .perfil-cartel {
-    gap: var(--ff-e4);
+    gap: var(--ff-e3);
   }
 
   .perfil-cartel-detalhe {
     gap: var(--ff-e4);
-  }
-
-  .perfil-evento {
-    grid-template-columns: 1fr;
-  }
-
-  .perfil-luta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--ff-e2);
   }
 }

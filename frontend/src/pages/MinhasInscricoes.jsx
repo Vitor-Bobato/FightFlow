@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import HistoricoEventos from '../components/HistoricoEventos'
 import { formatarData, formatarDataHora } from '../utils/datas'
 import '../styles/minhas-inscricoes.css'
 
@@ -10,6 +11,10 @@ const SELO_INSCRICAO = {
   pendente: { classe: 'ff-selo ff-selo--espera', rotulo: 'Pendente' },
   cancelada: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelada' },
 }
+
+// Só quem compete tem histórico próprio: o perfil do atleta (/atletas/{id})
+// existe apenas para competidor e competidor + responsável.
+const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 
 export default function MinhasInscricoes() {
   const { user, token } = useAuth()
@@ -20,6 +25,10 @@ export default function MinhasInscricoes() {
   const [alvo, setAlvo] = useState(null)
   const [motivo, setMotivo] = useState('')
   const [cancelando, setCancelando] = useState(false)
+  const [perfil, setPerfil] = useState(null)
+  const [erroPerfil, setErroPerfil] = useState('')
+
+  const compete = TIPOS_QUE_COMPETEM.includes(user?.tipo_conta)
 
   function carregar() {
     api
@@ -33,6 +42,20 @@ export default function MinhasInscricoes() {
     if (token) carregar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // O histórico vem do mesmo endpoint do perfil público, que já entrega o
+  // cartel e as lutas agrupadas por evento com o resultado de cada uma.
+  useEffect(() => {
+    if (!compete || !user?.id) return undefined
+    let vivo = true
+    api
+      .perfilAtleta(user.id)
+      .then((resposta) => vivo && setPerfil(resposta.data))
+      .catch((e) => vivo && setErroPerfil(e.message))
+    return () => {
+      vivo = false
+    }
+  }, [compete, user?.id])
 
   useEffect(() => {
     if (!toast) return
@@ -86,6 +109,11 @@ export default function MinhasInscricoes() {
         </Link>
       </div>
 
+      <div className="mi-secao-titulo">
+        <h2>Inscrições</h2>
+        <span className="ff-kicker">Eventos em que você está inscrito</span>
+      </div>
+
       {carregando && (
         <p className="mi-carregando">
           <span className="ff-spinner" aria-hidden="true" /> Carregando...
@@ -101,7 +129,7 @@ export default function MinhasInscricoes() {
         </div>
       )}
 
-      <div className="mi-lista">
+      <div className="mi-lista ff-grade">
         {inscricoes.map((inscricao) => {
           const canceladaPeloOrganizador =
             inscricao.status === 'cancelada' &&
@@ -164,6 +192,61 @@ export default function MinhasInscricoes() {
           )
         })}
       </div>
+
+      {compete && (
+        <section className="mi-historico">
+          <div className="mi-secao-titulo">
+            <h2>Histórico de eventos</h2>
+            <span className="ff-kicker">Eventos que você já disputou, com o resultado de cada luta</span>
+          </div>
+
+          {erroPerfil && <div className="ff-erro">{erroPerfil}</div>}
+
+          {!erroPerfil && !perfil && (
+            <p className="mi-carregando">
+              <span className="ff-spinner" aria-hidden="true" /> Carregando...
+            </p>
+          )}
+
+          {perfil && (
+            <>
+              <div className="mi-cartel">
+                <span className="ff-cartel mi-cartel-placa">
+                  {perfil.cartel.vitorias}-{perfil.cartel.derrotas}-{perfil.cartel.empates}
+                </span>
+                <dl className="mi-cartel-detalhe">
+                  <div>
+                    <dd className="ff-num">{perfil.cartel.vitorias}</dd>
+                    <dt className="ff-kicker">Vitórias</dt>
+                  </div>
+                  <div>
+                    <dd className="ff-num">{perfil.cartel.derrotas}</dd>
+                    <dt className="ff-kicker">Derrotas</dt>
+                  </div>
+                  <div>
+                    <dd className="ff-num">{perfil.cartel.empates}</dd>
+                    <dt className="ff-kicker">Empates</dt>
+                  </div>
+                </dl>
+                <Link to={`/atletas/${user.id}`} className="mi-cartel-link">
+                  Ver meu perfil público
+                </Link>
+              </div>
+
+              <HistoricoEventos
+                eventos={perfil.eventos}
+                vazio={
+                  <>
+                    Você ainda não tem resultado em nenhum evento{' '}
+                    <strong>que já aconteceu</strong>. As lutas aparecem aqui depois que o evento
+                    termina e o organizador registra o resultado.
+                  </>
+                }
+              />
+            </>
+          )}
+        </section>
+      )}
 
       {alvo && (
         <div className="ff-backdrop">

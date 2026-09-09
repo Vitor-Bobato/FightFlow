@@ -1,0 +1,136 @@
+/* Histórico de eventos do atleta (HistoricoEventos.jsx), com o resultado de
+   cada luta. Usado no perfil público e na tela de inscrições do próprio atleta.
+   Selo, cartão e número vêm de fightflow-theme.css. */
+
+.hist-eventos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
+}
+
+.hist-evento {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--ff-e6);
+  align-items: start;
+}
+
+.hist-evento-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+  padding: var(--ff-e3) var(--ff-e3) var(--ff-e2);
+  border: 1px solid var(--ff-borda-forte);
+  background: var(--ff-bg-baixo);
+}
+
+.hist-evento-dia {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--ff-texto);
+}
+
+.hist-evento-mes {
+  margin-top: 3px;
+  font: 600 14px/1 var(--ff-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ff-marca-texto);
+}
+
+.hist-evento-ano {
+  margin-top: 2px;
+  font: 400 11px/1 var(--ff-mono);
+  letter-spacing: 0.06em;
+  color: var(--ff-texto-apagado);
+}
+
+.hist-evento-corpo {
+  min-width: 0;
+}
+
+.hist-evento-corpo h3 {
+  margin: 0 0 var(--ff-e3);
+}
+
+.hist-lutas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hist-luta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ff-e4);
+  padding: var(--ff-e3) 0;
+  border-top: 1px solid var(--ff-borda);
+}
+
+.hist-luta:first-child {
+  border-top: 0;
+}
+
+.hist-luta--cancelada {
+  color: var(--ff-texto-apagado);
+}
+
+.hist-luta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.hist-luta-vs {
+  font-size: 14px;
+}
+
+.hist-luta-vs strong {
+  font: 600 15px/1.15 var(--ff-display);
+  text-transform: uppercase;
+}
+
+.hist-luta-meta {
+  font-size: 12px;
+  color: var(--ff-texto-fraco);
+}
+
+.hist-luta-motivo {
+  font-size: 12px;
+  color: var(--ff-perigo-texto);
+}
+
+@media (max-width: 640px) {
+  .hist-evento {
+    grid-template-columns: 1fr;
+  }
+
+  /* placa de data em faixa horizontal, igual ao mural e ao detalhe do evento */
+  .hist-evento-data {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--ff-e2);
+    justify-self: start;
+    padding: var(--ff-e2) var(--ff-e3);
+  }
+
+  .hist-evento-dia {
+    font-size: 26px;
+  }
+
+  .hist-evento-mes,
+  .hist-evento-ano {
+    margin-top: 0;
+  }
+
+  .hist-luta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ff-e2);
+  }
+}

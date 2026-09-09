@@ -2,8 +2,7 @@
    Selo, cartão, campo, modal e toast vêm de fightflow-theme.css. */
 
 .mi-pagina {
-  max-width: 780px;
-  margin: 0 auto;
+  max-width: none;
 }
 
 .mi-cabecalho {
@@ -15,6 +14,73 @@
   margin-bottom: var(--ff-e6);
 }
 
+/* título de seção: a página tem duas, inscrições e histórico */
+.mi-secao-titulo {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ff-e3);
+  margin: 0 0 var(--ff-e4);
+  padding-bottom: var(--ff-e2);
+  border-bottom: 1px solid var(--ff-borda);
+}
+
+.mi-secao-titulo h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.mi-historico {
+  margin-top: var(--ff-e12);
+}
+
+/* resumo do cartel acima do histórico. Contagem, não ação: fica em --ff-texto,
+   nunca na cor de marca. */
+.mi-cartel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-e6);
+  margin-bottom: var(--ff-e4);
+  padding: var(--ff-e4);
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+}
+
+.mi-cartel-placa {
+  font-size: 24px;
+  padding: 4px 12px;
+}
+
+.mi-cartel-detalhe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e6);
+  margin: 0;
+}
+
+.mi-cartel-detalhe div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mi-cartel-detalhe dd {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ff-texto);
+}
+
+.mi-cartel-detalhe dt {
+  margin: 0;
+}
+
+.mi-cartel-link {
+  margin-left: auto;
+  font-size: 13px;
+}
+
 .mi-carregando {
   display: flex;
   align-items: center;
@@ -22,17 +88,16 @@
   color: var(--ff-texto-fraco);
 }
 
+/* a grade vem de .ff-grade; o piso é maior aqui porque o cartão carrega cinco
+   linhas de meta e, quando cancelada, o bloco citado com o motivo */
 .mi-lista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ff-e4);
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
 }
 
 .mi-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--ff-e6);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
 }
 
 /* destaque quando foi o organizador que cancelou */
@@ -97,8 +162,11 @@
 
 .mi-acoes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--ff-e2);
+  margin-top: auto;
+  padding-top: var(--ff-e3);
+  border-top: 1px solid var(--ff-borda);
 }
 
 .mi-toast {
@@ -117,7 +185,15 @@
 }
 
 @media (max-width: 640px) {
-  .mi-card {
-    grid-template-columns: 1fr;
+  .mi-cartel {
+    gap: var(--ff-e4);
+  }
+
+  .mi-cartel-detalhe {
+    gap: var(--ff-e4);
+  }
+
+  .mi-cartel-link {
+    margin-left: 0;
   }
 }
