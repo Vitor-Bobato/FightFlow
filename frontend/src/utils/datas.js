@@ -34,3 +34,47 @@ export function formatarDataHora(valor) {
     timeStyle: 'short',
   })
 }
+
+// Deslocamento de America/Sao_Paulo em relação ao UTC, em minutos, para um
+// instante dado. É -180 (UTC-3) desde que o Brasil aboliu o horário de verão,
+// mas calcular evita depender disso.
+function offsetFusoMinutos(instante) {
+  const emFuso = new Date(instante.toLocaleString('en-US', { timeZone: FUSO }))
+  const emUtc = new Date(instante.toLocaleString('en-US', { timeZone: 'UTC' }))
+  return Math.round((emFuso - emUtc) / 60000)
+}
+
+// ISO em UTC ("...Z") -> "AAAA-MM-DDTHH:MM" na hora de Brasília, para preencher
+// um <input type="datetime-local">. O input não tem fuso, então o valor precisa
+// já vir na hora de parede que o organizador espera ver.
+export function isoParaInputLocal(iso) {
+  if (!iso) return ''
+  const instante = new Date(iso)
+  if (Number.isNaN(instante.getTime())) return ''
+  // 'sv-SE' formata como "AAAA-MM-DD HH:MM"
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: FUSO,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+    .format(instante)
+    .replace(' ', 'T')
+}
+
+// "AAAA-MM-DDTHH:MM" (hora de Brasília digitada no input) -> ISO em UTC, para
+// enviar ao backend, que guarda tudo em UTC.
+export function inputLocalParaIso(valor) {
+  if (!valor) return ''
+  const [data, hora] = valor.split('T')
+  if (!data || !hora) return ''
+  const [ano, mes, dia] = data.split('-').map(Number)
+  const [h, min] = hora.split(':').map(Number)
+  // trata os números como se fossem UTC, depois corrige pelo offset do fuso
+  const comoUtc = Date.UTC(ano, mes - 1, dia, h, min)
+  const offset = offsetFusoMinutos(new Date(comoUtc))
+  return new Date(comoUtc - offset * 60000).toISOString()
+}

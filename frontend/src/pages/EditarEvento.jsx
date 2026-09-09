@@ -3,14 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import EventoForm from '../components/EventoForm'
+import { isoParaInputLocal } from '../utils/datas'
 import '../styles/evento-form.css'
 
 function paraDataInput(valorIso) {
   return valorIso ? valorIso.slice(0, 10) : ''
-}
-
-function paraDataHoraInput(valorIso) {
-  return valorIso ? valorIso.slice(0, 16) : ''
 }
 
 export default function EditarEvento() {
@@ -34,8 +31,8 @@ export default function EditarEvento() {
           descricao: evento.descricao || '',
           local: evento.local,
           data_inicio: paraDataInput(evento.data_inicio),
-          inscricoes_inicio: paraDataHoraInput(evento.inscricoes_inicio),
-          inscricoes_fim: paraDataHoraInput(evento.inscricoes_fim),
+          inscricoes_inicio: isoParaInputLocal(evento.inscricoes_inicio),
+          inscricoes_fim: isoParaInputLocal(evento.inscricoes_fim),
           limite_vagas: evento.limite_vagas ?? '',
           taxa_inscricao: evento.taxa_inscricao ?? '',
           status: evento.status,
@@ -54,7 +51,6 @@ export default function EditarEvento() {
     setErroGeral('')
     setErros({})
     setEnviando(true)
-
     try {
       await api.atualizarEvento(id, payload, token)
       navigate('/dashboard', { state: { mensagem: 'Evento atualizado com sucesso.' } })

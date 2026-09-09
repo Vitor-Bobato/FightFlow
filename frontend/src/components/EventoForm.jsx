@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import { inputLocalParaIso } from '../utils/datas'
 import '../styles/blocos.css'
 import '../styles/evento-form.css'
 
@@ -70,9 +71,10 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
 
   function enviarFormulario(event) {
     event.preventDefault()
-
     const payload = {
       ...campos,
+      inscricoes_inicio: inputLocalParaIso(campos.inscricoes_inicio),
+      inscricoes_fim: inputLocalParaIso(campos.inscricoes_fim),
       limite_vagas: campos.limite_vagas === '' ? null : Number(campos.limite_vagas),
       taxa_inscricao: campos.taxa_inscricao === '' ? null : Number(campos.taxa_inscricao),
     }
@@ -173,6 +175,7 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
               onChange={(e) => atualizarCampo('inscricoes_inicio', e.target.value)}
               required
             />
+            <span className="ff-ajuda">Horário de Brasília.</span>
             {erroDoCampo('inscricoes_inicio') && (
               <span className="ff-erro">{erroDoCampo('inscricoes_inicio')}</span>
             )}
@@ -187,6 +190,7 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
               onChange={(e) => atualizarCampo('inscricoes_fim', e.target.value)}
               required
             />
+            <span className="ff-ajuda">Horário de Brasília.</span>
             {erroDoCampo('inscricoes_fim') && (
               <span className="ff-erro">{erroDoCampo('inscricoes_fim')}</span>
             )}
