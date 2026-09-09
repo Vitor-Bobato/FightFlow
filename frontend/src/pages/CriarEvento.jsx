@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import EventoForm from '../components/EventoForm'
+import '../styles/evento-form.css'
 
 export default function CriarEvento() {
   const { token } = useAuth()
@@ -31,7 +32,7 @@ export default function CriarEvento() {
   }
 
   return (
-    <div className="pagina-eventos">
+    <div className="evento-form-pagina">
       <h1>Criar evento</h1>
       <EventoForm
         onSubmit={criar}

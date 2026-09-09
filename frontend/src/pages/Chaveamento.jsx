@@ -3,23 +3,31 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import LutaCard from '../components/LutaCard'
-import '../styles/forms.css'
-import '../styles/eventos.css'
+import { formatarDataHora } from '../utils/datas'
 import '../styles/chaveamento.css'
 
 const MOTIVO_ESPERA = {
   sozinho_na_categoria: 'Sozinho na categoria',
-  cartel_incompativel: 'Cartel incompatível com os outros do grupo',
+  cartel_incompativel: 'Cartel incompatível com o grupo',
   sem_par_disponivel: 'Sem par disponível nesta rodada',
+}
+
+const STATUS_CLASSE = {
+  nao_gerado: 'chav-status--nao-gerado',
+  processando: 'chav-status--processando',
+  erro: 'chav-status--erro',
+  concluido: 'chav-status--concluido',
+}
+
+const STATUS_VERBO = {
+  nao_gerado: 'Não gerado',
+  processando: 'Processando',
+  erro: 'Erro',
+  concluido: 'Concluído',
 }
 
 const POLL_INTERVALO_MS = 2000
 const POLL_TENTATIVAS_MAX = 60
-
-function formatarData(valorIso) {
-  if (!valorIso) return ''
-  return new Date(valorIso).toLocaleString('pt-BR')
-}
 
 // Cartel exibido no formato vitórias-derrotas (ver DECISOES.md, RF03).
 function cartel(atleta) {
@@ -219,7 +227,7 @@ export default function Chaveamento() {
 
   if (!token) {
     return (
-      <div className="pagina-eventos">
+      <div className="chav-pagina">
         <p>
           Você precisa <Link to="/login">entrar</Link> para ver o chaveamento.
         </p>
@@ -228,43 +236,67 @@ export default function Chaveamento() {
   }
 
   return (
-    <div className="pagina-eventos">
-      {toast && <div className={`toast ${toast.tipo}`}>{toast.texto}</div>}
+    <div className="chav-pagina">
+      {toast && (
+        <div
+          className={`ff-toast chav-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}
+        >
+          {toast.texto}
+        </div>
+      )}
 
-      <div className="cabecalho-dashboard">
+      <div className="chav-cabecalho">
         <h1>Chaveamento</h1>
-        <Link to="/dashboard">
-          <button type="button">Voltar aos eventos</button>
+        <Link to="/dashboard" className="ff-btn ff-btn--secundario">
+          Voltar aos eventos
         </Link>
       </div>
 
-      {evento && <p className="subtitulo-evento">{evento.nome}</p>}
+      {evento && <p className="chav-evento">{evento.nome}</p>}
 
-      {carregando && <p>Carregando...</p>}
-      {erro && <div className="form-error">{erro}</div>}
+      {carregando && (
+        <p className="chav-carregando">
+          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+        </p>
+      )}
+      {erro && <div className="ff-erro">{erro}</div>}
 
       {!carregando && !erro && resultado && (
         <>
-          <div className="painel-status">
+          <section className={`chav-status ${STATUS_CLASSE[status] || ''}`}>
+            <span className="chav-status-verbo">{STATUS_VERBO[status] || status}</span>
+
             {status === 'nao_gerado' && (
               <>
                 <p>O chaveamento ainda não foi gerado para este evento.</p>
-                <button type="button" onClick={disparar} disabled={disparando || confirmadas < 2}>
-                  {disparando ? 'Enviando...' : 'Gerar chaveamento'}
-                </button>
-                {confirmadas < 2 && (
-                  <span className="dica">Precisa de ao menos 2 inscrições confirmadas ({confirmadas} agora).</span>
-                )}
+                <div className="chav-status-linha">
+                  <button
+                    type="button"
+                    className="ff-btn ff-btn--primario"
+                    onClick={disparar}
+                    disabled={disparando || confirmadas < 2}
+                  >
+                    {disparando ? 'Enviando...' : 'Gerar chaveamento'}
+                  </button>
+                  {confirmadas < 2 && (
+                    <span className="ff-ajuda">
+                      Precisa de ao menos 2 inscrições confirmadas ({confirmadas} agora).
+                    </span>
+                  )}
+                </div>
               </>
             )}
 
             {status === 'processando' && (
               <>
-                <p className="processando">Gerando o chaveamento, aguarde...</p>
+                <div className="chav-status-linha">
+                  <span className="ff-spinner" aria-hidden="true" />
+                  <p>Gerando o chaveamento. A tela verifica sozinha, pode esperar aqui.</p>
+                </div>
                 {pollEstourou && (
-                  <div className="aviso-cancelamento">
+                  <div className="chav-status-linha">
                     <p>Está demorando mais que o esperado.</p>
-                    <button type="button" onClick={recarregarStatus}>
+                    <button type="button" className="ff-btn ff-btn--secundario" onClick={recarregarStatus}>
                       Verificar de novo
                     </button>
                   </div>
@@ -274,10 +306,16 @@ export default function Chaveamento() {
 
             {status === 'erro' && (
               <>
-                <div className="form-error">
-                  Falha ao gerar o chaveamento: {resultado.chaveamento_erro || 'erro desconhecido'}
-                </div>
-                <button type="button" onClick={disparar} disabled={disparando}>
+                <p>
+                  Falha ao gerar o chaveamento: {resultado.chaveamento_erro || 'erro desconhecido'}. Nada no
+                  chaveamento foi alterado.
+                </p>
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--primario"
+                  onClick={disparar}
+                  disabled={disparando}
+                >
                   {disparando ? 'Enviando...' : 'Tentar de novo'}
                 </button>
               </>
@@ -285,168 +323,213 @@ export default function Chaveamento() {
 
             {status === 'concluido' && (
               <>
-                <p>Chaveamento gerado em {formatarData(resultado.chaveamento_gerado_em)}.</p>
-                <button type="button" onClick={() => setConfirmarRefazer(true)} disabled={disparando}>
+                <p>Chaveamento gerado em {formatarDataHora(resultado.chaveamento_gerado_em)}.</p>
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--primario"
+                  onClick={() => setConfirmarRefazer(true)}
+                  disabled={disparando}
+                >
                   Refazer chaveamento
                 </button>
               </>
             )}
-          </div>
+          </section>
 
-          <div className="cabecalho-secao">
-            <h2>Lutas ({resultado.lutas.length})</h2>
-            <button
-              type="button"
-              onClick={() => {
-                setFormCasadaAberto((v) => !v)
-                setConfirmarCasada(null)
-              }}
-            >
-              {formCasadaAberto ? 'Fechar' : 'Adicionar luta casada'}
-            </button>
-          </div>
+          <div className="chav-corpo">
+            <div className="chav-principal">
+              <div className="chav-secao-titulo">
+                <h2>Lutas ({resultado.lutas.length})</h2>
+              </div>
 
-          {formCasadaAberto && (
-            <form className="form-casada" onSubmit={criarCasada}>
-              <p className="dica">
-                A luta casada é um par montado por você, fora do algoritmo. Ignora categoria de peso e cartel,
-                exige só o mesmo sexo e uma modalidade do evento. Depois de escolher o Atleta A, o Atleta B
-                mostra só quem pode enfrentá-lo.
-              </p>
-              {erroCasadaDe('inscricoes') && <div className="form-error">{erroCasadaDe('inscricoes')}</div>}
-
-              <div className="form-field">
-                <label htmlFor="casada-a">Atleta A</label>
-                <select
-                  id="casada-a"
-                  value={inscA}
-                  onChange={(e) => {
-                    setInscA(e.target.value)
-                    setInscB('')
-                  }}
-                  required
-                >
-                  <option value="" disabled>
-                    Selecione
-                  </option>
-                  {agruparPorSexo(opcoesInscricao).map((grupo) => (
-                    <optgroup key={grupo.sexo} label={grupo.label}>
-                      {grupo.itens.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.rotulo}
-                        </option>
-                      ))}
-                    </optgroup>
+              {resultado.lutas.length === 0 ? (
+                <div className="ff-vazio">
+                  <p>Nenhuma luta ainda.</p>
+                </div>
+              ) : (
+                <div className="chav-lutas">
+                  {resultado.lutas.map((luta, indice) => (
+                    <LutaCard
+                      key={luta.id}
+                      luta={luta}
+                      numero={String(indice + 1).padStart(2, '0')}
+                      token={token}
+                      onAtualizada={aplicarLutaAtualizada}
+                      onRemover={setLutaParaRemover}
+                      onErro={(texto) => setToast({ tipo: 'erro', texto })}
+                    />
                   ))}
-                </select>
-                {erroCasadaDe('inscricao_a_id') && (
-                  <span className="field-error">{erroCasadaDe('inscricao_a_id')}</span>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="casada-b">Atleta B</label>
-                <select id="casada-b" value={inscB} onChange={(e) => setInscB(e.target.value)} required>
-                  <option value="" disabled>
-                    {inscA ? 'Selecione' : 'Escolha o Atleta A primeiro'}
-                  </option>
-                  {agruparPorSexo(
-                    opcoesInscricao.filter(
-                      (o) => String(o.id) !== inscA && (!sexoAtletaA || o.sexo === sexoAtletaA),
-                    ),
-                  ).map((grupo) => (
-                    <optgroup key={grupo.sexo} label={grupo.label}>
-                      {grupo.itens.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {o.rotulo}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                {erroCasadaDe('inscricao_b_id') && (
-                  <span className="field-error">{erroCasadaDe('inscricao_b_id')}</span>
-                )}
-              </div>
-
-              <div className="form-field">
-                <label htmlFor="casada-modalidade">Modalidade</label>
-                <select
-                  id="casada-modalidade"
-                  value={modalidadeCasada}
-                  onChange={(e) => setModalidadeCasada(e.target.value)}
-                  required
-                >
-                  <option value="" disabled>
-                    Selecione
-                  </option>
-                  {(evento?.modalidades || []).map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nome}
-                    </option>
-                  ))}
-                </select>
-                {erroCasadaDe('modalidade_id') && (
-                  <span className="field-error">{erroCasadaDe('modalidade_id')}</span>
-                )}
-              </div>
-
-              <div className="acoes-modal">
-                <button type="submit" className="botao-confirmar" disabled={salvandoCasada}>
-                  {salvandoCasada ? 'Salvando...' : 'Adicionar'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {resultado.lutas.length === 0 ? (
-            <p>Nenhuma luta ainda.</p>
-          ) : (
-            <div className="lista-lutas">
-              {resultado.lutas.map((luta) => (
-                <LutaCard
-                  key={luta.id}
-                  luta={luta}
-                  token={token}
-                  onAtualizada={aplicarLutaAtualizada}
-                  onRemover={setLutaParaRemover}
-                  onErro={(texto) => setToast({ tipo: 'erro', texto })}
-                />
-              ))}
+                </div>
+              )}
             </div>
-          )}
 
-          {resultado.lista_espera.length > 0 && (
-            <>
-              <h2>Lista de espera ({resultado.lista_espera.length})</h2>
-              <ul className="lista-espera">
-                {resultado.lista_espera.map((item) => (
-                  <li key={item.inscricao_id}>
-                    <strong>{item.atleta?.nome}</strong> <small>({cartel(item.atleta)})</small>
-                    <span className="espera-grupo">
-                      {[item.modalidade?.nome, item.categoria_peso?.nome].filter(Boolean).join(' · ')}
-                    </span>
-                    <span className="motivo">{MOTIVO_ESPERA[item.motivo] || item.motivo}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+            <aside className="chav-trilha">
+              <div className="chav-trilha-bloco">
+                <div className="chav-trilha-cab">
+                  <h3>Luta casada</h3>
+                  <button
+                    type="button"
+                    className="ff-btn ff-btn--fantasma"
+                    onClick={() => {
+                      setFormCasadaAberto((v) => !v)
+                      setConfirmarCasada(null)
+                    }}
+                  >
+                    {formCasadaAberto ? 'Fechar' : 'Nova'}
+                  </button>
+                </div>
+
+                {formCasadaAberto && (
+                  <form className="chav-form-casada" onSubmit={criarCasada}>
+                    <p className="ff-ajuda">
+                      Par montado por você, fora do algoritmo. Ignora peso e cartel, exige só o mesmo sexo e
+                      uma modalidade do evento. Escolhido o Atleta A, o B mostra só quem pode enfrentá-lo.
+                    </p>
+                    {erroCasadaDe('inscricoes') && (
+                      <div className="ff-erro">{erroCasadaDe('inscricoes')}</div>
+                    )}
+
+                    <div className="ff-field">
+                      <label htmlFor="casada-a">Atleta A</label>
+                      <select
+                        id="casada-a"
+                        value={inscA}
+                        onChange={(e) => {
+                          setInscA(e.target.value)
+                          setInscB('')
+                        }}
+                        required
+                      >
+                        <option value="" disabled>
+                          Selecione
+                        </option>
+                        {agruparPorSexo(opcoesInscricao).map((grupo) => (
+                          <optgroup key={grupo.sexo} label={grupo.label}>
+                            {grupo.itens.map((o) => (
+                              <option key={o.id} value={o.id}>
+                                {o.rotulo}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      {erroCasadaDe('inscricao_a_id') && (
+                        <span className="ff-erro">{erroCasadaDe('inscricao_a_id')}</span>
+                      )}
+                    </div>
+
+                    <div className="ff-field">
+                      <label htmlFor="casada-b">Atleta B</label>
+                      <select
+                        id="casada-b"
+                        value={inscB}
+                        onChange={(e) => setInscB(e.target.value)}
+                        required
+                      >
+                        <option value="" disabled>
+                          {inscA ? 'Selecione' : 'Escolha o Atleta A primeiro'}
+                        </option>
+                        {agruparPorSexo(
+                          opcoesInscricao.filter(
+                            (o) => String(o.id) !== inscA && (!sexoAtletaA || o.sexo === sexoAtletaA),
+                          ),
+                        ).map((grupo) => (
+                          <optgroup key={grupo.sexo} label={grupo.label}>
+                            {grupo.itens.map((o) => (
+                              <option key={o.id} value={o.id}>
+                                {o.rotulo}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      {erroCasadaDe('inscricao_b_id') && (
+                        <span className="ff-erro">{erroCasadaDe('inscricao_b_id')}</span>
+                      )}
+                    </div>
+
+                    <div className="ff-field">
+                      <label htmlFor="casada-modalidade">Modalidade</label>
+                      <select
+                        id="casada-modalidade"
+                        value={modalidadeCasada}
+                        onChange={(e) => setModalidadeCasada(e.target.value)}
+                        required
+                      >
+                        <option value="" disabled>
+                          Selecione
+                        </option>
+                        {(evento?.modalidades || []).map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.nome}
+                          </option>
+                        ))}
+                      </select>
+                      {erroCasadaDe('modalidade_id') && (
+                        <span className="ff-erro">{erroCasadaDe('modalidade_id')}</span>
+                      )}
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="ff-btn ff-btn--primario"
+                      disabled={salvandoCasada}
+                    >
+                      {salvandoCasada ? 'Salvando...' : 'Adicionar'}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              {resultado.lista_espera.length > 0 && (
+                <div className="chav-trilha-bloco">
+                  <div className="chav-trilha-cab">
+                    <h3>Lista de espera ({resultado.lista_espera.length})</h3>
+                  </div>
+                  <ul className="chav-espera">
+                    {resultado.lista_espera.map((item) => (
+                      <li key={item.inscricao_id}>
+                        <span className="chav-espera-nome">
+                          {item.atleta?.nome}
+                          <small>{cartel(item.atleta)}</small>
+                        </span>
+                        <span className="chav-espera-grupo">
+                          {[item.modalidade?.nome, item.categoria_peso?.nome].filter(Boolean).join(' · ')}
+                        </span>
+                        <span className="ff-chip">{MOTIVO_ESPERA[item.motivo] || item.motivo}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
+          </div>
         </>
       )}
 
       {confirmarRefazer && (
-        <div className="overlay-modal">
-          <div className="modal-confirmacao">
+        <div className="ff-backdrop">
+          <div className="ff-modal" role="dialog" aria-modal="true" aria-labelledby="chav-refazer-titulo">
+            <h2 id="chav-refazer-titulo">Refazer chaveamento</h2>
             <p>
-              Refazer o chaveamento apaga as lutas geradas pelo algoritmo e a lista de espera, e roda de novo
-              com as inscrições confirmadas atuais. As lutas casadas são mantidas.
+              Refazer apaga as lutas geradas pelo algoritmo e a lista de espera, e roda de novo com as
+              inscrições confirmadas atuais. <strong>As lutas casadas são mantidas.</strong>
             </p>
-            <div className="acoes-modal">
-              <button type="button" onClick={() => setConfirmarRefazer(false)} disabled={disparando}>
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setConfirmarRefazer(false)}
+                disabled={disparando}
+              >
                 Voltar
               </button>
-              <button type="button" className="botao-confirmar" onClick={disparar} disabled={disparando}>
+              <button
+                type="button"
+                className="ff-btn ff-btn--primario"
+                onClick={disparar}
+                disabled={disparando}
+              >
                 {disparando ? 'Enviando...' : 'Refazer'}
               </button>
             </div>
@@ -455,8 +538,9 @@ export default function Chaveamento() {
       )}
 
       {confirmarCasada && (
-        <div className="overlay-modal">
-          <div className="modal-confirmacao">
+        <div className="ff-backdrop">
+          <div className="ff-modal" role="dialog" aria-modal="true" aria-labelledby="chav-casada-titulo">
+            <h2 id="chav-casada-titulo">Atleta já pareado</h2>
             <p>
               {confirmarCasada.length === 1 ? (
                 <>
@@ -468,16 +552,20 @@ export default function Chaveamento() {
                   marcadas neste chaveamento.
                 </>
               )}{' '}
-              Tem certeza de que quer incluir {confirmarCasada.length === 1 ? 'esse atleta' : 'esses atletas'} em
-              mais uma luta casada?
+              Incluir {confirmarCasada.length === 1 ? 'esse atleta' : 'esses atletas'} em mais uma luta casada?
             </p>
-            <div className="acoes-modal">
-              <button type="button" onClick={() => setConfirmarCasada(null)} disabled={salvandoCasada}>
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setConfirmarCasada(null)}
+                disabled={salvandoCasada}
+              >
                 Voltar
               </button>
               <button
                 type="button"
-                className="botao-confirmar"
+                className="ff-btn ff-btn--primario"
                 onClick={enviarCasada}
                 disabled={salvandoCasada}
               >
@@ -489,19 +577,25 @@ export default function Chaveamento() {
       )}
 
       {lutaParaRemover && (
-        <div className="overlay-modal">
-          <div className="modal-confirmacao">
+        <div className="ff-backdrop">
+          <div className="ff-modal" role="dialog" aria-modal="true" aria-labelledby="chav-remover-titulo">
+            <h2 id="chav-remover-titulo">Remover luta casada</h2>
             <p>
               Remover a luta casada entre <strong>{lutaParaRemover.atleta_a?.nome}</strong> e{' '}
               <strong>{lutaParaRemover.atleta_b?.nome}</strong>?
             </p>
-            <div className="acoes-modal">
-              <button type="button" onClick={() => setLutaParaRemover(null)} disabled={removendo}>
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setLutaParaRemover(null)}
+                disabled={removendo}
+              >
                 Voltar
               </button>
               <button
                 type="button"
-                className="botao-confirmar"
+                className="ff-btn ff-btn--perigo-solido"
                 onClick={confirmarRemocao}
                 disabled={removendo}
               >

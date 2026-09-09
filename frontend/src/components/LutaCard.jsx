@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../services/api'
+import '../styles/chaveamento.css'
 
 // Cartel no formato vitórias-derrotas (ver DECISOES.md, RF03).
 function cartel(atleta) {
@@ -7,10 +8,14 @@ function cartel(atleta) {
   return `${atleta.vitorias}-${atleta.derrotas}`
 }
 
-const STATUS_ROTULO = {
-  pendente: 'Pendente',
-  confirmada: 'Confirmada',
-  cancelada: 'Cancelada',
+function primeiroNome(nome) {
+  return (nome || '').split(' ')[0]
+}
+
+const STATUS_SELO = {
+  pendente: { classe: 'ff-selo ff-selo--espera', rotulo: 'Pendente' },
+  confirmada: { classe: 'ff-selo ff-selo--ok', rotulo: 'Confirmada' },
+  cancelada: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelada' },
 }
 
 const MOTIVO_CANCELAMENTO = {
@@ -24,7 +29,7 @@ const MOTIVO_CANCELAMENTO = {
 
 // Card de uma luta do chaveamento, com as ações do RF05: o organizador confirma
 // ou cancela a luta (com motivo opcional) e registra o vencedor das confirmadas.
-export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro }) {
+export default function LutaCard({ luta, numero, token, onAtualizada, onRemover, onErro }) {
   const [salvando, setSalvando] = useState(false)
   const [cancelando, setCancelando] = useState(false)
   const [motivo, setMotivo] = useState('')
@@ -65,9 +70,9 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
   }
 
   const opcoesResultado = [
-    { valor: 'atleta_a', rotulo: `Venceu ${luta.atleta_a?.nome}` },
+    { valor: 'atleta_a', rotulo: `Venceu ${primeiroNome(luta.atleta_a?.nome)}` },
     { valor: 'empate', rotulo: 'Empate' },
-    { valor: 'atleta_b', rotulo: `Venceu ${luta.atleta_b?.nome}` },
+    { valor: 'atleta_b', rotulo: `Venceu ${primeiroNome(luta.atleta_b?.nome)}` },
   ]
 
   const motivoExibido =
@@ -77,26 +82,32 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
         : MOTIVO_CANCELAMENTO[luta.motivo_cancelamento]
       : null
 
+  const selo = STATUS_SELO[luta.status]
+  const casada = luta.origem === 'casada'
+
   return (
-    <div className="card-luta">
-      <div className="card-luta-selos">
-        <span className={`badge-origem ${luta.origem}`}>
-          {luta.origem === 'casada' ? 'Casada' : 'Algoritmo'}
+    <article className={`ff-card chav-luta${luta.status === 'cancelada' ? ' chav-luta--cancelada' : ''}`}>
+      <div className="chav-luta-topo">
+        <span className={casada ? 'ff-origem ff-origem--casada' : 'ff-origem'}>
+          {casada ? 'Casada' : 'Algoritmo'}
         </span>
-        <span className={`badge-status-luta ${luta.status}`}>{STATUS_ROTULO[luta.status]}</span>
+        {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+        {numero && <span className="chav-luta-num">#{numero}</span>}
       </div>
 
-      <div className="confronto">
-        <span>
-          {luta.atleta_a?.nome} <small>({cartel(luta.atleta_a)})</small>
-        </span>
-        <span className="vs">vs</span>
-        <span>
-          {luta.atleta_b?.nome} <small>({cartel(luta.atleta_b)})</small>
-        </span>
+      <div className="ff-confronto">
+        <div className="chav-confronto-lado">
+          <span className="ff-confronto-nome">{luta.atleta_a?.nome}</span>
+          <span className="ff-cartel">{cartel(luta.atleta_a)}</span>
+        </div>
+        <span className="ff-vs">vs</span>
+        <div className="chav-confronto-lado chav-confronto-lado--b">
+          <span className="ff-confronto-nome">{luta.atleta_b?.nome}</span>
+          <span className="ff-cartel">{cartel(luta.atleta_b)}</span>
+        </div>
       </div>
 
-      <p className="luta-meta">
+      <p className="chav-luta-meta">
         {[
           luta.modalidade?.nome,
           luta.categoria_peso?.nome,
@@ -106,38 +117,49 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
           .join(' · ')}
       </p>
 
-      {motivoExibido && <p className="motivo-cancelamento">Cancelada: {motivoExibido}</p>}
+      {motivoExibido && <p className="chav-luta-motivo">Cancelada: {motivoExibido}</p>}
 
       {cancelando ? (
-        <div className="form-cancelamento">
-          <label htmlFor={`motivo-${luta.id}`}>Motivo (opcional)</label>
-          <select id={`motivo-${luta.id}`} value={motivo} onChange={(e) => setMotivo(e.target.value)}>
-            <option value="">Sem motivo</option>
-            {Object.entries(MOTIVO_CANCELAMENTO).map(([valor, rotulo]) => (
-              <option key={valor} value={valor}>
-                {rotulo}
-              </option>
-            ))}
-          </select>
+        <div className="chav-rebaixado">
+          <span className="ff-kicker">Motivo do cancelamento</span>
+          <div className="ff-field">
+            <label htmlFor={`motivo-${luta.id}`}>Motivo (opcional)</label>
+            <select id={`motivo-${luta.id}`} value={motivo} onChange={(e) => setMotivo(e.target.value)}>
+              <option value="">Sem motivo</option>
+              {Object.entries(MOTIVO_CANCELAMENTO).map(([valor, rotulo]) => (
+                <option key={valor} value={valor}>
+                  {rotulo}
+                </option>
+              ))}
+            </select>
+          </div>
           {motivo === 'outro' && (
-            <textarea
-              rows={2}
-              maxLength={500}
-              placeholder="Descreva o motivo"
-              value={motivoOutro}
-              onChange={(e) => setMotivoOutro(e.target.value)}
-            />
+            <div className="ff-field">
+              <label htmlFor={`motivo-outro-${luta.id}`}>Descreva o motivo</label>
+              <textarea
+                id={`motivo-outro-${luta.id}`}
+                rows={2}
+                maxLength={500}
+                value={motivoOutro}
+                onChange={(e) => setMotivoOutro(e.target.value)}
+              />
+            </div>
           )}
-          <div className="acoes-luta">
+          <div className="chav-luta-acoes">
             <button
               type="button"
-              className="botao-excluir"
+              className="ff-btn ff-btn--perigo-solido"
               onClick={confirmarCancelamento}
               disabled={salvando || (motivo === 'outro' && !motivoOutro.trim())}
             >
               Cancelar luta
             </button>
-            <button type="button" onClick={() => setCancelando(false)} disabled={salvando}>
+            <button
+              type="button"
+              className="ff-btn ff-btn--secundario"
+              onClick={() => setCancelando(false)}
+              disabled={salvando}
+            >
               Voltar
             </button>
           </div>
@@ -145,25 +167,32 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
       ) : (
         <>
           {luta.status !== 'confirmada' && (
-            <div className="acoes-luta">
+            <div className="chav-luta-acoes">
               <button
                 type="button"
-                className="botao-confirmar-luta"
+                className="ff-btn ff-btn--primario"
                 onClick={() => enviar({ status: 'confirmada' })}
                 disabled={salvando}
               >
-                Confirmar luta
+                {luta.status === 'cancelada' ? 'Reativar luta' : 'Confirmar luta'}
               </button>
               {luta.status === 'pendente' && (
-                <button type="button" className="botao-excluir" onClick={() => setCancelando(true)} disabled={salvando}>
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--perigo"
+                  onClick={() => setCancelando(true)}
+                  disabled={salvando}
+                >
                   Cancelar luta
                 </button>
               )}
-              {luta.status === 'cancelada' && (
-                <span className="dica">Cancelada. Confirme se ela voltar a acontecer.</span>
-              )}
-              {luta.origem === 'casada' && (
-                <button type="button" className="botao-excluir" onClick={() => onRemover(luta)} disabled={salvando}>
+              {casada && (
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--secundario"
+                  onClick={() => onRemover(luta)}
+                  disabled={salvando}
+                >
                   Remover
                 </button>
               )}
@@ -171,14 +200,14 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
           )}
 
           {luta.status === 'confirmada' && (
-            <div className="resultado-luta">
-              <span className="rotulo-resultado">Resultado</span>
-              <div className="botoes-resultado">
+            <div className="chav-rebaixado">
+              <span className="ff-kicker">Resultado</span>
+              <div className="ff-seg">
                 {opcoesResultado.map((o) => (
                   <button
                     type="button"
                     key={o.valor}
-                    className={luta.resultado === o.valor ? 'ativo' : ''}
+                    aria-pressed={luta.resultado === o.valor}
                     onClick={() => registrarResultado(o.valor)}
                     disabled={salvando}
                   >
@@ -186,12 +215,22 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
                   </button>
                 ))}
               </div>
-              <div className="acoes-luta">
-                <button type="button" className="botao-excluir" onClick={() => setCancelando(true)} disabled={salvando}>
+              <div className="chav-luta-acoes">
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--perigo"
+                  onClick={() => setCancelando(true)}
+                  disabled={salvando}
+                >
                   Cancelar luta
                 </button>
-                {luta.origem === 'casada' && (
-                  <button type="button" className="botao-excluir" onClick={() => onRemover(luta)} disabled={salvando}>
+                {casada && (
+                  <button
+                    type="button"
+                    className="ff-btn ff-btn--secundario"
+                    onClick={() => onRemover(luta)}
+                    disabled={salvando}
+                  >
                     Remover
                   </button>
                 )}
@@ -200,6 +239,6 @@ export default function LutaCard({ luta, token, onAtualizada, onRemover, onErro 
           )}
         </>
       )}
-    </div>
+    </article>
   )
 }

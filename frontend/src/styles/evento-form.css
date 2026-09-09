@@ -1,0 +1,84 @@
+/* Criar / editar evento (tela 7 do DESIGN.md): mesmo formulário nos dois
+   modos, em 4 blocos numerados (blocos.css). Campo, ajuda e erro vêm de
+   fightflow-theme.css. */
+
+.evento-form-pagina {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.evento-form-pagina > h1 {
+  margin-bottom: var(--ff-e6);
+}
+
+.evf-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e2);
+  color: var(--ff-texto-fraco);
+}
+
+.evf-erro-geral {
+  margin-bottom: var(--ff-e4);
+  padding: var(--ff-e3) var(--ff-e4);
+  border: 1px solid var(--ff-perigo-borda);
+  border-left: 3px solid var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+  font: 500 13px/1.45 var(--ff-corpo);
+}
+
+.evf-linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ff-e4);
+}
+
+/* grupo de chips por sexo dentro do campo de categorias */
+.evf-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+}
+
+.evf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+}
+
+.evf-chip {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--ff-borda-forte);
+  border-radius: var(--ff-raio);
+  background: var(--ff-superficie);
+  color: var(--ff-texto);
+  font: 500 13px/1.2 var(--ff-corpo);
+  text-align: left;
+  cursor: pointer;
+}
+
+.evf-chip:hover {
+  background: var(--ff-bg-baixo);
+}
+
+.evf-chip[aria-pressed='true'] {
+  background: var(--ff-marca);
+  border-color: var(--ff-marca);
+  color: var(--ff-marca-sobre);
+}
+
+.evf-acoes {
+  margin-top: var(--ff-e2);
+}
+
+.evf-acoes .ff-btn {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .evf-linha {
+    grid-template-columns: 1fr;
+  }
+}

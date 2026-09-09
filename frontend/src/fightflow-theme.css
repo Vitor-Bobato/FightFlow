@@ -1,0 +1,425 @@
+/* FightFlow — camada de tema. Importe UMA vez no topo do app (main.jsx ou index.css).
+   Tema claro é o padrão; adicione data-theme="dark" no <html> para o escuro.
+   Nada aqui depende dos componentes: só cor, tipografia e as peças de status. */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  /* superfícies e texto — osso */
+  --ff-bg: #F5F2EC;
+  --ff-bg-baixo: #ECE7DE;
+  --ff-superficie: #FFFDF8;
+  --ff-borda: #DAD3C6;
+  --ff-borda-forte: #B7AF9F;
+  --ff-texto: #1A1A17;
+  --ff-texto-medio: #4C4840;
+  --ff-texto-fraco: #625E56;
+  --ff-texto-apagado: #645F57;
+
+  /* marca — ouro de cinturão. Só em ação primária, wordmark e destaque. */
+  --ff-marca: #C9911A;
+  --ff-marca-hover: #B27F12;
+  --ff-marca-press: #96690C;
+  --ff-marca-texto: #8A6008;      /* ouro em QUALQUER texto de interface (4,5:1 no osso) */
+  --ff-marca-display: #A8760C;    /* só em ≥24px, ou ≥19px bold: numerais e wordmark */
+  --ff-marca-sobre: #1A1A17;      /* texto sobre preenchimento de marca */
+  --ff-marca-tinta: #F7EDD6;      /* fundo tingido de marca */
+
+  /* semânticas — verde confirmada, laranja pendente, vermelho cancelada/perigo */
+  --ff-ok: #1E6B3F;      --ff-ok-tinta: #E3F0E6;      --ff-ok-borda: #B8DAC1;      --ff-ok-texto: #175534;
+  --ff-espera: #9A5406;  --ff-espera-tinta: #FBE9D6;  --ff-espera-borda: #EDCDA4;  --ff-espera-texto: #8A4B05;
+  --ff-perigo: #A82C22;  --ff-perigo-tinta: #FBE3E0;  --ff-perigo-borda: #F0BFB9;  --ff-perigo-texto: #8C231B;
+  --ff-perigo-sobre: #FFF7F5;
+  /* --ff-neutro é a barra do selo: elemento gráfico, não texto */
+  --ff-neutro: #8A8578;  --ff-neutro-tinta: #ECE7DE;  --ff-neutro-borda: #DAD3C6;  --ff-neutro-texto: #4C4840;
+
+  --ff-sombra-sm: 0 1px 2px rgba(26,26,23,.12);
+  --ff-sombra-md: 0 4px 14px rgba(26,26,23,.16);
+  --ff-sombra-lg: 0 16px 40px rgba(26,26,23,.22);
+
+  /* tipografia */
+  --ff-display: 'Barlow Condensed', system-ui, sans-serif;
+  --ff-corpo: 'IBM Plex Sans', system-ui, sans-serif;
+  --ff-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* espaçamento base 4 e canto reto */
+  --ff-e1: 4px; --ff-e2: 8px; --ff-e3: 12px; --ff-e4: 16px;
+  --ff-e6: 24px; --ff-e8: 32px; --ff-e12: 48px;
+  --ff-raio: 0;
+  --ff-raio-selo: 2px;
+  --ff-raio-chip: 999px;
+}
+
+[data-theme="dark"] {
+  --ff-bg: #121211;
+  --ff-bg-baixo: #0B0B0A;
+  --ff-superficie: #1B1B18;
+  --ff-borda: #2E2D29;
+  --ff-borda-forte: #46443E;
+  --ff-texto: #F3F0E9;
+  --ff-texto-medio: #C7C2B8;
+  --ff-texto-fraco: #9E998F;
+  --ff-texto-apagado: #8E897F;
+
+  --ff-marca: #E0A526;
+  --ff-marca-hover: #EDB63F;
+  --ff-marca-press: #C88F17;
+  --ff-marca-texto: #E0A526;
+  --ff-marca-display: #E0A526;
+  --ff-marca-sobre: #16150F;
+  --ff-marca-tinta: #2A2011;
+
+  --ff-ok: #6FD293;      --ff-ok-tinta: #142619;      --ff-ok-borda: #2B4531;      --ff-ok-texto: #8DDFAB;
+  --ff-espera: #F0913C;  --ff-espera-tinta: #291B0F;  --ff-espera-borda: #4A3117;  --ff-espera-texto: #F2A863;
+  --ff-perigo: #F3796B;  --ff-perigo-tinta: #2A1513;  --ff-perigo-borda: #4B2420;  --ff-perigo-texto: #F49B90;
+  --ff-perigo-sobre: #FFF7F5;
+  --ff-neutro: #7E7A70;  --ff-neutro-tinta: #1F1F1C;  --ff-neutro-borda: #35342F;  --ff-neutro-texto: #B5B0A6;
+
+  --ff-sombra-sm: 0 1px 2px rgba(0,0,0,.45);
+  --ff-sombra-md: 0 4px 14px rgba(0,0,0,.5);
+  --ff-sombra-lg: 0 16px 40px rgba(0,0,0,.62);
+}
+
+/* ---------- base ---------- */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ff-bg);
+  color: var(--ff-texto);
+  font: 400 15px/1.6 var(--ff-corpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--ff-display);
+  font-weight: 600;
+  letter-spacing: .005em;
+  text-transform: uppercase;
+  text-wrap: pretty;
+}
+h1 { font-size: 44px; line-height: 1; }
+h2 { font-size: 30px; line-height: 1.05; }
+h3 { font-size: 22px; line-height: 1.1; }
+h4 { font-size: 19px; line-height: 1.2; text-transform: none; }
+
+a { color: var(--ff-marca-texto); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--ff-marca); outline-offset: 2px; }
+::selection { background: var(--ff-marca-tinta); color: var(--ff-texto); }
+
+/* cartel, peso, contagens — sempre alinhados em coluna */
+.ff-num { font-family: var(--ff-display); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+/* rótulo pequeno em versalete técnico */
+.ff-kicker {
+  font: 500 10px/1 var(--ff-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ff-texto-apagado);
+}
+
+
+/* ---------- wordmark ---------- */
+
+.ff-wordmark {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--ff-display); font-weight: 700; font-size: 21px; line-height: 1;
+  text-transform: uppercase; color: var(--ff-texto);
+}
+.ff-wordmark em { font-style: normal; color: var(--ff-marca-display); }  /* o "Flow" — 19px bold ou maior */
+.ff-wordmark .ff-simbolo {                                             /* reserva do símbolo */
+  display: grid; place-items: center; width: 22px; height: 22px;
+  border: 1px dashed var(--ff-borda-forte);
+  font: 500 6px/1 var(--ff-mono); color: var(--ff-texto-apagado);
+}
+
+/* ---------- botões ---------- */
+
+.ff-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 12px 20px;
+  border: 1px solid transparent; border-radius: var(--ff-raio);
+  background: none; cursor: pointer;
+  font: 600 14px/1 var(--ff-display);
+  letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ff-texto);
+  transition: background .12s ease, border-color .12s ease;
+}
+.ff-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.ff-btn--primario { background: var(--ff-marca); border-color: var(--ff-marca); color: var(--ff-marca-sobre); }
+.ff-btn--primario:hover:not(:disabled) { background: var(--ff-marca-hover); border-color: var(--ff-marca-hover); }
+.ff-btn--primario:active:not(:disabled) { background: var(--ff-marca-press); border-color: var(--ff-marca-press); }
+
+.ff-btn--secundario { border-color: var(--ff-borda-forte); }
+.ff-btn--secundario:hover:not(:disabled) { background: var(--ff-bg-baixo); }
+
+.ff-btn--fantasma { color: var(--ff-marca-texto); padding-inline: 14px; }
+.ff-btn--fantasma:hover:not(:disabled) { background: var(--ff-marca-tinta); }
+
+.ff-btn--perigo { border-color: var(--ff-perigo-borda); color: var(--ff-perigo-texto); }
+.ff-btn--perigo:hover:not(:disabled) { background: var(--ff-perigo-tinta); }
+
+.ff-btn--perigo-solido { background: var(--ff-perigo); border-color: var(--ff-perigo); color: var(--ff-perigo-sobre); }
+
+/* ---------- cartões ---------- */
+
+.ff-card {
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+  border-radius: var(--ff-raio);
+  padding: var(--ff-e6);
+}
+
+/* ---------- selos de status ----------
+   Sempre tingido com barra à esquerda. A marca NUNCA entra em selo de status. */
+
+.ff-selo {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--ff-neutro-borda);
+  border-left: 3px solid var(--ff-neutro);
+  border-radius: var(--ff-raio-selo);
+  background: var(--ff-neutro-tinta);
+  font: 500 11.5px/1.4 var(--ff-corpo);
+  color: var(--ff-neutro-texto);
+  white-space: nowrap;
+}
+.ff-selo--ok     { background: var(--ff-ok-tinta);     border-color: var(--ff-ok-borda);     border-left-color: var(--ff-ok);     color: var(--ff-ok-texto); }
+.ff-selo--espera { background: var(--ff-espera-tinta); border-color: var(--ff-espera-borda); border-left-color: var(--ff-espera); color: var(--ff-espera-texto); }
+.ff-selo--perigo { background: var(--ff-perigo-tinta); border-color: var(--ff-perigo-borda); border-left-color: var(--ff-perigo); color: var(--ff-perigo-texto); }
+.ff-selo--forte  { padding: 5px 12px; font-weight: 600; font-size: 12px; }
+
+/* "Encerrado" — inversão total, o selo mais pesado da tela */
+.ff-selo--encerrado {
+  padding: 5px 12px; border: 1px solid var(--ff-texto); border-left-width: 1px;
+  background: var(--ff-texto); color: var(--ff-bg);
+  font: 600 11px/1.4 var(--ff-mono); letter-spacing: .1em; text-transform: uppercase;
+}
+
+/* origem da luta — contorno, nunca tingido */
+.ff-origem {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  border: 1px solid var(--ff-borda-forte); border-radius: var(--ff-raio-selo);
+  font: 500 10px/1.4 var(--ff-mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ff-neutro-texto);
+}
+.ff-origem--casada { border-color: var(--ff-marca); color: var(--ff-marca-texto); }
+
+/* chip de motivo — a única pílula do sistema */
+.ff-chip {
+  display: inline-flex; align-items: center; padding: 4px 12px;
+  border: 1px solid var(--ff-neutro-borda); border-radius: var(--ff-raio-chip);
+  background: var(--ff-neutro-tinta);
+  font: 400 11.5px/1.4 var(--ff-corpo); color: var(--ff-neutro-texto);
+}
+
+/* ---------- campos ---------- */
+
+.ff-field { display: flex; flex-direction: column; gap: 6px; }
+.ff-field > label { font: 500 12px/1.3 var(--ff-corpo); color: var(--ff-texto); }
+
+.ff-input, .ff-field select, .ff-field input, .ff-field textarea {
+  min-height: 44px; padding: 11px 12px;
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda-forte);
+  border-radius: var(--ff-raio);
+  font: 400 14px/1.4 var(--ff-corpo);
+  color: var(--ff-texto);
+}
+.ff-ajuda { font: 400 12px/1.45 var(--ff-corpo); color: var(--ff-texto-fraco); }
+
+.ff-erro {
+  display: flex; align-items: flex-start; gap: 7px;
+  font: 500 12px/1.45 var(--ff-corpo); color: var(--ff-perigo-texto);
+}
+.ff-erro::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 5px; background: var(--ff-perigo); }
+
+.ff-field--erro .ff-input,
+.ff-field--erro input, .ff-field--erro select, .ff-field--erro textarea { border-color: var(--ff-perigo); }
+
+/* ---------- toast ---------- */
+
+.ff-toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+  border-left: 3px solid var(--ff-neutro);
+  box-shadow: var(--ff-sombra-md);
+  font: 400 13.5px/1.45 var(--ff-corpo); color: var(--ff-texto);
+}
+.ff-toast--ok     { border-color: var(--ff-ok-borda);     border-left-color: var(--ff-ok); }
+.ff-toast--perigo { border-color: var(--ff-perigo-borda); border-left-color: var(--ff-perigo); }
+
+/* ---------- modal ---------- */
+
+.ff-backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center; padding: var(--ff-e6);
+  background: rgba(11,11,10,.62);
+}
+.ff-modal {
+  width: 100%; max-width: 440px;
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda-forte);
+  box-shadow: var(--ff-sombra-lg);
+  padding: var(--ff-e6);
+  display: flex; flex-direction: column; gap: var(--ff-e4);
+}
+.ff-modal--largo { max-width: 620px; }
+.ff-modal-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: var(--ff-e1); }
+
+/* ---------- estado vazio e carregando ---------- */
+
+.ff-vazio {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--ff-e3); padding: var(--ff-e8) var(--ff-e6);
+  border: 1px dashed var(--ff-borda-forte); text-align: center;
+}
+.ff-vazio p { margin: 0; max-width: 34ch; font-size: 13px; color: var(--ff-texto-fraco); }
+
+.ff-skeleton { height: 13px; background: var(--ff-bg-baixo); animation: ff-pulse 1.4s ease-in-out infinite; }
+.ff-spinner {
+  width: 16px; height: 16px; border: 2px solid var(--ff-borda);
+  border-top-color: var(--ff-marca); border-radius: 50%;
+  animation: ff-spin .8s linear infinite;
+}
+@keyframes ff-spin  { to { transform: rotate(360deg); } }
+@keyframes ff-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
+/* ---------- cabeçalho compartilhado ----------
+   Hoje não existe no produto. Deve ser o PRIMEIRO componente implementado:
+   todas as telas dependem dele e do alternador de tema que ele carrega. */
+
+.ff-nav {
+  display: flex; align-items: center; gap: 18px;
+  padding: 12px 32px;
+  background: var(--ff-superficie);
+  border-bottom: 1px solid var(--ff-borda);
+}
+.ff-nav .ff-wordmark { margin-right: auto; }
+
+.ff-nav a {
+  font: 500 13px/1 var(--ff-corpo);
+  color: var(--ff-texto);
+  text-decoration: none;
+}
+.ff-nav a:hover { text-decoration: none; color: var(--ff-marca-texto); }
+.ff-nav a[aria-current] {                    /* a página atual */
+  color: var(--ff-marca-texto);
+  border-bottom: 2px solid var(--ff-marca);
+  padding-bottom: 3px;
+}
+
+.ff-nav-conta { font: 400 12px/1.3 var(--ff-corpo); color: var(--ff-texto-fraco); }
+.ff-nav-conta span {                          /* o tipo de conta */
+  display: block;
+  font: 500 10px/1 var(--ff-mono);
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ff-texto-apagado);
+}
+.ff-nav-divisor { width: 1px; height: 20px; background: var(--ff-borda); }
+
+/* botão só-ícone: 32 no desktop, 44 no mobile (ver .ff-nav no @media) */
+.ff-btn-icone {
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  border: 1px solid var(--ff-borda); background: none; cursor: pointer;
+  font: 400 13px/1 var(--ff-mono); color: var(--ff-texto-fraco);
+}
+.ff-btn-icone:hover { background: var(--ff-bg-baixo); }
+
+/* ---------- marcas de registro ----------
+   A gramática de prancha técnica: quatro cruzetas nos cantos.
+   Use em figuras e destaques, NÃO em todo cartão de lista. */
+
+.ff-marcas { position: relative; }
+.ff-marcas::before, .ff-marcas::after,
+.ff-marcas > .ff-marca-canto::before, .ff-marcas > .ff-marca-canto::after {
+  content: ''; position: absolute; width: 11px; height: 11px;
+  color: var(--ff-borda-forte);
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+.ff-marcas::before { top: -6px; left: -6px; }
+.ff-marcas::after  { top: -6px; right: -6px; }
+.ff-marcas > .ff-marca-canto::before { bottom: -6px; left: -6px; }
+.ff-marcas > .ff-marca-canto::after  { bottom: -6px; right: -6px; }
+
+/* ---------- confronto (cartão de luta) ---------- */
+
+.ff-confronto {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: var(--ff-e6);
+}
+.ff-confronto-nome {
+  font: 600 27px/1.05 var(--ff-display);
+  text-transform: uppercase; color: var(--ff-texto);
+}
+.ff-vs {                                      /* o único ouro do cartão */
+  font: 600 15px/1 var(--ff-display);
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--ff-marca-texto);
+}
+.ff-cartel {                                  /* a placa de vitórias-derrotas */
+  display: inline-flex; padding: 2px 9px;
+  border: 1px solid var(--ff-borda-forte);
+  font: 600 16px/1.2 var(--ff-display);
+  font-variant-numeric: tabular-nums; letter-spacing: .04em;
+  white-space: nowrap; color: var(--ff-texto);
+}
+
+/* ---------- segmentado e checkbox ---------- */
+
+.ff-seg { display: inline-flex; border: 1px solid var(--ff-borda-forte); width: fit-content; }
+.ff-seg > * {
+  min-height: 44px; padding: 12px 20px;
+  border: 0; border-left: 1px solid var(--ff-borda-forte);
+  background: none; cursor: pointer;
+  font: 600 13px/1 var(--ff-display);
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  color: var(--ff-texto);
+}
+.ff-seg > *:first-child { border-left: 0; }
+.ff-seg > [aria-pressed="true"], .ff-seg > .is-ativo {
+  background: var(--ff-marca); color: var(--ff-marca-sobre);
+}
+
+.ff-check {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 14px;
+  background: var(--ff-bg-baixo); border: 1px solid var(--ff-borda);
+  font: 400 13px/1.5 var(--ff-corpo); color: var(--ff-texto);
+}
+.ff-check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--ff-marca); }
+
+/* ---------- mobile ----------
+   Três mudanças de regra, não um encolhimento proporcional. */
+
+@media (max-width: 640px) {
+  h1 { font-size: 34px; }
+  h2 { font-size: 24px; }
+
+  .ff-nav { padding: 12px 16px; gap: 12px; }
+  .ff-nav a, .ff-nav-conta, .ff-nav-divisor { display: none; }   /* vai para a gaveta */
+  .ff-btn-icone { width: 44px; height: 44px; }                   /* alvo de toque */
+
+  .ff-btn { min-height: 48px; width: 100%; }                     /* ação empilhada */
+  .ff-input, .ff-field select, .ff-field input, .ff-field textarea { min-height: 48px; padding: 13px 12px; }
+
+  /* o confronto empilha e o "vs" vira régua entre os dois nomes */
+  .ff-confronto { grid-template-columns: 1fr; gap: var(--ff-e3); }
+  .ff-confronto-nome { font-size: 23px; }
+  .ff-vs { display: flex; align-items: center; gap: 10px; }
+  .ff-vs::before, .ff-vs::after { content: ''; flex: 1; height: 1px; background: var(--ff-borda); }
+
+  /* o painel de filtros vira fila de chips roláveis */
+  .ff-filtros { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .ff-filtros > * { flex: none; }
+}

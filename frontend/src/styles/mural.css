@@ -1,0 +1,152 @@
+/* Mural público (tela 4 do DESIGN.md).
+   Cor, tipografia, selos e botões vêm de fightflow-theme.css.
+   Aqui mora só o layout: cabeçalho, painel de filtros, cartão com placa de data. */
+
+.mural-pagina {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.mural-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-e4);
+  margin-bottom: var(--ff-e6);
+}
+
+/* painel de filtros — .ff-filtros só tem regra mobile na folha, o desktop é aqui */
+.ff-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ff-e4);
+  padding: var(--ff-e4);
+  background: var(--ff-superficie);
+  border: 1px solid var(--ff-borda);
+  margin-bottom: var(--ff-e6);
+}
+
+.ff-filtros .ff-field {
+  flex: 1;
+  min-width: 168px;
+}
+
+.mural-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e2);
+  color: var(--ff-texto-fraco);
+}
+
+.mural-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
+}
+
+/* cartão: placa de data | corpo | ações */
+.mural-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--ff-e6);
+  align-items: start;
+}
+
+/* placa lateral de data */
+.mural-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+  padding: var(--ff-e3) var(--ff-e3) var(--ff-e2);
+  border: 1px solid var(--ff-borda-forte);
+  background: var(--ff-bg-baixo);
+}
+
+.mural-data-dia {
+  font-size: 36px;
+  line-height: 1;
+  color: var(--ff-texto);
+}
+
+.mural-data-mes {
+  margin-top: 3px;
+  font: 600 14px/1 var(--ff-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ff-marca-texto);
+}
+
+.mural-data-ano {
+  margin-top: 2px;
+  font: 400 11px/1 var(--ff-mono);
+  letter-spacing: 0.06em;
+  color: var(--ff-texto-apagado);
+}
+
+.mural-corpo {
+  min-width: 0;
+}
+
+.mural-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+  margin-bottom: var(--ff-e3);
+}
+
+.mural-corpo h3 {
+  margin: 0 0 var(--ff-e2);
+}
+
+.mural-desc {
+  margin: 0 0 var(--ff-e3);
+  color: var(--ff-texto-medio);
+}
+
+.mural-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
+.mural-meta a {
+  color: var(--ff-marca-texto);
+}
+
+.mural-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+}
+
+.mural-toast {
+  position: fixed;
+  top: var(--ff-e4);
+  left: var(--ff-e4);
+  right: var(--ff-e4);
+  z-index: 100;
+}
+
+@media (min-width: 640px) {
+  .mural-toast {
+    left: auto;
+    max-width: 380px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mural-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .mural-acoes {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+}

@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
+import Header from './components/Header'
 import Home from './pages/Home'
 import Cadastro from './pages/Cadastro'
 import Login from './pages/Login'
@@ -13,19 +14,24 @@ import Chaveamento from './pages/Chaveamento'
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/cadastro" element={<Cadastro />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/recuperar-senha" element={<RecuperarSenha />} />
-      <Route path="/reset-password" element={<RedefinirSenha />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/eventos/novo" element={<CriarEvento />} />
-      <Route path="/eventos/:id/editar" element={<EditarEvento />} />
-      <Route path="/eventos/:id/chaveamento" element={<Chaveamento />} />
-      <Route path="/mural" element={<Mural />} />
-      <Route path="/minhas-inscricoes" element={<MinhasInscricoes />} />
-    </Routes>
+    <>
+      <Header />
+      <main className="app-main">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="/reset-password" element={<RedefinirSenha />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/eventos/novo" element={<CriarEvento />} />
+          <Route path="/eventos/:id/editar" element={<EditarEvento />} />
+          <Route path="/eventos/:id/chaveamento" element={<Chaveamento />} />
+          <Route path="/mural" element={<Mural />} />
+          <Route path="/minhas-inscricoes" element={<MinhasInscricoes />} />
+        </Routes>
+      </main>
+    </>
   )
 }
 

@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
-import '../styles/forms.css'
-import '../styles/eventos.css'
+import { formatarData, formatarDataHora } from '../utils/datas'
+import '../styles/minhas-inscricoes.css'
 
-function formatarData(valorIso) {
-  if (!valorIso) return ''
-  return new Date(valorIso).toLocaleDateString('pt-BR')
+const SELO_INSCRICAO = {
+  confirmada: { classe: 'ff-selo ff-selo--ok', rotulo: 'Confirmada' },
+  pendente: { classe: 'ff-selo ff-selo--espera', rotulo: 'Pendente' },
+  cancelada: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelada' },
 }
 
 export default function MinhasInscricoes() {
@@ -61,7 +62,7 @@ export default function MinhasInscricoes() {
 
   if (!token) {
     return (
-      <div className="pagina-eventos">
+      <div className="mi-pagina">
         <p>
           Você precisa <Link to="/login">entrar</Link> para ver suas inscrições.
         </p>
@@ -70,84 +71,109 @@ export default function MinhasInscricoes() {
   }
 
   return (
-    <div className="pagina-eventos">
-      {toast && <div className={`toast ${toast.tipo}`}>{toast.texto}</div>}
+    <div className="mi-pagina">
+      {toast && (
+        <div
+          className={`ff-toast mi-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}
+        >
+          {toast.texto}
+        </div>
+      )}
 
-      <div className="cabecalho-dashboard">
+      <div className="mi-cabecalho">
         <h1>Minhas inscrições</h1>
-        <Link to="/mural">
-          <button type="button">Ver mural</button>
+        <Link to="/mural" className="ff-btn ff-btn--secundario">
+          Ver mural
         </Link>
       </div>
 
-      {carregando && <p>Carregando...</p>}
-      {erro && <div className="form-error">{erro}</div>}
-      {!carregando && !erro && inscricoes.length === 0 && <p>Você ainda não tem inscrições.</p>}
+      {carregando && (
+        <p className="mi-carregando">
+          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+        </p>
+      )}
+      {erro && <div className="ff-erro">{erro}</div>}
+      {!carregando && !erro && inscricoes.length === 0 && (
+        <div className="ff-vazio">
+          <p>Você ainda não tem inscrições.</p>
+          <Link to="/mural" className="ff-btn ff-btn--primario">
+            Ver o mural
+          </Link>
+        </div>
+      )}
 
-      <div className="lista-eventos">
+      <div className="mi-lista">
         {inscricoes.map((inscricao) => {
           const canceladaPeloOrganizador =
             inscricao.status === 'cancelada' &&
             inscricao.cancelada_por_id &&
             inscricao.cancelada_por_id === inscricao.evento?.organizador_id
           const ehDoProprioAtleta = inscricao.atleta_id === user.id
+          const selo = SELO_INSCRICAO[inscricao.status]
 
           return (
-            <div className="card-evento" key={inscricao.id}>
-              <div>
+            <article
+              className={`ff-card mi-card${canceladaPeloOrganizador ? ' mi-card--organizador' : ''}`}
+              key={inscricao.id}
+            >
+              <div className="mi-card-corpo">
+                <div className="mi-card-selos">
+                  {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+                </div>
                 <h3>{inscricao.evento?.nome}</h3>
-                <span className={`badge-status ${inscricao.status}`}>{inscricao.status}</span>
-                {!ehDoProprioAtleta && inscricao.atleta && <p>Atleta: {inscricao.atleta.name}</p>}
-                <p>Modalidade: {inscricao.modalidade?.nome}</p>
-                <p>Categoria: {inscricao.categoria_peso?.nome}</p>
-                <p>Inscrição feita em: {formatarData(inscricao.data_inscricao)}</p>
+                <div className="mi-meta">
+                  {!ehDoProprioAtleta && inscricao.atleta && <span>Atleta: {inscricao.atleta.name}</span>}
+                  <span>Modalidade: {inscricao.modalidade?.nome}</span>
+                  <span>Categoria: {inscricao.categoria_peso?.nome}</span>
+                  <span>Data do evento: {formatarData(inscricao.evento?.data_inicio)}</span>
+                  <span>Inscrição feita em: {formatarDataHora(inscricao.data_inscricao)}</span>
+                </div>
 
                 {inscricao.status === 'pendente' && (
-                  <p>Aguardando o organizador confirmar o pagamento.</p>
+                  <p className="mi-nota">Aguardando o organizador confirmar o pagamento.</p>
                 )}
 
-                {inscricao.status === 'cancelada' && (
-                  <div
-                    className={
-                      canceladaPeloOrganizador
-                        ? 'aviso-cancelamento-organizador'
-                        : 'aviso-cancelamento'
-                    }
-                  >
-                    <p>
-                      {canceladaPeloOrganizador
-                        ? 'Cancelada pelo organizador. '
-                        : `Cancelada por ${inscricao.cancelada_por?.name || 'você'}. `}
-                      {inscricao.motivo_cancelamento && `Motivo: ${inscricao.motivo_cancelamento}`}
-                    </p>
+                {canceladaPeloOrganizador && (
+                  <blockquote className="mi-citacao">
+                    <span className="mi-citacao-quem">O organizador cancelou esta inscrição.</span>
+                    {inscricao.motivo_cancelamento
+                      ? `“${inscricao.motivo_cancelamento}”`
+                      : 'Sem motivo informado.'}
+                  </blockquote>
+                )}
+
+                {inscricao.status === 'cancelada' && !canceladaPeloOrganizador && (
+                  <div className="mi-aviso">
+                    Cancelada por {inscricao.cancelada_por?.name || 'você'}.
+                    {inscricao.motivo_cancelamento && ` Motivo: ${inscricao.motivo_cancelamento}`}
                   </div>
                 )}
               </div>
 
               {inscricao.status !== 'cancelada' && (
-                <div className="acoes-card">
+                <div className="mi-acoes">
                   <button
                     type="button"
-                    className="botao-excluir"
+                    className="ff-btn ff-btn--perigo"
                     onClick={() => setAlvo(inscricao)}
                   >
                     Cancelar inscrição
                   </button>
                 </div>
               )}
-            </div>
+            </article>
           )
         })}
       </div>
 
       {alvo && (
-        <div className="overlay-modal">
-          <div className="modal-form">
-            <h2>Cancelar inscrição</h2>
+        <div className="ff-backdrop">
+          <div className="ff-modal" role="dialog" aria-modal="true" aria-labelledby="mi-cancelar-titulo">
+            <h2 id="mi-cancelar-titulo">Cancelar inscrição</h2>
             <p>
               Cancelar a inscrição em <strong>{alvo.evento?.nome}</strong>?
             </p>
-            <div className="form-field">
+            <div className="ff-field">
               <label htmlFor="motivo-cancelamento">Motivo (opcional)</label>
               <textarea
                 id="motivo-cancelamento"
@@ -155,10 +181,12 @@ export default function MinhasInscricoes() {
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
               />
+              <span className="ff-ajuda">O organizador vê o motivo. Deixe em branco se preferir.</span>
             </div>
-            <div className="acoes-modal">
+            <div className="ff-modal-acoes">
               <button
                 type="button"
+                className="ff-btn ff-btn--secundario"
                 onClick={() => {
                   setAlvo(null)
                   setMotivo('')
@@ -169,7 +197,7 @@ export default function MinhasInscricoes() {
               </button>
               <button
                 type="button"
-                className="botao-confirmar"
+                className="ff-btn ff-btn--perigo-solido"
                 onClick={confirmarCancelamento}
                 disabled={cancelando}
               >

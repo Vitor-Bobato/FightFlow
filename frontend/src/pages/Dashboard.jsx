@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
-import '../styles/eventos.css'
+import { formatarData, formatarDataHora } from '../utils/datas'
+import '../styles/dashboard.css'
 
-function formatarData(valorIso) {
-  if (!valorIso) return ''
-  return new Date(valorIso).toLocaleString('pt-BR')
+const SELO_STATUS = {
+  rascunho: { classe: 'ff-selo', rotulo: 'Rascunho' },
+  publicado: { classe: 'ff-selo ff-selo--ok', rotulo: 'Publicado' },
+  cancelado: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelado' },
 }
 
 export default function Dashboard() {
@@ -18,7 +20,9 @@ export default function Dashboard() {
   const [erroCarregamento, setErroCarregamento] = useState('')
   const [eventoParaExcluir, setEventoParaExcluir] = useState(null)
   const [excluindo, setExcluindo] = useState(false)
-  const [toast, setToast] = useState(location.state?.mensagem ? { tipo: 'sucesso', texto: location.state.mensagem } : null)
+  const [toast, setToast] = useState(
+    location.state?.mensagem ? { tipo: 'sucesso', texto: location.state.mensagem } : null,
+  )
 
   function carregarEventos() {
     api
@@ -56,63 +60,107 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="pagina-eventos">
-      {toast && <div className={`toast ${toast.tipo}`}>{toast.texto}</div>}
+    <div className="dash-pagina">
+      {toast && (
+        <div
+          className={`ff-toast dash-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}
+        >
+          {toast.texto}
+        </div>
+      )}
 
-      <div className="cabecalho-dashboard">
+      <div className="dash-cabecalho">
         <h1>Meus eventos</h1>
-        <Link to="/eventos/novo">
-          <button type="button">Criar evento</button>
+        <Link to="/eventos/novo" className="ff-btn ff-btn--primario">
+          Criar evento
         </Link>
       </div>
 
-      {carregando && <p>Carregando...</p>}
-      {erroCarregamento && <div className="form-error">{erroCarregamento}</div>}
+      {carregando && (
+        <p className="dash-carregando">
+          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+        </p>
+      )}
+      {erroCarregamento && <div className="ff-erro">{erroCarregamento}</div>}
 
       {!carregando && !erroCarregamento && eventos.length === 0 && (
-        <p>Você ainda não criou nenhum evento.</p>
+        <div className="ff-vazio">
+          <p>Você ainda não criou nenhum evento.</p>
+          <Link to="/eventos/novo" className="ff-btn ff-btn--primario">
+            Criar evento
+          </Link>
+        </div>
       )}
 
-      <div className="lista-eventos">
-        {eventos.map((evento) => (
-          <div className="card-evento" key={evento.id}>
-            <div>
-              <h3>{evento.nome}</h3>
-              <span className={`badge-status ${evento.status}`}>{evento.status}</span>
-              <p>{evento.local}</p>
-              <p>Data do evento: {formatarData(evento.data_inicio)}</p>
-              <p>
-                Inscrições: {formatarData(evento.inscricoes_inicio)} até {formatarData(evento.inscricoes_fim)}
-              </p>
-            </div>
-            <div className="acoes-card">
-              <Link to={`/eventos/${evento.id}/chaveamento`}>Chaveamento</Link>
-              <Link to={`/eventos/${evento.id}/editar`}>Editar</Link>
-              <button
-                type="button"
-                className="botao-excluir"
-                onClick={() => setEventoParaExcluir(evento)}
-              >
-                Excluir
-              </button>
-            </div>
-          </div>
-        ))}
+      <div className="dash-lista">
+        {eventos.map((evento) => {
+          const selo = SELO_STATUS[evento.status]
+          return (
+            <article className="ff-card dash-card" key={evento.id}>
+              <div className="dash-card-corpo">
+                <div className="dash-card-selos">
+                  {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+                </div>
+                <h3>{evento.nome}</h3>
+                <div className="dash-meta">
+                  <span>{evento.local}</span>
+                  <span>Data do evento: {formatarData(evento.data_inicio)}</span>
+                  <span>
+                    Inscrições: {formatarDataHora(evento.inscricoes_inicio)} até{' '}
+                    {formatarDataHora(evento.inscricoes_fim)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="dash-acoes">
+                <Link to={`/eventos/${evento.id}/chaveamento`} className="ff-btn ff-btn--primario">
+                  Chaveamento
+                </Link>
+                <Link to={`/eventos/${evento.id}/editar`} className="ff-btn ff-btn--secundario">
+                  Editar
+                </Link>
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--perigo"
+                  onClick={() => setEventoParaExcluir(evento)}
+                >
+                  Excluir
+                </button>
+              </div>
+            </article>
+          )
+        })}
       </div>
 
       {eventoParaExcluir && (
-        <div className="overlay-modal">
-          <div className="modal-confirmacao">
-            <p>
-              Tem certeza que deseja excluir o evento <strong>{eventoParaExcluir.nome}</strong>? Essa ação não
-              pode ser desfeita.
+        <div className="ff-backdrop">
+          <div
+            className="ff-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dash-excluir-titulo"
+          >
+            <h2 id="dash-excluir-titulo">Excluir evento</h2>
+            <p className="dash-modal-texto">
+              Excluir <strong>{eventoParaExcluir.nome}</strong>? As inscrições dos atletas e o
+              chaveamento já gerado são apagados junto. Não dá para desfazer.
             </p>
-            <div className="acoes-modal">
-              <button type="button" onClick={() => setEventoParaExcluir(null)} disabled={excluindo}>
-                Cancelar
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setEventoParaExcluir(null)}
+                disabled={excluindo}
+              >
+                Voltar
               </button>
-              <button type="button" className="botao-confirmar" onClick={confirmarExclusao} disabled={excluindo}>
-                {excluindo ? 'Excluindo...' : 'Excluir'}
+              <button
+                type="button"
+                className="ff-btn ff-btn--perigo-solido"
+                onClick={confirmarExclusao}
+                disabled={excluindo}
+              >
+                {excluindo ? 'Excluindo...' : 'Excluir evento'}
               </button>
             </div>
           </div>

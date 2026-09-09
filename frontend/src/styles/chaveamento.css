@@ -1,336 +1,329 @@
-.subtitulo-evento {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-  margin: -0.5rem 0 1.25rem;
+/* Chaveamento (tela 9 do DESIGN.md), a tela mais rica.
+   Painel de status no topo, lista de lutas no corpo, luta casada e lista de
+   espera na trilha da direita. Selo, confronto, cartel, origem, segmentado,
+   chip, modal e toast vêm de fightflow-theme.css. */
+
+.chav-pagina {
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
-.painel-status {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
+.chav-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ff-e4);
+  margin-bottom: var(--ff-e2);
+}
+
+.chav-evento {
+  margin: 0 0 var(--ff-e6);
+  font: 500 14px/1.4 var(--ff-corpo);
+  color: var(--ff-texto-medio);
+}
+
+.chav-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e2);
+  color: var(--ff-texto-fraco);
+}
+
+.chav-toast {
+  position: fixed;
+  top: var(--ff-e4);
+  left: var(--ff-e4);
+  right: var(--ff-e4);
+  z-index: 100;
+}
+
+@media (min-width: 640px) {
+  .chav-toast {
+    left: auto;
+    max-width: 380px;
+  }
+}
+
+/* ---------- painel de status: a única faixa colorida cheia da tela ---------- */
+
+.chav-status {
+  padding: var(--ff-e4) var(--ff-e6);
+  margin-bottom: var(--ff-e6);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: var(--ff-e3);
+  border: 1px solid var(--ff-borda);
 }
 
-.painel-status p {
+.chav-status p {
   margin: 0;
+  font-size: 14px;
 }
 
-.painel-status .processando {
-  font-weight: bold;
-}
-
-.painel-status button {
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  border: 1px solid #999;
-  background: #fff;
-  cursor: pointer;
-}
-
-.painel-status button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.dica {
-  font-size: 0.85rem;
-  color: #555;
-}
-
-.cabecalho-secao {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1.5rem 0 0.75rem;
-}
-
-.cabecalho-secao h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.cabecalho-secao button {
-  padding: 0.4rem 0.8rem;
-  border-radius: 4px;
-  border: 1px solid #999;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.9rem;
-}
-
-.form-casada {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.form-casada .acoes-modal {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.5rem;
-}
-
-.form-casada .botao-confirmar {
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  border: 1px solid #1e7e34;
-  background: #1e7e34;
-  color: #fff;
-  cursor: pointer;
-}
-
-.form-casada .botao-confirmar:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.lista-lutas {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.card-luta {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.badge-origem {
-  align-self: flex-start;
-  padding: 0.15rem 0.55rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: bold;
+.chav-status-verbo {
+  font: 600 11px/1 var(--ff-mono);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
-.badge-origem.algoritmo {
-  background: #eef2fb;
-  color: #274690;
+.chav-status-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e3);
+  flex-wrap: wrap;
 }
 
-.badge-origem.casada {
-  background: #fff4e5;
-  color: #b26a00;
+.chav-status--processando .ff-spinner {
+  border-color: currentColor;
+  border-top-color: transparent;
 }
 
-.confronto {
+.chav-status--nao-gerado {
+  background: var(--ff-bg-baixo);
+  border-left: 3px solid var(--ff-marca);
+}
+
+/* faixa cheia: fundo na cor semântica, texto em --ff-bg (que inverte a
+   claridade junto com a cor semântica nos dois temas) */
+.chav-status--processando {
+  background: var(--ff-espera);
+  border-color: var(--ff-espera);
+  color: var(--ff-bg);
+}
+
+.chav-status--erro {
+  background: var(--ff-perigo);
+  border-color: var(--ff-perigo);
+  color: var(--ff-bg);
+}
+
+.chav-status--concluido {
+  background: var(--ff-ok);
+  border-color: var(--ff-ok);
+  color: var(--ff-bg);
+}
+
+/* botão dentro de faixa colorida sobe pra superfície pra ter contraste */
+.chav-status--processando .ff-btn,
+.chav-status--erro .ff-btn,
+.chav-status--concluido .ff-btn {
+  background: var(--ff-superficie);
+  border-color: var(--ff-superficie);
+  color: var(--ff-texto);
+}
+
+.chav-status--processando .ff-btn:hover:not(:disabled),
+.chav-status--erro .ff-btn:hover:not(:disabled),
+.chav-status--concluido .ff-btn:hover:not(:disabled) {
+  background: var(--ff-bg-baixo);
+  border-color: var(--ff-bg-baixo);
+}
+
+/* ---------- corpo: principal + trilha da direita ---------- */
+
+.chav-corpo {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--ff-e6);
+  align-items: start;
+}
+
+.chav-secao-titulo {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-weight: 600;
+  justify-content: space-between;
+  gap: var(--ff-e3);
+  margin: 0 0 var(--ff-e4);
+  padding-bottom: var(--ff-e2);
+  border-bottom: 1px solid var(--ff-borda);
 }
 
-.confronto small {
-  font-weight: normal;
-  color: #555;
-}
-
-.confronto .vs {
-  color: #888;
-  font-weight: normal;
-  font-size: 0.85rem;
-}
-
-.luta-meta {
+.chav-secao-titulo h2 {
   margin: 0;
-  font-size: 0.85rem;
-  color: #555;
+  font-size: 22px;
 }
 
-.card-luta .botao-excluir {
-  align-self: flex-start;
-  padding: 0.3rem 0.7rem;
-  border-radius: 4px;
-  border: 1px solid #c0392b;
-  background: #fff;
-  color: #c0392b;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.card-luta-selos {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.badge-status-luta {
-  padding: 0.15rem 0.55rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.badge-status-luta.pendente {
-  background: #f0f0f0;
-  color: #555;
-}
-
-.badge-status-luta.confirmada {
-  background: #eafaf1;
-  color: #1e7e34;
-}
-
-.badge-status-luta.cancelada {
-  background: #fdecea;
-  color: #c0392b;
-}
-
-.motivo-cancelamento {
-  margin: 0;
-  font-size: 0.85rem;
-  color: #c0392b;
-}
-
-.form-cancelamento {
+.chav-lutas {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.3rem;
-  padding-top: 0.5rem;
-  border-top: 1px dashed #ddd;
+  gap: var(--ff-e3);
 }
 
-.form-cancelamento label {
-  font-size: 0.8rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  color: #555;
-}
-
-.form-cancelamento select,
-.form-cancelamento textarea {
-  padding: 0.4rem;
-  border: 1px solid #999;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  font-family: inherit;
-}
-
-.form-cancelamento textarea {
-  resize: vertical;
-}
-
-.acoes-luta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.2rem;
-}
-
-.acoes-luta button,
-.botao-confirmar-luta {
-  padding: 0.3rem 0.7rem;
-  border-radius: 4px;
-  border: 1px solid #999;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.botao-confirmar-luta {
-  border-color: #1e7e34;
-  color: #1e7e34;
-}
-
-.acoes-luta button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.resultado-luta {
+.chav-trilha {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-top: 0.3rem;
-  padding-top: 0.5rem;
-  border-top: 1px dashed #ddd;
+  gap: var(--ff-e6);
 }
 
-.rotulo-resultado {
-  font-size: 0.8rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  color: #555;
-}
-
-.botoes-resultado {
+.chav-trilha-cab {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ff-e2);
+  margin-bottom: var(--ff-e3);
 }
 
-.botoes-resultado button {
-  padding: 0.35rem 0.75rem;
-  border-radius: 4px;
-  border: 1px solid #999;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.85rem;
+.chav-trilha-cab h3 {
+  margin: 0;
+  font-size: 16px;
 }
 
-.botoes-resultado button.ativo {
-  border-color: #1e7e34;
-  background: #1e7e34;
-  color: #fff;
-  font-weight: 600;
+/* form de luta casada: borda superior ouro (DESIGN) */
+.chav-form-casada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e3);
+  padding: var(--ff-e4);
+  border: 1px solid var(--ff-borda);
+  border-top: 3px solid var(--ff-marca);
+  background: var(--ff-superficie);
 }
 
-.botoes-resultado button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.chav-form-casada .ff-ajuda {
+  margin: 0;
 }
 
-.lista-espera {
+/* lista de espera: nome, cartel, grupo e um chip de motivo */
+.chav-espera {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--ff-e2);
 }
 
-.lista-espera li {
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.9rem;
+.chav-espera li {
+  padding: var(--ff-e3);
+  border: 1px solid var(--ff-borda);
+  background: var(--ff-superficie);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chav-espera-nome {
+  font: 600 14px/1.1 var(--ff-display);
+  text-transform: uppercase;
+}
+
+.chav-espera-nome small {
+  margin-left: 6px;
+  font: 400 12px/1 var(--ff-corpo);
+  font-variant-numeric: tabular-nums;
+  color: var(--ff-texto-fraco);
+}
+
+.chav-espera-grupo {
+  font-size: 12px;
+  color: var(--ff-texto-fraco);
+}
+
+.chav-espera .ff-chip {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+/* ---------- cartão de luta ---------- */
+
+.chav-luta {
+  padding: var(--ff-e4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e3);
+}
+
+.chav-luta--cancelada {
+  background: var(--ff-bg-baixo);
+}
+
+.chav-luta-topo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+}
+
+.chav-luta-num {
+  margin-left: auto;
+  font: 500 12px/1 var(--ff-mono);
+  color: var(--ff-texto-apagado);
+}
+
+.chav-confronto-lado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.chav-confronto-lado--b {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.chav-luta--cancelada .ff-confronto-nome {
+  text-decoration: line-through;
+  color: var(--ff-texto-apagado);
+}
+
+.chav-luta-meta {
+  margin: 0;
+  font: 400 12px/1.4 var(--ff-corpo);
+  color: var(--ff-texto-fraco);
+}
+
+.chav-luta-motivo {
+  margin: 0;
+  padding: var(--ff-e2) var(--ff-e3);
+  border-left: 3px solid var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+  font-size: 13px;
+}
+
+.chav-luta-acoes {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
+  gap: var(--ff-e2);
 }
 
-.lista-espera small {
-  color: #555;
+/* painel rebaixado: resultado da luta confirmada, e o form de cancelamento */
+.chav-rebaixado {
+  padding: var(--ff-e3);
+  background: var(--ff-bg-baixo);
+  border: 1px solid var(--ff-borda);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
 }
 
-.espera-grupo {
-  color: #555;
-  font-size: 0.85rem;
+.chav-rebaixado .ff-field {
+  gap: 4px;
 }
 
-.lista-espera .motivo {
-  margin-left: auto;
-  background: #f4f4f4;
-  color: #555;
-  padding: 0.15rem 0.55rem;
-  border-radius: 12px;
-  font-size: 0.78rem;
+@media (max-width: 860px) {
+  .chav-corpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .chav-rebaixado .ff-seg {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .chav-rebaixado .ff-seg > * {
+    border-left: 0;
+    border-top: 1px solid var(--ff-borda-forte);
+  }
+
+  .chav-rebaixado .ff-seg > *:first-child {
+    border-top: 0;
+  }
 }

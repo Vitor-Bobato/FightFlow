@@ -1,0 +1,123 @@
+/* Minhas inscrições (tela 8 do DESIGN.md).
+   Selo, cartão, campo, modal e toast vêm de fightflow-theme.css. */
+
+.mi-pagina {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.mi-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ff-e4);
+  margin-bottom: var(--ff-e6);
+}
+
+.mi-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e2);
+  color: var(--ff-texto-fraco);
+}
+
+.mi-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
+}
+
+.mi-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ff-e6);
+  align-items: start;
+}
+
+/* destaque quando foi o organizador que cancelou */
+.mi-card--organizador {
+  border-left: 3px solid var(--ff-perigo);
+}
+
+.mi-card-corpo {
+  min-width: 0;
+}
+
+.mi-card-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+  margin-bottom: var(--ff-e3);
+}
+
+.mi-card-corpo h3 {
+  margin: 0 0 var(--ff-e2);
+}
+
+.mi-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
+.mi-nota {
+  margin-top: var(--ff-e3);
+  font-size: 13px;
+  color: var(--ff-espera-texto);
+}
+
+.mi-aviso {
+  margin-top: var(--ff-e3);
+  padding: var(--ff-e2) var(--ff-e3);
+  background: var(--ff-neutro-tinta);
+  border: 1px solid var(--ff-neutro-borda);
+  font-size: 13px;
+  color: var(--ff-neutro-texto);
+}
+
+/* motivo do organizador em bloco citado */
+.mi-citacao {
+  margin: var(--ff-e3) 0 0;
+  padding: var(--ff-e3) var(--ff-e4);
+  border-left: 3px solid var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+  font: 400 13px/1.5 var(--ff-corpo);
+}
+
+.mi-citacao-quem {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.mi-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e2);
+}
+
+.mi-toast {
+  position: fixed;
+  top: var(--ff-e4);
+  left: var(--ff-e4);
+  right: var(--ff-e4);
+  z-index: 100;
+}
+
+@media (min-width: 640px) {
+  .mi-toast {
+    left: auto;
+    max-width: 380px;
+  }
+}
+
+@media (max-width: 640px) {
+  .mi-card {
+    grid-template-columns: 1fr;
+  }
+}

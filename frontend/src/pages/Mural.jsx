@@ -3,16 +3,13 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import ModalInscricao from '../components/ModalInscricao'
+import { partesData } from '../utils/datas'
 import '../styles/forms.css'
 import '../styles/eventos.css'
+import '../styles/mural.css'
 
 const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
-
-function formatarData(valorIso) {
-  if (!valorIso) return ''
-  return new Date(valorIso).toLocaleDateString('pt-BR')
-}
 
 export default function Mural() {
   const { user, token } = useAuth()
@@ -70,20 +67,24 @@ export default function Mural() {
   }
 
   return (
-    <div className="pagina-eventos">
-      {toast && <div className={`toast ${toast.tipo}`}>{toast.texto}</div>}
+    <div className="mural-pagina">
+      {toast && (
+        <div className={`ff-toast mural-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+          {toast.texto}
+        </div>
+      )}
 
-      <div className="cabecalho-dashboard">
+      <div className="mural-cabecalho">
         <h1>Mural de eventos</h1>
         {(compete || gerenciaAtletas) && (
-          <Link to="/minhas-inscricoes">
-            <button type="button">Minhas inscrições</button>
+          <Link to="/minhas-inscricoes" className="ff-btn ff-btn--secundario">
+            Minhas inscrições
           </Link>
         )}
       </div>
 
-      <div className="painel-filtros">
-        <div className="form-field">
+      <div className="ff-filtros">
+        <div className="ff-field">
           <label htmlFor="filtro-modalidade">Modalidade</label>
           <select
             id="filtro-modalidade"
@@ -99,7 +100,7 @@ export default function Mural() {
           </select>
         </div>
 
-        <div className="form-field">
+        <div className="ff-field">
           <label htmlFor="filtro-data">A partir de</label>
           <input
             id="filtro-data"
@@ -109,7 +110,7 @@ export default function Mural() {
           />
         </div>
 
-        <div className="form-field">
+        <div className="ff-field">
           <label htmlFor="filtro-status">Status</label>
           <select
             id="filtro-status"
@@ -122,57 +123,100 @@ export default function Mural() {
         </div>
       </div>
 
-      {carregando && <p>Carregando...</p>}
-      {erro && <div className="form-error">{erro}</div>}
+      {carregando && (
+        <p className="mural-carregando">
+          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+        </p>
+      )}
+      {erro && <div className="ff-erro">{erro}</div>}
 
-      {!carregando && !erro && eventos.length === 0 && <p>Nenhum evento encontrado.</p>}
+      {!carregando && !erro && eventos.length === 0 && (
+        <div className="ff-vazio">
+          <p>Nenhum evento encontrado.</p>
+        </div>
+      )}
 
-      <div className="lista-eventos">
-        {eventos.map((evento) => (
-          <div className="card-evento" key={evento.id}>
-            <div>
-              <h3>{evento.nome}</h3>
-              <span className={`badge-inscricao ${evento.inscricoes_abertas ? 'aberta' : 'encerrada'}`}>
-                {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
-              </span>
-              {evento.encerrado && <span className="badge-status cancelado">Encerrado</span>}
-              {evento.descricao && <p>{evento.descricao}</p>}
-              <p>{evento.local}</p>
-              <p>Data do evento: {formatarData(evento.data_inicio)}</p>
-              <p>Organizador: {evento.organizador_nome}</p>
-              {evento.modalidades.length > 0 && (
-                <p>Modalidades: {evento.modalidades.map((modalidade) => modalidade.nome).join(', ')}</p>
+      <div className="mural-lista">
+        {eventos.map((evento) => {
+          const data = partesData(evento.data_inicio)
+          // Sem inscrições abertas (encerrado ou cancelado): nenhuma ação para
+          // quem não pode se inscrever, e um aviso desabilitado só para quem
+          // poderia. Com inscrições abertas: o CTA (login, ou o modal).
+          const mostrarAcoes = evento.inscricoes_abertas
+            ? !token || podeInscrever
+            : token && podeInscrever
+          return (
+            <article className="ff-card mural-card" key={evento.id}>
+              {data && (
+                <div className="mural-data">
+                  <span className="ff-num mural-data-dia">{data.dia}</span>
+                  <span className="mural-data-mes">{data.mes}</span>
+                  <span className="mural-data-ano">{data.ano}</span>
+                </div>
               )}
-              {evento.telefone_evento && <p>Telefone: {evento.telefone_evento}</p>}
-              {evento.email_evento && <p>E-mail: {evento.email_evento}</p>}
-              {evento.redes_sociais_evento && (
-                <p>
-                  Redes sociais:{' '}
-                  <a href={evento.redes_sociais_evento} target="_blank" rel="noreferrer">
-                    {evento.redes_sociais_evento}
-                  </a>
-                </p>
+
+              <div className="mural-corpo">
+                <div className="mural-selos">
+                  <span
+                    className={
+                      evento.inscricoes_abertas
+                        ? 'ff-selo ff-selo--ok ff-selo--forte'
+                        : 'ff-selo ff-selo--forte'
+                    }
+                  >
+                    {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
+                  </span>
+                  {evento.encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
+                </div>
+
+                <h3>{evento.nome}</h3>
+                {evento.descricao && <p className="mural-desc">{evento.descricao}</p>}
+
+                <div className="mural-meta">
+                  <span>{evento.local}</span>
+                  <span>Organizador: {evento.organizador_nome}</span>
+                  {evento.modalidades.length > 0 && (
+                    <span>Modalidades: {evento.modalidades.map((modalidade) => modalidade.nome).join(', ')}</span>
+                  )}
+                  {evento.telefone_evento && <span>Telefone: {evento.telefone_evento}</span>}
+                  {evento.email_evento && <span>E-mail: {evento.email_evento}</span>}
+                  {evento.redes_sociais_evento && (
+                    <span>
+                      Redes sociais:{' '}
+                      <a href={evento.redes_sociais_evento} target="_blank" rel="noreferrer">
+                        {evento.redes_sociais_evento}
+                      </a>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {mostrarAcoes && (
+                <div className="mural-acoes">
+                  {evento.inscricoes_abertas ? (
+                    !token ? (
+                      <Link to="/login" className="ff-btn ff-btn--primario">
+                        Inscrever-se
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        className="ff-btn ff-btn--primario"
+                        onClick={() => setEventoInscricao(evento)}
+                      >
+                        Inscrever-se
+                      </button>
+                    )
+                  ) : (
+                    <button type="button" className="ff-btn ff-btn--secundario" disabled>
+                      Inscrições encerradas
+                    </button>
+                  )}
+                </div>
               )}
-            </div>
-            <div className="acoes-card">
-              {!token && (
-                <Link to="/login">
-                  <button type="button">Inscrever-se</button>
-                </Link>
-              )}
-              {token && podeInscrever && evento.inscricoes_abertas && (
-                <button type="button" onClick={() => setEventoInscricao(evento)}>
-                  Inscrever-se
-                </button>
-              )}
-              {token && podeInscrever && !evento.inscricoes_abertas && (
-                <button type="button" disabled>
-                  Inscrições encerradas
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+            </article>
+          )
+        })}
       </div>
 
       {eventoInscricao && (

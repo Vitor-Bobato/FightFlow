@@ -1,0 +1,36 @@
+/* Cadastro (tela 2 do DESIGN.md): formulário longo em blocos numerados.
+   Os blocos vêm de blocos.css; campo, ajuda, erro e segmentado de
+   fightflow-theme.css. Aqui só o que é específico da página. */
+
+.cadastro-pagina {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.cadastro-pagina > h1 {
+  margin-bottom: var(--ff-e6);
+}
+
+.cadastro-erro-geral {
+  margin-bottom: var(--ff-e6);
+  padding: var(--ff-e3) var(--ff-e4);
+  border: 1px solid var(--ff-perigo-borda);
+  border-left: 3px solid var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+  font: 500 13px/1.45 var(--ff-corpo);
+}
+
+.cadastro-acoes {
+  margin-top: var(--ff-e2);
+}
+
+.cadastro-acoes .ff-btn {
+  width: 100%;
+}
+
+.cadastro-links {
+  margin-top: var(--ff-e6);
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}

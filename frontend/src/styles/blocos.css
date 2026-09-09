@@ -1,0 +1,35 @@
+/* Blocos numerados de formulário longo. Cadastro (tela 2) e criar/editar
+   evento (tela 7) do DESIGN.md compartilham este padrão. */
+
+.form-blocos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e12);
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e4);
+}
+
+.bloco-titulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ff-e3);
+  margin: 0;
+  padding-bottom: var(--ff-e3);
+  border-bottom: 1px solid var(--ff-borda);
+}
+
+.bloco-num {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ff-marca-display);
+}
+
+@media (max-width: 640px) {
+  .form-blocos {
+    gap: var(--ff-e8);
+  }
+}

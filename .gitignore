@@ -24,6 +24,7 @@ matchmaking/.pytest_cache/
 docs/
 CLAUDE.md
 SYNC-PENDENTE.md
+DESIGN.md
 
 # Configuração local do Claude Code (não deve aparecer no repositório)
 .claude/

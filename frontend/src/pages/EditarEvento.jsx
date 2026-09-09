@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import EventoForm from '../components/EventoForm'
+import '../styles/evento-form.css'
 
 function paraDataInput(valorIso) {
   return valorIso ? valorIso.slice(0, 10) : ''
@@ -70,22 +71,24 @@ export default function EditarEvento() {
 
   if (carregando) {
     return (
-      <div className="pagina-eventos">
-        <p>Carregando...</p>
+      <div className="evento-form-pagina">
+        <p className="evf-carregando">
+          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+        </p>
       </div>
     )
   }
 
   if (erroCarregamento) {
     return (
-      <div className="pagina-eventos">
-        <div className="form-error">{erroCarregamento}</div>
+      <div className="evento-form-pagina">
+        <div className="ff-erro">{erroCarregamento}</div>
       </div>
     )
   }
 
   return (
-    <div className="pagina-eventos">
+    <div className="evento-form-pagina">
       <h1>Editar evento</h1>
       <EventoForm
         valoresIniciais={valoresIniciais}
