@@ -304,13 +304,15 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .ff-nav .ff-wordmark { margin-right: auto; }
 
-.ff-nav a {
+/* :not(.ff-wordmark) porque o wordmark também é um <a> dentro do .ff-nav
+   e não deve herdar a tipografia dos links de navegação */
+.ff-nav a:not(.ff-wordmark) {
   font: 500 13px/1 var(--ff-corpo);
   color: var(--ff-texto);
   text-decoration: none;
 }
-.ff-nav a:hover { text-decoration: none; color: var(--ff-marca-texto); }
-.ff-nav a[aria-current] {                    /* a página atual */
+.ff-nav a:not(.ff-wordmark):hover { text-decoration: none; color: var(--ff-marca-texto); }
+.ff-nav a:not(.ff-wordmark)[aria-current] {  /* a página atual */
   color: var(--ff-marca-texto);
   border-bottom: 2px solid var(--ff-marca);
   padding-bottom: 3px;
@@ -407,7 +409,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   h2 { font-size: 24px; }
 
   .ff-nav { padding: 12px 16px; gap: 12px; }
-  .ff-nav a, .ff-nav-conta, .ff-nav-divisor { display: none; }   /* vai para a gaveta */
+  .ff-nav a:not(.ff-wordmark), .ff-nav-conta, .ff-nav-divisor { display: none; }   /* vai para a gaveta; o wordmark fica */
   .ff-btn-icone { width: 44px; height: 44px; }                   /* alvo de toque */
 
   .ff-btn { min-height: 48px; width: 100%; }                     /* ação empilhada */
