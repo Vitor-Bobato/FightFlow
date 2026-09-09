@@ -30,10 +30,8 @@ class ChaveamentoResultadoTest extends ChaveamentoTestCase
 
     public function test_resultado_traz_lutas_com_cartel_e_sem_vazar_dado_pessoal(): void
     {
-        $a = $this->inscrever(cartel: 15, nome: 'Lucas');
-        $b = $this->inscrever(cartel: 20, nome: 'João');
-        $a->atleta->update(['vitorias' => 15, 'derrotas' => 3]);
-        $b->atleta->update(['vitorias' => 20, 'derrotas' => 5]);
+        $a = $this->inscrever(cartel: 15, derrotas: 3, nome: 'Lucas');
+        $b = $this->inscrever(cartel: 20, derrotas: 5, nome: 'João');
 
         $this->evento->lutas()->create([
             'inscricao_a_id' => $a->id,
@@ -84,7 +82,7 @@ class ChaveamentoResultadoTest extends ChaveamentoTestCase
 
     public function test_resultado_traz_a_lista_de_espera_com_motivo(): void
     {
-        $sobrou = $this->inscrever(cartel: 40, nome: 'Paulo');
+        $sobrou = $this->inscrever(nome: 'Paulo');
 
         $this->evento->atletasEmEspera()->create([
             'inscricao_id' => $sobrou->id,

@@ -11,6 +11,7 @@ import EditarEvento from './pages/EditarEvento'
 import Mural from './pages/Mural'
 import MinhasInscricoes from './pages/MinhasInscricoes'
 import Chaveamento from './pages/Chaveamento'
+import PerfilAtleta from './pages/PerfilAtleta'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route path="/eventos/:id/chaveamento" element={<Chaveamento />} />
           <Route path="/mural" element={<Mural />} />
           <Route path="/minhas-inscricoes" element={<MinhasInscricoes />} />
+          <Route path="/atletas/:id" element={<PerfilAtleta />} />
         </Routes>
       </main>
     </>

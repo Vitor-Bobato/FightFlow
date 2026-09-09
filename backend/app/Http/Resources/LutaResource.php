@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Enums\ResultadoLuta;
 use App\Models\Inscricao;
+use App\Support\CartelDoPerfil;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class LutaResource extends JsonResource
@@ -12,8 +13,8 @@ class LutaResource extends JsonResource
     public static function relacoes(): array
     {
         return [
-            'inscricaoA.atleta:id,name,cartel,vitorias,derrotas,empates',
-            'inscricaoB.atleta:id,name,cartel,vitorias,derrotas,empates',
+            'inscricaoA.atleta:id,name',
+            'inscricaoB.atleta:id,name',
             'modalidade:id,nome',
             'categoriaPeso:id,nome',
         ];
@@ -54,14 +55,16 @@ class LutaResource extends JsonResource
             return null;
         }
 
+        $cartel = CartelDoPerfil::doAtleta($atleta);
+
         return [
             'inscricao_id' => $inscricao->id,
             'id' => $atleta->id,
             'nome' => $atleta->name,
-            'cartel' => $atleta->cartel,
-            'vitorias' => $atleta->vitorias,
-            'derrotas' => $atleta->derrotas,
-            'empates' => $atleta->empates,
+            'cartel' => $cartel['vitorias'] + $cartel['derrotas'] + $cartel['empates'],
+            'vitorias' => $cartel['vitorias'],
+            'derrotas' => $cartel['derrotas'],
+            'empates' => $cartel['empates'],
         ];
     }
 }

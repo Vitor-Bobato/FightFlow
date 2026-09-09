@@ -10,6 +10,7 @@ const ROTULO_CONTA = {
 }
 
 const TIPOS_COM_INSCRICOES = ['competidor', 'competidor_responsavel', 'responsavel']
+const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 
 export default function Header() {
   const { user, logout } = useAuth()
@@ -53,7 +54,11 @@ export default function Header() {
         <>
           <span className="ff-nav-divisor" aria-hidden="true" />
           <div className="ff-nav-conta">
-            {user.name}
+            {TIPOS_QUE_COMPETEM.includes(user.tipo_conta) ? (
+              <Link to={`/atletas/${user.id}`}>{user.name}</Link>
+            ) : (
+              user.name
+            )}
             <span>{ROTULO_CONTA[user.tipo_conta] ?? user.tipo_conta}</span>
           </div>
           <button type="button" className="ff-btn ff-btn--secundario" onClick={sair}>

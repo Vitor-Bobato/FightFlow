@@ -64,4 +64,6 @@ export const api = {
     ).toString()
     return request(`/eventos-publicos${query ? `?${query}` : ''}`)
   },
+
+  perfilAtleta: (id) => request(`/atletas/${id}`),
 }

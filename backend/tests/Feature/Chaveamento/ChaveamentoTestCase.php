@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Chaveamento;
 
+use App\Enums\OrigemLuta;
+use App\Enums\ResultadoLuta;
 use App\Enums\StatusEvento;
 use App\Enums\StatusInscricao;
+use App\Enums\StatusLuta;
 use App\Models\CategoriaPeso;
 use App\Models\Evento;
 use App\Models\Inscricao;
@@ -29,6 +32,9 @@ abstract class ChaveamentoTestCase extends TestCase
     protected CategoriaPeso $medioM;
 
     protected CategoriaPeso $leveF;
+
+    // Evento já ocorrido onde o histórico de cartel dos atletas é fabricado.
+    private ?Evento $eventoPassado = null;
 
     protected function setUp(): void
     {
@@ -61,6 +67,7 @@ abstract class ChaveamentoTestCase extends TestCase
         ?Modalidade $modalidade = null,
         ?CategoriaPeso $categoria = null,
         int $cartel = 0,
+        int $derrotas = 0,
         string $sexo = 'masculino',
         StatusInscricao $status = StatusInscricao::Confirmada,
         ?string $nome = null,
@@ -68,11 +75,13 @@ abstract class ChaveamentoTestCase extends TestCase
         $atleta = User::factory()->competidor()->create([
             'name' => $nome ?? fake()->name(),
             'sexo' => $sexo,
-            'cartel' => $cartel,
-            'vitorias' => $cartel,
-            'derrotas' => 0,
-            'empates' => 0,
         ]);
+
+        // Não há mais cartel declarado (RF08, opção C): o número vem das lutas
+        // do FightFlow. Quando o teste pede um cartel, fabricamos esse histórico.
+        if ($cartel > 0 || $derrotas > 0) {
+            $this->darHistorico($atleta, $cartel, $derrotas, $sexo);
+        }
 
         return Inscricao::factory()->create([
             'evento_id' => $this->evento->id,
@@ -81,6 +90,55 @@ abstract class ChaveamentoTestCase extends TestCase
             'modalidade_id' => ($modalidade ?? $this->muayThai)->id,
             'categoria_peso_id' => ($categoria ?? $this->leveM)->id,
             'status' => $status,
+        ]);
+    }
+
+    /**
+     * Dá ao atleta um histórico real no FightFlow: lutas confirmadas, com
+     * resultado, num evento já ocorrido. É de onde o cartel é derivado.
+     */
+    protected function darHistorico(User $atleta, int $vitorias, int $derrotas = 0, string $sexo = 'masculino'): void
+    {
+        $categoria = $sexo === 'feminino' ? $this->leveF : $this->leveM;
+
+        $evento = $this->eventoPassado ??= Evento::factory()->create([
+            'organizador_id' => $this->organizador->id,
+            'status' => StatusEvento::Publicado,
+            'data_inicio' => now()->subMonth()->toDateString(),
+        ]);
+
+        $rival = User::factory()->competidor()->create(['sexo' => $sexo]);
+        $inscricaoRival = $this->inscricaoNoPassado($rival, $categoria);
+        $inscricaoAtleta = $this->inscricaoNoPassado($atleta, $categoria);
+
+        $registrar = fn (ResultadoLuta $resultado) => $evento->lutas()->create([
+            'inscricao_a_id' => $inscricaoAtleta->id,
+            'inscricao_b_id' => $inscricaoRival->id,
+            'modalidade_id' => $this->muayThai->id,
+            'categoria_peso_id' => $categoria->id,
+            'diferenca_cartel' => 0,
+            'origem' => OrigemLuta::Algoritmo,
+            'status' => StatusLuta::Confirmada,
+            'resultado' => $resultado,
+        ]);
+
+        for ($i = 0; $i < $vitorias; $i++) {
+            $registrar(ResultadoLuta::AtletaA);
+        }
+        for ($i = 0; $i < $derrotas; $i++) {
+            $registrar(ResultadoLuta::AtletaB);
+        }
+    }
+
+    private function inscricaoNoPassado(User $atleta, CategoriaPeso $categoria): Inscricao
+    {
+        return Inscricao::factory()->create([
+            'evento_id' => $this->eventoPassado->id,
+            'atleta_id' => $atleta->id,
+            'inscrito_por_id' => $atleta->id,
+            'modalidade_id' => $this->muayThai->id,
+            'categoria_peso_id' => $categoria->id,
+            'status' => StatusInscricao::Confirmada,
         ]);
     }
 }

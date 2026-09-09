@@ -271,6 +271,16 @@
   color: var(--ff-texto-apagado);
 }
 
+/* nome do atleta como link para o perfil (RF08) */
+a.chav-confronto-nome {
+  color: var(--ff-texto);
+  text-decoration: none;
+}
+a.chav-confronto-nome:hover {
+  color: var(--ff-marca-texto);
+  text-decoration: none;
+}
+
 .chav-luta-meta {
   margin: 0;
   font: 400 12px/1.4 var(--ff-corpo);

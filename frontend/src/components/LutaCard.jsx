@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../services/api'
 import '../styles/chaveamento.css'
 
@@ -97,12 +98,16 @@ export default function LutaCard({ luta, numero, token, onAtualizada, onRemover,
 
       <div className="ff-confronto">
         <div className="chav-confronto-lado">
-          <span className="ff-confronto-nome">{luta.atleta_a?.nome}</span>
+          <Link to={`/atletas/${luta.atleta_a?.id}`} className="ff-confronto-nome chav-confronto-nome">
+            {luta.atleta_a?.nome}
+          </Link>
           <span className="ff-cartel">{cartel(luta.atleta_a)}</span>
         </div>
         <span className="ff-vs">vs</span>
         <div className="chav-confronto-lado chav-confronto-lado--b">
-          <span className="ff-confronto-nome">{luta.atleta_b?.nome}</span>
+          <Link to={`/atletas/${luta.atleta_b?.id}`} className="ff-confronto-nome chav-confronto-nome">
+            {luta.atleta_b?.nome}
+          </Link>
           <span className="ff-cartel">{cartel(luta.atleta_b)}</span>
         </div>
       </div>

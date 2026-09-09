@@ -10,6 +10,7 @@ use App\Http\Resources\LutaResource;
 use App\Jobs\GerarChaveamento;
 use App\Models\Evento;
 use App\Models\Luta;
+use App\Support\CartelDoPerfil;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -50,6 +51,12 @@ class ChaveamentoController extends Controller
     {
         Gate::authorize('gerarChaveamento', $evento);
 
+        // Calcula o cartel de todos os atletas do evento numa consulta só,
+        // preenchendo o cache que LutaResource e a lista de espera consomem.
+        CartelDoPerfil::paraAtletas(
+            $evento->inscricoes()->pluck('atleta_id')->all()
+        );
+
         return response()->json([
             'chaveamento_status' => $evento->chaveamento_status,
             'chaveamento_gerado_em' => $evento->chaveamento_gerado_em,
@@ -89,7 +96,7 @@ class ChaveamentoController extends Controller
     private function listaEsperaDoEvento(Evento $evento): array
     {
         return $evento->atletasEmEspera()
-            ->with(['inscricao.atleta:id,name,cartel,vitorias,derrotas,empates', 'inscricao.modalidade:id,nome', 'inscricao.categoriaPeso:id,nome'])
+            ->with(['inscricao.atleta:id,name', 'inscricao.modalidade:id,nome', 'inscricao.categoriaPeso:id,nome'])
             ->orderBy('entrou_em')
             ->get()
             ->map(fn ($item) => [
@@ -128,14 +135,16 @@ class ChaveamentoController extends Controller
             return null;
         }
 
+        $cartel = CartelDoPerfil::doAtleta($atleta);
+
         return [
             'inscricao_id' => $inscricao->id,
             'id' => $atleta->id,
             'nome' => $atleta->name,
-            'cartel' => $atleta->cartel,
-            'vitorias' => $atleta->vitorias,
-            'derrotas' => $atleta->derrotas,
-            'empates' => $atleta->empates,
+            'cartel' => $cartel['vitorias'] + $cartel['derrotas'] + $cartel['empates'],
+            'vitorias' => $cartel['vitorias'],
+            'derrotas' => $cartel['derrotas'],
+            'empates' => $cartel['empates'],
         ];
     }
 }

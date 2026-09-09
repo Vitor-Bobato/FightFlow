@@ -7,6 +7,7 @@ use App\Enums\StatusChaveamento;
 use App\Enums\StatusInscricao;
 use App\Models\Evento;
 use App\Services\PareamentoRunner;
+use App\Support\CartelDoPerfil;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -29,17 +30,29 @@ class GerarChaveamento implements ShouldQueue
     public function handle(PareamentoRunner $runner): void
     {
         try {
+            // Worker é processo longo: zera o cache estático de cartel para não
+            // reaproveitar número de um Job anterior.
+            CartelDoPerfil::esquecer();
+
             $inscricoes = $this->evento->inscricoes()
                 ->where('status', StatusInscricao::Confirmada)
-                ->with('atleta:id,cartel')
+                ->with('atleta:id')
                 ->get();
 
-            $payload = $inscricoes->map(fn ($inscricao) => [
-                'inscricao_id' => $inscricao->id,
-                'modalidade_id' => $inscricao->modalidade_id,
-                'categoria_peso_id' => $inscricao->categoria_peso_id,
-                'cartel' => (int) ($inscricao->atleta->cartel ?? 0),
-            ])->all();
+            // Cartel = experiência do atleta no FightFlow (lutas de eventos já
+            // ocorridos). Uma consulta só para todos.
+            $carteis = CartelDoPerfil::paraAtletas($inscricoes->pluck('atleta_id')->all());
+
+            $payload = $inscricoes->map(function ($inscricao) use ($carteis) {
+                $c = $carteis[$inscricao->atleta_id] ?? ['vitorias' => 0, 'derrotas' => 0, 'empates' => 0];
+
+                return [
+                    'inscricao_id' => $inscricao->id,
+                    'modalidade_id' => $inscricao->modalidade_id,
+                    'categoria_peso_id' => $inscricao->categoria_peso_id,
+                    'cartel' => $c['vitorias'] + $c['derrotas'] + $c['empates'],
+                ];
+            })->all();
 
             $resultado = $runner->executar($payload);
 

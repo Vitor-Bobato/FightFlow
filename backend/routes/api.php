@@ -9,6 +9,7 @@ use App\Http\Controllers\EventoPublicoController;
 use App\Http\Controllers\InscricaoController;
 use App\Http\Controllers\LutaController;
 use App\Http\Controllers\ModalidadeController;
+use App\Http\Controllers\PerfilAtletaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/test', function () {
@@ -21,6 +22,7 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/reset-password', [AuthController::class, 'resetPassword']);
 Route::get('/eventos-publicos', [EventoPublicoController::class, 'index']);
 Route::get('/modalidades', [ModalidadeController::class, 'index']);
+Route::get('/atletas/{atleta}', [PerfilAtletaController::class, 'mostrar']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);

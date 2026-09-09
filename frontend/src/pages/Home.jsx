@@ -37,10 +37,12 @@ export default function Home() {
   const { user, token } = useAuth()
 
   const ehOrganizador = user?.tipo_conta === 'organizador'
+  const compete = TIPOS_QUE_COMPETEM.includes(user?.tipo_conta)
 
   const [inscricoes, setInscricoes] = useState([])
   const [meusEventos, setMeusEventos] = useState([])
   const [eventos, setEventos] = useState([])
+  const [cartel, setCartel] = useState(null)
   const [carregado, setCarregado] = useState({ pessoal: false, eventos: false })
 
   useEffect(() => {
@@ -59,6 +61,15 @@ export default function Home() {
       .catch(() => {})
       .finally(() => vivo && setCarregado((c) => ({ ...c, pessoal: true })))
 
+    // O cartel não vem mais no usuário logado: é derivado das lutas do
+    // FightFlow (RF08) e servido pelo perfil público do atleta.
+    if (compete) {
+      api
+        .perfilAtleta(user.id)
+        .then((resposta) => vivo && setCartel(resposta.data.cartel))
+        .catch(() => {})
+    }
+
     api
       .listarEventosPublicos({ status: 'ativo' })
       .then((resposta) => vivo && setEventos(resposta.data))
@@ -68,7 +79,7 @@ export default function Home() {
     return () => {
       vivo = false
     }
-  }, [token, user, ehOrganizador])
+  }, [token, user, ehOrganizador, compete])
 
   if (!user) {
     return (
@@ -108,7 +119,6 @@ export default function Home() {
     )
   }
 
-  const compete = TIPOS_QUE_COMPETEM.includes(user.tipo_conta)
   const inscricoesAtivas = inscricoes.filter((i) => i.status !== 'cancelada')
   const eventosAbertos = eventos.filter((e) => e.inscricoes_abertas).slice(0, 4)
 
@@ -117,11 +127,11 @@ export default function Home() {
       <section className="home-saudacao">
         <p className="ff-kicker">Painel</p>
         <h1 className="home-titulo">Olá, {user.name}</h1>
-        {compete && (
+        {compete && cartel && (
           <p className="home-cartel">
             <span className="ff-kicker">Cartel</span>
             <span className="ff-num home-cartel-num">
-              {user.vitorias}-{user.derrotas}
+              {cartel.vitorias}-{cartel.derrotas}
             </span>
           </p>
         )}

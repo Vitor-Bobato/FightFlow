@@ -25,10 +25,6 @@ class User extends Authenticatable
         'telefone',
         'data_nascimento',
         'sexo',
-        'cartel',
-        'vitorias',
-        'derrotas',
-        'empates',
     ];
 
     protected $hidden = [
@@ -46,10 +42,6 @@ class User extends Authenticatable
             'tipo_conta' => TipoConta::class,
             'data_nascimento' => 'date:Y-m-d',
             'sexo' => Sexo::class,
-            'cartel' => 'integer',
-            'vitorias' => 'integer',
-            'derrotas' => 'integer',
-            'empates' => 'integer',
         ];
     }
 

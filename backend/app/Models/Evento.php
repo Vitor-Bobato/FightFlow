@@ -105,6 +105,23 @@ class Evento extends Model
             || ($this->status === StatusEvento::Publicado && $this->data_inicio->lt(now()->startOfDay()));
     }
 
+    /**
+     * "Já ocorreu" é mais estrito que estaEncerrado(): publicado e com data no
+     * passado, sem contar cancelados. É o que alimenta o cartel do perfil (RF08):
+     * evento cancelado não teve lutas de verdade.
+     */
+    public function jaOcorreu(): bool
+    {
+        return $this->status === StatusEvento::Publicado
+            && $this->data_inicio->lt(now()->startOfDay());
+    }
+
+    public function scopeJaOcorridos(Builder $query): Builder
+    {
+        return $query->where('status', StatusEvento::Publicado)
+            ->whereDate('data_inicio', '<', now()->toDateString());
+    }
+
     public function scopeAtivos(Builder $query): Builder
     {
         return $query->where('status', StatusEvento::Publicado)

@@ -490,7 +490,9 @@ export default function Chaveamento() {
                     {resultado.lista_espera.map((item) => (
                       <li key={item.inscricao_id}>
                         <span className="chav-espera-nome">
-                          {item.atleta?.nome}
+                          <Link to={`/atletas/${item.atleta?.id}`} className="chav-confronto-nome">
+                            {item.atleta?.nome}
+                          </Link>
                           <small>{cartel(item.atleta)}</small>
                         </span>
                         <span className="chav-espera-grupo">

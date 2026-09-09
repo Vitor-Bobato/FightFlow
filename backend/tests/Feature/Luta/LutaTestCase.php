@@ -49,9 +49,9 @@ abstract class LutaTestCase extends TestCase
         return ['Authorization' => 'Bearer '.$user->createToken('t')->plainTextToken];
     }
 
-    protected function inscrever(int $cartel = 0): Inscricao
+    protected function inscrever(): Inscricao
     {
-        $atleta = User::factory()->competidor()->create(['sexo' => 'masculino', 'cartel' => $cartel]);
+        $atleta = User::factory()->competidor()->create(['sexo' => 'masculino']);
 
         return Inscricao::factory()->create([
             'evento_id' => $this->evento->id,
