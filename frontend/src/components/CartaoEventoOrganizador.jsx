@@ -3,9 +3,9 @@ import { formatarData, formatarDataHora } from '../utils/datas'
 import '../styles/evento-organizador.css'
 
 const SELO_STATUS = {
-  rascunho: { classe: 'ff-selo', rotulo: 'Rascunho' },
-  publicado: { classe: 'ff-selo ff-selo--ok', rotulo: 'Publicado' },
-  cancelado: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelado' },
+  rascunho: { classe: 'ff-selo ff-selo--forte', rotulo: 'Rascunho' },
+  publicado: { classe: 'ff-selo ff-selo--ok ff-selo--forte', rotulo: 'Publicado' },
+  cancelado: { classe: 'ff-selo ff-selo--perigo ff-selo--forte', rotulo: 'Cancelado' },
 }
 
 /**
@@ -22,19 +22,24 @@ function selosDoEvento(evento) {
 
   if (evento.status === 'rascunho') return selos
 
+  // O mesmo selo de inversão total que o mural usa, e pela mesma razão: é o
+  // fato mais forte do evento. Vem logo depois do status e antes dos dois
+  // longos, onde também ajuda a equilibrar a quebra de linha.
   if (evento.ja_ocorreu) {
-    selos.push({ chave: 'ocorreu', classe: 'ff-selo', rotulo: 'Já ocorreu' })
+    selos.push({ chave: 'ocorreu', classe: 'ff-selo ff-selo--encerrado', rotulo: 'Encerrado' })
   }
 
   selos.push({
     chave: 'inscricoes',
-    classe: evento.inscricoes_abertas ? 'ff-selo ff-selo--ok' : 'ff-selo',
+    classe: evento.inscricoes_abertas ? 'ff-selo ff-selo--ok ff-selo--forte' : 'ff-selo ff-selo--forte',
     rotulo: evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas',
   })
 
   selos.push({
     chave: 'card',
-    classe: evento.chaveamento_publicado ? 'ff-selo ff-selo--ok' : 'ff-selo',
+    classe: evento.chaveamento_publicado
+      ? 'ff-selo ff-selo--ok ff-selo--forte'
+      : 'ff-selo ff-selo--forte',
     rotulo: evento.chaveamento_publicado ? 'Card de lutas divulgado' : 'Card de lutas não divulgado',
   })
 

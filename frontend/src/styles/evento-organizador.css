@@ -14,34 +14,15 @@
   min-width: 0;
 }
 
-/* Os quatro selos respondem quatro perguntas diferentes sobre o mesmo evento,
-   então formam um bloco só: mesma altura, mesma tipografia, alinhados pela
-   borda esquerda quando quebram de linha. A tinta é a única coisa que varia,
-   e ela segue o sistema: verde para o que está no ar, neutro para o que não
-   está, vermelho para cancelado. */
+/* Mesma composição do cartão do mural: selos --forte, que têm todos a mesma
+   altura do --encerrado, quebrando naturalmente. Grid de colunas fixas aqui
+   não serve, porque a coluna assume a largura do selo mais largo e os curtos
+   deixam um vão no meio da linha. */
 .evo-selos {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--ff-e2);
   margin-bottom: var(--ff-e3);
-}
-
-/* Cartão estreito demais para duas colunas: empilha em vez de transbordar. */
-@media (max-width: 420px) {
-  .evo-selos {
-    grid-template-columns: max-content;
-  }
-}
-
-/* Normaliza qualquer variante que entre aqui (--forte, --encerrado) para o
-   mesmo corpo do selo base: numa linha de quatro, um selo mais alto ou em
-   caixa alta quebra o alinhamento e puxa a atenção sem motivo. */
-.evo-selos .ff-selo {
-  padding: 4px 10px;
-  font: 500 11.5px/1.4 var(--ff-corpo);
-  letter-spacing: normal;
-  text-transform: none;
 }
 
 .evo-corpo h3 {
