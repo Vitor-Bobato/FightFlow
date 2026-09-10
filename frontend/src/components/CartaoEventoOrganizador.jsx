@@ -8,16 +8,55 @@ const SELO_STATUS = {
   cancelado: { classe: 'ff-selo ff-selo--perigo', rotulo: 'Cancelado' },
 }
 
+/**
+ * Os selos do cartão, na ordem em que o organizador precisa deles: em que pé
+ * está o evento, se já passou, se ainda entra gente e se o card de lutas saiu.
+ *
+ * Rascunho fica só com o próprio selo: não tem página pública, ninguém se
+ * inscreve e não há card, então os outros três não diriam nada.
+ */
+function selosDoEvento(evento) {
+  const selos = []
+  const status = SELO_STATUS[evento.status]
+  if (status) selos.push({ chave: 'status', ...status })
+
+  if (evento.status === 'rascunho') return selos
+
+  if (evento.ja_ocorreu) {
+    selos.push({ chave: 'ocorreu', classe: 'ff-selo', rotulo: 'Já ocorreu' })
+  }
+
+  selos.push({
+    chave: 'inscricoes',
+    classe: evento.inscricoes_abertas ? 'ff-selo ff-selo--ok' : 'ff-selo',
+    rotulo: evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas',
+  })
+
+  selos.push({
+    chave: 'card',
+    classe: evento.chaveamento_publicado ? 'ff-selo ff-selo--ok' : 'ff-selo',
+    rotulo: evento.chaveamento_publicado ? 'Card de lutas divulgado' : 'Card de lutas não divulgado',
+  })
+
+  return selos
+}
+
 // Cartão de um evento na visão do organizador, com as ações dele. O nome abre
 // a página pública do evento; rascunho não tem página pública, então abre a
 // edição.
 export default function CartaoEventoOrganizador({ evento, onExcluir }) {
-  const selo = SELO_STATUS[evento.status]
+  const selos = selosDoEvento(evento)
   const destino = evento.status === 'rascunho' ? `/eventos/${evento.id}/editar` : `/eventos/${evento.id}`
   return (
     <article className="ff-card evo-card">
       <div className="evo-corpo">
-        <div className="evo-selos">{selo && <span className={selo.classe}>{selo.rotulo}</span>}</div>
+        <div className="evo-selos">
+          {selos.map((s) => (
+            <span key={s.chave} className={s.classe}>
+              {s.rotulo}
+            </span>
+          ))}
+        </div>
         <h3>
           <Link to={destino} className="evo-nome">
             {evento.nome}
