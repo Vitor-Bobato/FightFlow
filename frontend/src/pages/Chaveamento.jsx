@@ -45,6 +45,12 @@ function agruparPorSexo(opcoes) {
     .filter((g) => g.itens.length > 0)
 }
 
+// A mensagem de erro do backend vem com ponto final, e a frase da tela põe
+// outro logo em seguida. Sem isto sai "tente de novo.. Nada no chaveamento".
+function semPontoFinal(texto) {
+  return (texto || '').trim().replace(/\.$/, '')
+}
+
 export default function Chaveamento() {
   const { id } = useParams()
   const { token } = useAuth()
@@ -52,6 +58,7 @@ export default function Chaveamento() {
   const [erro, setErro] = useState('')
   const [evento, setEvento] = useState(null)
   const [inscricoes, setInscricoes] = useState([])
+  const [todasInscricoes, setTodasInscricoes] = useState([])
   const [resultado, setResultado] = useState(null)
   const [toast, setToast] = useState(null)
 
@@ -70,8 +77,15 @@ export default function Chaveamento() {
   const [lutaParaRemover, setLutaParaRemover] = useState(null)
   const [removendo, setRemovendo] = useState(false)
 
+  const [publicando, setPublicando] = useState(false)
+
   const status = resultado?.chaveamento_status
   const confirmadas = inscricoes.length
+  const semChaveamento = status === 'nao_gerado' || status === 'erro'
+  // Depois que o evento acontece o card está fechado: sai tudo que mudaria quem
+  // luta com quem (gerar, refazer, acrescentar e remover luta). Confirmar,
+  // cancelar, divulgar e registrar resultado continuam.
+  const cardFechado = Boolean(evento?.ja_ocorreu)
 
   useEffect(() => {
     if (!token) return
@@ -82,6 +96,9 @@ export default function Chaveamento() {
     ])
       .then(([ev, listaInscricoes, res]) => {
         setEvento(ev)
+        setTodasInscricoes(listaInscricoes)
+        // `inscricoes` alimenta o formulário de luta casada, que só aceita
+        // confirmadas. A lista completa vive em `todasInscricoes`.
         setInscricoes(listaInscricoes.filter((i) => i.status === 'confirmada'))
         setResultado(res)
       })
@@ -112,6 +129,19 @@ export default function Chaveamento() {
     const temporizador = setTimeout(() => setToast(null), 3500)
     return () => clearTimeout(temporizador)
   }, [toast])
+
+  // Os três estados que uma inscrição assume, na ordem em que importam para o
+  // organizador decidir se já dá para gerar o chaveamento.
+  const gruposInscricao = useMemo(() => {
+    const definicao = [
+      { status: 'confirmada', titulo: 'Confirmadas', selo: 'ff-selo--ok', nota: 'Só estas entram no chaveamento.' },
+      { status: 'pendente', titulo: 'Pendentes de pagamento', selo: 'ff-selo--espera', nota: 'Ficam de fora até o pagamento ser confirmado.' },
+      { status: 'cancelada', titulo: 'Canceladas', selo: 'ff-selo--perigo', nota: '' },
+    ]
+    return definicao
+      .map((g) => ({ ...g, itens: todasInscricoes.filter((i) => i.status === g.status) }))
+      .filter((g) => g.itens.length > 0)
+  }, [todasInscricoes])
 
   const inscricoesEmLuta = useMemo(() => {
     const ids = new Set()
@@ -152,13 +182,36 @@ export default function Chaveamento() {
     setPollEstourou(false)
     try {
       await api.gerarChaveamento(id, token)
-      setResultado((r) => ({ ...r, chaveamento_status: 'processando', chaveamento_erro: null }))
+      setResultado((r) => ({
+        ...r,
+        chaveamento_status: 'processando',
+        chaveamento_erro: null,
+        // Refazer o chaveamento tira o card do ar; o backend faz o mesmo.
+        chaveamento_publicado: false,
+        chaveamento_publicado_em: null,
+      }))
     } catch (e) {
       const mensagem = e.status === 422 ? e.errors?.inscricoes?.[0] || e.message : e.message
       setToast({ tipo: 'erro', texto: mensagem })
     } finally {
       setDisparando(false)
       setConfirmarRefazer(false)
+    }
+  }
+
+  async function alternarPublicacao(publicado) {
+    setPublicando(true)
+    try {
+      const res = await api.publicarChaveamento(id, publicado, token)
+      setResultado((r) => ({ ...r, ...res }))
+      setToast({
+        tipo: 'ok',
+        texto: publicado ? 'Chaveamento divulgado.' : 'Chaveamento tirado do ar.',
+      })
+    } catch (e) {
+      setToast({ tipo: 'erro', texto: e.errors?.publicado?.[0] || e.message })
+    } finally {
+      setPublicando(false)
     }
   }
 
@@ -263,22 +316,28 @@ export default function Chaveamento() {
 
             {status === 'nao_gerado' && (
               <>
-                <p>O chaveamento ainda não foi gerado para este evento.</p>
-                <div className="chav-status-linha">
-                  <button
-                    type="button"
-                    className="ff-btn ff-btn--primario"
-                    onClick={disparar}
-                    disabled={disparando || confirmadas < 2}
-                  >
-                    {disparando ? 'Enviando...' : 'Gerar chaveamento'}
-                  </button>
-                  {confirmadas < 2 && (
-                    <span className="ff-ajuda">
-                      Precisa de ao menos 2 inscrições confirmadas ({confirmadas} agora).
-                    </span>
-                  )}
-                </div>
+                <p>
+                  {cardFechado
+                    ? 'O evento já aconteceu e o chaveamento nunca foi gerado. Não é mais possível gerar o pareamento deste evento.'
+                    : 'O chaveamento ainda não foi gerado para este evento.'}
+                </p>
+                {!cardFechado && (
+                  <div className="chav-status-linha">
+                    <button
+                      type="button"
+                      className="ff-btn ff-btn--primario"
+                      onClick={disparar}
+                      disabled={disparando || confirmadas < 2}
+                    >
+                      {disparando ? 'Enviando...' : 'Gerar chaveamento'}
+                    </button>
+                    {confirmadas < 2 && (
+                      <span className="ff-ajuda">
+                        Precisa de ao menos 2 inscrições confirmadas ({confirmadas} agora).
+                      </span>
+                    )}
+                  </div>
+                )}
               </>
             )}
 
@@ -305,45 +364,125 @@ export default function Chaveamento() {
             {status === 'erro' && (
               <>
                 <p>
-                  Falha ao gerar o chaveamento: {resultado.chaveamento_erro || 'erro desconhecido'}. Nada no
-                  chaveamento foi alterado.
+                  Falha ao gerar o chaveamento: {semPontoFinal(resultado.chaveamento_erro) || 'erro desconhecido'}.
+                  Nada no chaveamento foi alterado.
                 </p>
-                <button
-                  type="button"
-                  className="ff-btn ff-btn--primario"
-                  onClick={disparar}
-                  disabled={disparando}
-                >
-                  {disparando ? 'Enviando...' : 'Tentar de novo'}
-                </button>
+                {cardFechado ? (
+                  <p>O evento já aconteceu, então não é mais possível tentar gerar o pareamento.</p>
+                ) : (
+                  <button
+                    type="button"
+                    className="ff-btn ff-btn--primario"
+                    onClick={disparar}
+                    disabled={disparando}
+                  >
+                    {disparando ? 'Enviando...' : 'Tentar de novo'}
+                  </button>
+                )}
               </>
             )}
 
             {status === 'concluido' && (
               <>
-                <p>Chaveamento gerado em {formatarDataHora(resultado.chaveamento_gerado_em)}.</p>
-                <button
-                  type="button"
-                  className="ff-btn ff-btn--primario"
-                  onClick={() => setConfirmarRefazer(true)}
-                  disabled={disparando}
-                >
-                  Refazer chaveamento
-                </button>
+                <p>
+                  Chaveamento gerado em {formatarDataHora(resultado.chaveamento_gerado_em)}.{' '}
+                  {resultado.chaveamento_publicado
+                    ? `Divulgado em ${formatarDataHora(resultado.chaveamento_publicado_em)}, visível na página pública do evento.`
+                    : 'Ainda não divulgado: o público vê o evento sem o card de lutas.'}
+                </p>
+                <div className="chav-status-linha">
+                  {/* Divulgar é a ação em destaque enquanto o card está fora do
+                      ar. Depois de publicado, tirar do ar é recuo, não destaque. */}
+                  <button
+                    type="button"
+                    className={
+                      resultado.chaveamento_publicado
+                        ? 'ff-btn ff-btn--secundario'
+                        : 'ff-btn ff-btn--primario'
+                    }
+                    onClick={() => alternarPublicacao(!resultado.chaveamento_publicado)}
+                    disabled={publicando}
+                  >
+                    {publicando
+                      ? 'Enviando...'
+                      : resultado.chaveamento_publicado
+                        ? 'Tirar do ar'
+                        : 'Divulgar chaveamento'}
+                  </button>
+                  {!cardFechado && (
+                    <button
+                      type="button"
+                      className="ff-btn ff-btn--secundario"
+                      onClick={() => setConfirmarRefazer(true)}
+                      disabled={disparando}
+                    >
+                      Refazer chaveamento
+                    </button>
+                  )}
+                </div>
+                {cardFechado && (
+                  <p>
+                    O evento já aconteceu: o card não muda mais. O que resta é confirmar ou cancelar
+                    cada luta e registrar o resultado.
+                  </p>
+                )}
               </>
             )}
           </section>
 
           <div className="chav-corpo">
             <div className="chav-principal">
-              <div className="chav-secao-titulo">
-                <h2>Lutas ({resultado.lutas.length})</h2>
-              </div>
+              {semChaveamento && (
+                <section className="chav-inscritos">
+                  <div className="chav-secao-titulo">
+                    <h2>Inscritos ({todasInscricoes.length})</h2>
+                  </div>
+
+                  {todasInscricoes.length === 0 ? (
+                    <div className="ff-vazio">
+                      <p>
+                        Ninguém se inscreveu neste evento ainda. O chaveamento precisa de ao menos 2
+                        inscrições confirmadas.
+                      </p>
+                    </div>
+                  ) : (
+                    gruposInscricao.map((grupo) => (
+                      <div className="chav-grupo" key={grupo.status}>
+                        <div className="chav-grupo-topo">
+                          <span className={`ff-selo ${grupo.selo}`}>{grupo.titulo}</span>
+                          <span className="ff-num chav-grupo-num">{grupo.itens.length}</span>
+                          {grupo.nota && <span className="ff-ajuda">{grupo.nota}</span>}
+                        </div>
+                        <ul className="chav-inscritos-lista">
+                          {grupo.itens.map((inscricao) => (
+                            <li key={inscricao.id}>
+                              <span className="chav-inscrito-nome">{inscricao.atleta?.name}</span>
+                              <span className="chav-inscrito-cat">
+                                {inscricao.modalidade?.nome} · {inscricao.categoria_peso?.nome}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))
+                  )}
+                </section>
+              )}
+
+              {/* Sem chaveamento e sem luta casada não há o que listar: a lista
+                  de inscritos acima já responde onde o evento está. */}
+              {!(semChaveamento && resultado.lutas.length === 0) && (
+                <div className="chav-secao-titulo">
+                  <h2>Lutas ({resultado.lutas.length})</h2>
+                </div>
+              )}
 
               {resultado.lutas.length === 0 ? (
-                <div className="ff-vazio">
-                  <p>Nenhuma luta ainda.</p>
-                </div>
+                semChaveamento ? null : (
+                  <div className="ff-vazio">
+                    <p>Nenhuma luta ainda.</p>
+                  </div>
+                )
               ) : (
                 <div className="chav-lutas">
                   {resultado.lutas.map((luta, indice) => (
@@ -354,7 +493,7 @@ export default function Chaveamento() {
                       token={token}
                       resultadoLiberado={Boolean(evento?.ja_ocorreu)}
                       onAtualizada={aplicarLutaAtualizada}
-                      onRemover={setLutaParaRemover}
+                      onRemover={cardFechado ? null : setLutaParaRemover}
                       onErro={(texto) => setToast({ tipo: 'erro', texto })}
                     />
                   ))}
@@ -363,6 +502,9 @@ export default function Chaveamento() {
             </div>
 
             <aside className="chav-trilha">
+              {/* Acrescentar luta some depois do evento: o card está fechado e o
+                  backend recusa (422). */}
+              {!cardFechado && (
               <div className="chav-trilha-bloco">
                 <div className="chav-trilha-cab">
                   <h3>Luta casada</h3>
@@ -479,6 +621,7 @@ export default function Chaveamento() {
                   </form>
                 )}
               </div>
+              )}
 
               {resultado.lista_espera.length > 0 && (
                 <div className="chav-trilha-bloco">

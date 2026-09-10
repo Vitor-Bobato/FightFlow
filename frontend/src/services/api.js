@@ -43,6 +43,12 @@ export const api = {
   statusChaveamento: (eventoId, token) => request(`/eventos/${eventoId}/chaveamento`, { token }),
   gerarChaveamento: (eventoId, token) =>
     request(`/eventos/${eventoId}/chaveamento`, { method: 'POST', token }),
+  publicarChaveamento: (eventoId, publicado, token) =>
+    request(`/eventos/${eventoId}/chaveamento/publicacao`, {
+      method: 'PATCH',
+      body: { publicado },
+      token,
+    }),
   criarLutaCasada: (eventoId, payload, token) =>
     request(`/eventos/${eventoId}/lutas-casadas`, { method: 'POST', body: payload, token }),
   removerLuta: (lutaId, token) => request(`/lutas/${lutaId}`, { method: 'DELETE', token }),

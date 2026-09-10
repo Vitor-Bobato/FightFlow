@@ -6,6 +6,7 @@ use App\Enums\OrigemLuta;
 use App\Enums\StatusChaveamento;
 use App\Enums\StatusInscricao;
 use App\Http\Requests\LutaCasadaRequest;
+use App\Http\Requests\PublicarChaveamentoRequest;
 use App\Http\Resources\LutaResource;
 use App\Jobs\GerarChaveamento;
 use App\Models\Evento;
@@ -25,6 +26,12 @@ class ChaveamentoController extends Controller
     {
         Gate::authorize('gerarChaveamento', $evento);
 
+        // Depois que o evento acontece o card está fechado: o que resta ao
+        // organizador é registrar o resultado das lutas que houve. Refazer o
+        // pareamento aqui apagaria as lutas do algoritmo, e com elas o
+        // histórico que alimenta o cartel dos atletas.
+        $this->recusarSeJaOcorreu($evento, 'Não é possível gerar ou refazer o chaveamento de um evento que já aconteceu. Registre o resultado das lutas.');
+
         $confirmadas = $evento->inscricoes()
             ->where('status', StatusInscricao::Confirmada)
             ->count();
@@ -35,9 +42,12 @@ class ChaveamentoController extends Controller
             ]);
         }
 
+        // Refazer o chaveamento tira o card do ar: as lutas vão mudar e o
+        // público não pode vê-las trocando sem o organizador ter revisado.
         $evento->update([
             'chaveamento_status' => StatusChaveamento::Processando,
             'chaveamento_iniciado_em' => now(),
+            'chaveamento_publicado_em' => null,
             'chaveamento_erro' => null,
         ]);
 
@@ -85,9 +95,38 @@ class ChaveamentoController extends Controller
         return response()->json([
             'chaveamento_status' => $evento->chaveamento_status,
             'chaveamento_gerado_em' => $evento->chaveamento_gerado_em,
+            'chaveamento_publicado' => $evento->chaveamentoPublicado(),
+            'chaveamento_publicado_em' => $evento->chaveamento_publicado_em,
             'chaveamento_erro' => $evento->chaveamento_erro,
             'lutas' => $this->lutasDoEvento($evento),
             'lista_espera' => $this->listaEsperaDoEvento($evento),
+        ]);
+    }
+
+    /**
+     * Divulga ou tira do ar o chaveamento. Gerar não divulga: até publicar, o
+     * card não aparece no evento público, mesmo concluído. Despublicar existe
+     * para o organizador conseguir voltar atrás sem refazer o pareamento.
+     */
+    public function publicacao(PublicarChaveamentoRequest $request, Evento $evento): JsonResponse
+    {
+        Gate::authorize('gerarChaveamento', $evento);
+
+        if ($evento->chaveamento_status !== StatusChaveamento::Concluido) {
+            throw ValidationException::withMessages([
+                'publicado' => 'Só é possível divulgar um chaveamento concluído.',
+            ]);
+        }
+
+        $publicar = $request->boolean('publicado');
+
+        $evento->update([
+            'chaveamento_publicado_em' => $publicar ? ($evento->chaveamento_publicado_em ?? now()) : null,
+        ]);
+
+        return response()->json([
+            'chaveamento_publicado' => $evento->chaveamentoPublicado(),
+            'chaveamento_publicado_em' => $evento->chaveamento_publicado_em,
         ]);
     }
 
@@ -126,10 +165,24 @@ class ChaveamentoController extends Controller
         ]);
     }
 
+    /**
+     * Barra as ações que mudam a composição do card depois que o evento
+     * aconteceu. Divulgar e registrar resultado continuam liberados: são as
+     * duas coisas que ainda fazem sentido num evento passado.
+     */
+    private function recusarSeJaOcorreu(Evento $evento, string $mensagem): void
+    {
+        if ($evento->jaOcorreu()) {
+            throw ValidationException::withMessages(['evento' => $mensagem]);
+        }
+    }
+
     // Luta casada: par montado à mão pelo organizador, fora do algoritmo.
     public function criarLutaCasada(LutaCasadaRequest $request, Evento $evento): JsonResponse
     {
         Gate::authorize('gerarChaveamento', $evento);
+
+        $this->recusarSeJaOcorreu($evento, 'Não é possível acrescentar luta a um evento que já aconteceu. Registre o resultado das lutas que houve.');
 
         $luta = $evento->lutas()->create([
             'inscricao_a_id' => $request->integer('inscricao_a_id'),

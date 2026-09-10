@@ -76,6 +76,15 @@ class LutaController extends Controller
             ]);
         }
 
+        // Apagar a luta de um evento passado sumiria com o registro de um
+        // confronto que aconteceu. Uma luta que não saiu se cancela, com
+        // motivo, que é o que preserva o histórico.
+        if ($luta->evento->jaOcorreu()) {
+            throw ValidationException::withMessages([
+                'luta' => 'O evento já aconteceu. Uma luta que não saiu deve ser cancelada, com o motivo, em vez de removida.',
+            ]);
+        }
+
         $luta->delete();
 
         return response()->json(null, 204);

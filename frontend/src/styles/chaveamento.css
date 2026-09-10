@@ -121,6 +121,24 @@
   border-color: var(--ff-bg-baixo);
 }
 
+/* com dois botoes na faixa, o secundario vira contorno: sem isto os dois ficam
+   com o mesmo preenchimento claro e a hierarquia some */
+.chav-status--processando .ff-btn--secundario,
+.chav-status--erro .ff-btn--secundario,
+.chav-status--concluido .ff-btn--secundario {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.chav-status--processando .ff-btn--secundario:hover:not(:disabled),
+.chav-status--erro .ff-btn--secundario:hover:not(:disabled),
+.chav-status--concluido .ff-btn--secundario:hover:not(:disabled) {
+  background: transparent;
+  border-color: currentColor;
+  opacity: 0.75;
+}
+
 /* ---------- corpo: principal + trilha da direita ---------- */
 
 /* corpo + trilha da direita. A lista de lutas fica em coluna única de propósito:
@@ -346,5 +364,72 @@ a.chav-confronto-nome:hover {
 
   .chav-rebaixado .ff-seg > *:first-child {
     border-top: 0;
+  }
+}
+
+/* ---------- inscritos antes de existir chaveamento ---------- */
+
+/* Enquanto o chaveamento não foi gerado, a coluna principal mostra quem está
+   inscrito, agrupado por status: é a informação que o organizador usa para
+   decidir se já dá para gerar. */
+.chav-inscritos {
+  margin-bottom: var(--ff-e8);
+}
+
+.chav-grupo + .chav-grupo {
+  margin-top: var(--ff-e6);
+}
+
+.chav-grupo-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e3);
+  flex-wrap: wrap;
+  margin-bottom: var(--ff-e3);
+}
+
+.chav-grupo-num {
+  font-size: 18px;
+  color: var(--ff-texto);
+}
+
+.chav-inscritos-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ff-borda);
+}
+
+.chav-inscritos-lista li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ff-e4);
+  padding: var(--ff-e3) var(--ff-e4);
+}
+
+.chav-inscritos-lista li + li {
+  border-top: 1px solid var(--ff-borda);
+}
+
+.chav-inscrito-nome {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.chav-inscrito-cat {
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .chav-inscritos-lista li {
+    flex-direction: column;
+    gap: var(--ff-e1);
+  }
+
+  .chav-inscrito-cat {
+    text-align: left;
   }
 }

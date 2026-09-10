@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\StatusChaveamento;
 use App\Enums\StatusEvento;
 use App\Http\Resources\EventoPublicoDetalheResource;
 use App\Http\Resources\EventoPublicoResource;
@@ -43,15 +42,16 @@ class EventoPublicoController extends Controller
     }
 
     // Detalhe de um evento, público. Rascunho não aparece (nunca foi publicado);
-    // se o chaveamento já foi concluído, devolve o card (lutas e lista de espera)
-    // com os nomes dos atletas — resultado só depois que o evento acontece.
+    // se o organizador já divulgou o chaveamento, devolve o card (lutas e lista
+    // de espera) com os nomes dos atletas — resultado só depois que o evento
+    // acontece. Chaveamento gerado mas não divulgado não sai daqui.
     public function mostrar(Evento $evento): EventoPublicoDetalheResource
     {
         abort_if($evento->status === StatusEvento::Rascunho, 404);
 
         $evento->load(['organizador', 'modalidades', 'categoriasPeso']);
 
-        if ($evento->chaveamento_status === StatusChaveamento::Concluido) {
+        if ($evento->chaveamentoPublicado()) {
             $evento->load([
                 'lutas' => fn ($query) => $query->orderBy('id'),
                 'lutas.inscricaoA.atleta:id,name',

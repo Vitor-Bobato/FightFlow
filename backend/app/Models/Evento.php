@@ -35,12 +35,13 @@ class Evento extends Model
         'chaveamento_status',
         'chaveamento_iniciado_em',
         'chaveamento_gerado_em',
+        'chaveamento_publicado_em',
         'chaveamento_erro',
     ];
 
-    // Vai no JSON do evento para a interface do organizador saber se o
-    // resultado das lutas já pode ser registrado.
-    protected $appends = ['ja_ocorreu'];
+    // Vão no JSON do evento porque a interface do organizador decide por eles:
+    // quais ações mostrar no cartão e na tela de chaveamento, e quais selos.
+    protected $appends = ['ja_ocorreu', 'inscricoes_abertas', 'chaveamento_publicado'];
 
     protected function casts(): array
     {
@@ -53,6 +54,7 @@ class Evento extends Model
             'chaveamento_status' => StatusChaveamento::class,
             'chaveamento_iniciado_em' => 'datetime',
             'chaveamento_gerado_em' => 'datetime',
+            'chaveamento_publicado_em' => 'datetime',
         ];
     }
 
@@ -125,6 +127,27 @@ class Evento extends Model
     public function getJaOcorreuAttribute(): bool
     {
         return $this->jaOcorreu();
+    }
+
+    public function getInscricoesAbertasAttribute(): bool
+    {
+        return $this->inscricoesAbertas();
+    }
+
+    public function getChaveamentoPublicadoAttribute(): bool
+    {
+        return $this->chaveamentoPublicado();
+    }
+
+    /**
+     * O chaveamento está divulgado ao público. Gerar não divulga: o organizador
+     * revisa o card e publica quando quiser, e refazer o chaveamento tira do ar
+     * de novo.
+     */
+    public function chaveamentoPublicado(): bool
+    {
+        return $this->chaveamento_status === StatusChaveamento::Concluido
+            && $this->chaveamento_publicado_em !== null;
     }
 
     public function scopeJaOcorridos(Builder $query): Builder

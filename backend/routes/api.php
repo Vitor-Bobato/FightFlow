@@ -39,6 +39,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'disparar']);
     Route::get('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'mostrar']);
+    Route::patch('/eventos/{evento}/chaveamento/publicacao', [ChaveamentoController::class, 'publicacao']);
     Route::post('/eventos/{evento}/lutas-casadas', [ChaveamentoController::class, 'criarLutaCasada']);
 
     Route::patch('/lutas/{luta}/confirmacao', [LutaController::class, 'confirmar']);

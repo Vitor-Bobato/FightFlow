@@ -195,7 +195,7 @@ export default function LutaCard({
                   Cancelar luta
                 </button>
               )}
-              {casada && (
+              {casada && onRemover && (
                 <button
                   type="button"
                   className="ff-btn ff-btn--secundario"

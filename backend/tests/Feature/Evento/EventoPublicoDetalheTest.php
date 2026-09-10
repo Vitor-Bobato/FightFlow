@@ -87,9 +87,12 @@ class EventoPublicoDetalheTest extends TestCase
     ): void {
         $this->luta($evento, $status, $resultado);
 
+        // Concluído e divulgado: sem a divulgação o card não sai no público,
+        // e é isso que test_chaveamento_gerado_e_nao_divulgado_nao_aparece cobre.
         $evento->update([
             'chaveamento_status' => StatusChaveamento::Concluido,
             'chaveamento_gerado_em' => now(),
+            'chaveamento_publicado_em' => now(),
         ]);
     }
 
@@ -129,6 +132,17 @@ class EventoPublicoDetalheTest extends TestCase
             ->assertJsonPath('data.chaveamento.lutas.0.atleta_a.nome', 'Lucas Prado')
             ->assertJsonPath('data.chaveamento.lutas.0.atleta_b.nome', 'João Mendes')
             ->assertJsonPath('data.chaveamento.lutas.0.status', StatusLuta::Confirmada->value);
+    }
+
+    public function test_chaveamento_gerado_e_nao_divulgado_nao_aparece(): void
+    {
+        $evento = $this->evento();
+        $this->comChaveamento($evento);
+        $evento->update(['chaveamento_publicado_em' => null]);
+
+        $this->getJson("/api/eventos-publicos/{$evento->id}")
+            ->assertOk()
+            ->assertJsonPath('data.chaveamento', null);
     }
 
     public function test_card_publico_so_traz_lutas_confirmadas(): void

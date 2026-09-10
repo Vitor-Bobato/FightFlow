@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Enums\StatusChaveamento;
 use App\Enums\StatusLuta;
 use App\Models\Luta;
 use App\Models\User;
@@ -21,7 +20,7 @@ class EventoPublicoDetalheResource extends EventoPublicoResource
     public function toArray(Request $request): array
     {
         $jaOcorreu = $this->jaOcorreu();
-        $temChaveamento = $this->chaveamento_status === StatusChaveamento::Concluido
+        $temChaveamento = $this->chaveamentoPublicado()
             && $this->relationLoaded('lutas');
 
         return [
