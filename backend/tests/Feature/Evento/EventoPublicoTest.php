@@ -31,6 +31,36 @@ class EventoPublicoTest extends TestCase
             ->assertJsonPath('data.0.data_inicio', '2026-10-17');
     }
 
+    public function test_mural_avisa_se_o_card_de_lutas_foi_divulgado(): void
+    {
+        $base = ['status' => 'publicado', 'data_inicio' => now()->addWeek()];
+
+        Evento::factory()->create($base + [
+            'nome' => 'Sem chaveamento',
+            'chaveamento_status' => 'nao_gerado',
+        ]);
+        Evento::factory()->create($base + [
+            'nome' => 'Gerado e fora do ar',
+            'chaveamento_status' => 'concluido',
+            'chaveamento_gerado_em' => now(),
+            'chaveamento_publicado_em' => null,
+        ]);
+        Evento::factory()->create($base + [
+            'nome' => 'Divulgado',
+            'chaveamento_status' => 'concluido',
+            'chaveamento_gerado_em' => now(),
+            'chaveamento_publicado_em' => now(),
+        ]);
+
+        $resposta = $this->getJson('/api/eventos-publicos')->assertOk();
+
+        $porNome = collect($resposta->json('data'))->keyBy('nome');
+
+        $this->assertFalse($porNome['Sem chaveamento']['chaveamento_publicado']);
+        $this->assertFalse($porNome['Gerado e fora do ar']['chaveamento_publicado']);
+        $this->assertTrue($porNome['Divulgado']['chaveamento_publicado']);
+    }
+
     public function test_filtra_por_modalidade(): void
     {
         $muayThai = Modalidade::create(['nome' => 'Muay Thai']);

@@ -164,6 +164,10 @@ export default function Mural() {
 
                     <div className="mural-corpo">
                       <div className="mural-selos">
+                        {/* "Encerrado" vem primeiro por ser o fato mais forte do
+                            evento, e por ser o selo mais curto: à frente, ele
+                            equilibra a quebra de linha dos outros dois. */}
+                        {evento.encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
                         <span
                           className={
                             evento.inscricoes_abertas
@@ -173,7 +177,17 @@ export default function Mural() {
                         >
                           {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
                         </span>
-                        {evento.encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
+                        <span
+                          className={
+                            evento.chaveamento_publicado
+                              ? 'ff-selo ff-selo--ok ff-selo--forte'
+                              : 'ff-selo ff-selo--forte'
+                          }
+                        >
+                          {evento.chaveamento_publicado
+                            ? 'Card de lutas divulgado'
+                            : 'Card de lutas não divulgado'}
+                        </span>
                       </div>
 
                       <h3>{evento.nome}</h3>

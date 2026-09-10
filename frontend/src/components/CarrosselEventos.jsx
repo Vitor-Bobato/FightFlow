@@ -134,8 +134,15 @@ export default function CarrosselEventos({ eventos }) {
                   </span>
                 )}
                 <span className="cev-corpo">
-                  <span className={evento.inscricoes_abertas ? 'ff-selo ff-selo--ok' : 'ff-selo'}>
-                    {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
+                  <span className="cev-selos">
+                    <span className={evento.inscricoes_abertas ? 'ff-selo ff-selo--ok' : 'ff-selo'}>
+                      {evento.inscricoes_abertas ? 'Inscrições abertas' : 'Inscrições encerradas'}
+                    </span>
+                    <span className={evento.chaveamento_publicado ? 'ff-selo ff-selo--ok' : 'ff-selo'}>
+                      {evento.chaveamento_publicado
+                        ? 'Card de lutas divulgado'
+                        : 'Card de lutas não divulgado'}
+                    </span>
                   </span>
                   <span className="cev-nome">{evento.nome}</span>
                   <span className="cev-sub">

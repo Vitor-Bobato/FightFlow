@@ -26,6 +26,9 @@ class EventoPublicoResource extends JsonResource
             'taxa_inscricao' => $this->taxa_inscricao,
             'inscricoes_abertas' => $this->inscricoesAbertas(),
             'encerrado' => $this->estaEncerrado(),
+            // O mural e o carrossel avisam se o card de lutas já saiu, do mesmo
+            // jeito que avisam sobre a janela de inscrição.
+            'chaveamento_publicado' => $this->chaveamentoPublicado(),
             'organizador_nome' => $this->organizador?->name,
             'telefone_evento' => $this->telefone_evento,
             'email_evento' => $this->email_evento,

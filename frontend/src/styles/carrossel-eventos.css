@@ -104,6 +104,14 @@
   align-self: flex-start;
 }
 
+/* os dois selos (janela de inscrição e card de lutas) não cabem lado a lado na
+   largura do cartão, então quebram em linha própria */
+.cev-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e1);
+}
+
 .cev-nome {
   display: -webkit-box;
   -webkit-line-clamp: 2;
