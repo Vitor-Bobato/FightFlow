@@ -24,9 +24,10 @@ use Illuminate\Database\Seeder;
  * Massa de demonstração para a apresentação do TCC.
  *
  * A ideia é um circuito regional amador de Guarapuava/PR com história coerente:
- * cinco eventos que já aconteceram (com resultados, lista de espera e lutas
- * canceladas por lesão), e vários eventos futuros em todos os estados que a
- * interface mostra (aberto, encerrado, rascunho, cancelado, pago com pendências).
+ * seis eventos que já aconteceram (cinco com resultados, lista de espera e lutas
+ * canceladas por lesão, e um encerrado com o resultado ainda por publicar), e
+ * vários eventos futuros em todos os estados que a interface mostra (aberto,
+ * encerrado, rascunho, cancelado, pago com pendências).
  *
  * Não existe cartel declarado. O cartel de cada atleta é sempre derivado das
  * lutas confirmadas dos eventos já ocorridos, calculado na hora por
@@ -213,7 +214,7 @@ class DevSeeder extends Seeder
 
         $e1 = $this->evento($organizador, [
             'nome' => 'Copa FightFlow de Muay Thai',
-            'descricao' => 'Evento amador gratuito. Inscrições abertas e chaveamento já gerado.',
+            'descricao' => 'Evento amador gratuito. Inscrições abertas e chaveamento gerado, aguardando a divulgação.',
             'local' => 'Ginásio Municipal, Guarapuava PR',
             'data_inicio' => now()->addDays(32)->toDateString(),
             'inscricoes_inicio' => now()->subDays(10),
@@ -223,6 +224,10 @@ class DevSeeder extends Seeder
             'email_evento' => 'contato@copafightflow.com.br',
             'chaveamento_status' => StatusChaveamento::Concluido,
             'chaveamento_gerado_em' => now()->subDays(1),
+            // Gerado e ainda NÃO divulgado de propósito: é o evento para o
+            // organizador revisar o card e publicar. Enquanto isto for nulo, o
+            // evento público mostra "o chaveamento ainda não foi divulgado".
+            'chaveamento_publicado_em' => null,
         ], ['Muay Thai', 'Boxe'], [
             ['Peso Leve', 'masculino'], ['Peso Pena', 'feminino'],
             ['Peso Médio', 'masculino'], ['Peso Leve', 'feminino'],
@@ -428,6 +433,191 @@ class DevSeeder extends Seeder
                 'cancelada_por_id' => $organizador->id, 'motivo_cancelamento' => $motivoE6,
             ]);
         }
+
+        // ================================================================
+        // E13 — EVENTO JÁ OCORRIDO, RESULTADO AINDA NÃO PUBLICADO
+        // ================================================================
+        // O evento mais recente do circuito: aconteceu há 3 dias, o card está
+        // fechado e as lutas confirmadas, mas nenhum resultado foi lançado. É o
+        // cenário para o organizador publicar os resultados ao vivo e ver o
+        // mural e os cartéis mudarem: enquanto `resultado` for nulo a luta não
+        // conta no cartel, e o card público mostra a luta sem placar.
+        //
+        // Vem por último de propósito: as lutas daqui não entram no
+        // `diferenca_cartel` estimado dos eventos acima.
+        $rodrigo = $this->atleta('Rodrigo Vasques', Sexo::Masculino);
+        $michel = $this->atleta('Michel Fontes', Sexo::Masculino);
+        $tiago = $this->atleta('Tiago Brandão', Sexo::Masculino);
+        $sabrina = $this->atleta('Sabrina Klein', Sexo::Feminino);
+        $elisa = $this->atleta('Elisa Moraes', Sexo::Feminino);
+        $wagner = $this->atleta('Wagner Dutra', Sexo::Masculino);
+        $alex = $this->atleta('Alex Pontes', Sexo::Masculino);
+        $jonas = $this->atleta('Jonas Ferrari', Sexo::Masculino);
+
+        $e13 = $this->eventoPassado($organizador, 'Noite dos Campeões — Guarapuava', 'Evento encerrado. O card foi todo disputado e a organização ainda não publicou os resultados.', 'Ginásio Municipal, Guarapuava PR', 3, ['Muay Thai', 'K1'], [
+            ['Peso Meio-Médio', 'masculino'], ['Peso Leve', 'masculino'],
+            ['Peso Pena', 'masculino'], ['Peso Galo', 'feminino'], ['Peso Pesado', 'masculino'],
+        ]);
+
+        // Confirmadas e sem resultado: são estas que o organizador publica
+        $this->disputar($e13, $veterano, $marcelo, $k1, $mmM, null);          // 5º encontro da rivalidade
+        $this->disputar($e13, $competidor, $igor, $mt, $leveM, null);
+        $this->disputar($e13, $novato, $rodrigo, $mt, $leveM, null);          // a primeira luta do novato
+        $this->disputar($e13, $capitao, $nina, $k1, $galoF, null);
+        $this->disputar($e13, $carlos, $tiago, $mt, $penaM, null);
+        $this->disputar($e13, $sabrina, $elisa, $k1, $galoF, null);
+
+        // Pendente: o organizador precisa confirmar antes de poder lançar o resultado
+        $this->disputar($e13, $atleta1, $michel, $mt, $leveM, null, StatusLuta::Pendente);
+
+        // Cancelada na pesagem: não recebe resultado nenhum
+        $this->disputar($e13, $wagner, $alex, $k1, $mmM, null, StatusLuta::Cancelada, ['motivo' => MotivoCancelamentoLuta::Lesao]);
+
+        // Único peso pesado inscrito: ficou sem par
+        $this->esperaDe($e13, $jonas, $k1, $pesadoM, MotivoEspera::SozinhoNaCategoria);
+
+        // ================================================================
+        // EVENTOS FUTUROS COBRINDO OS ESTADOS DO CARD DE LUTAS
+        // ================================================================
+        // Os eventos acima deixavam um buraco: nenhum evento futuro tinha o card
+        // divulgado, então não dava para ver o selo "Card de lutas divulgado" no
+        // mural de ativos, nem refazer um chaveamento que já está no ar. Também
+        // não havia nenhum evento em erro. Os quatro abaixo fecham a matriz.
+
+        $lucas = $this->atleta('Lucas Fontana', Sexo::Masculino);
+        $paulo = $this->atleta('Paulo Serra', Sexo::Masculino);
+        $rafaela = $this->atleta('Rafaela Cordeiro', Sexo::Feminino);
+        $tatiane = $this->atleta('Tatiane Vargas', Sexo::Feminino);
+        $joao = $this->atleta('João Bentes', Sexo::Masculino);
+        $samuel = $this->atleta('Samuel Áreas', Sexo::Masculino);
+
+        // E14 — CONCLUÍDO E DIVULGADO, evento ainda por acontecer.
+        // É o card publicado: sai no mural de ativos com o selo verde, o público
+        // vê as lutas confirmadas, e é aqui que se demonstra refazer um
+        // chaveamento que já está no ar (refazer tira do ar).
+        $e14 = $this->evento($organizador, [
+            'nome' => 'Copa Campo Real de Muay Thai',
+            'descricao' => 'Inscrições encerradas e card de lutas divulgado. O evento acontece nas próximas semanas.',
+            'local' => 'Arena Campo Real, Guarapuava PR',
+            'data_inicio' => now()->addDays(14)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(35),
+            'inscricoes_fim' => now()->subDays(3),
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 99999-0001',
+            'email_evento' => 'contato@copacamporeal.com.br',
+            'chaveamento_status' => StatusChaveamento::Concluido,
+            'chaveamento_gerado_em' => now()->subDays(2),
+            'chaveamento_publicado_em' => now()->subDays(2),
+        ], ['Muay Thai', 'K1'], [
+            ['Peso Leve', 'masculino'], ['Peso Meio-Médio', 'masculino'],
+            ['Peso Pena', 'masculino'], ['Peso Galo', 'feminino'], ['Peso Palha', 'feminino'],
+        ]);
+        $this->disputar($e14, $competidor, $diegoC, $mt, $leveM, null);
+        $this->disputar($e14, $veterano, $wagner, $k1, $mmM, null);
+        $this->disputar($e14, $atleta1, $otavio, $mt, $leveM, null);
+        $this->disputar($e14, $capitao, $nina, $k1, $galoF, null);
+        $this->disputar($e14, $lucas, $paulo, $mt, $leveM, null);
+        // Pendente e cancelada não saem no card público, só na tela do organizador
+        $this->disputar($e14, $novato, $michel, $mt, $leveM, null, StatusLuta::Pendente);
+        $this->disputar($e14, $amanda, $beatriz, $mt, $palhaF, null, StatusLuta::Cancelada, ['motivo' => MotivoCancelamentoLuta::Lesao]);
+        // Casada: põe o contorno "Casada" num card que está no ar
+        $this->luta(
+            $e14,
+            $this->inscricaoDe($e14, $rafaela, $k1, $galoF),
+            $this->inscricaoDe($e14, $tatiane, $k1, $galoF),
+            $k1,
+            null,
+            OrigemLuta::Casada,
+            StatusLuta::Confirmada
+        );
+        $this->esperaDe($e14, $gilberto, $mt, $penaM, MotivoEspera::SozinhoNaCategoria);
+
+        // E15 — CONCLUÍDO E DIVULGADO, do outro organizador.
+        // Card publicado visto de fora: o Organizador Demo não vê este evento no
+        // "Meus eventos" nem abre o chaveamento dele (Policy), mas qualquer
+        // pessoa vê o card na página pública.
+        $e15 = $this->evento($organizador2, [
+            'nome' => 'Desafio Fênix de Boxe',
+            'descricao' => 'Card divulgado pela Equipe Fênix. Inscrições encerradas.',
+            'local' => 'Teatro Guairacá, Guarapuava PR',
+            'data_inicio' => now()->addDays(20)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(30),
+            'inscricoes_fim' => now()->subDays(5),
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 98888-0002',
+            'redes_sociais_evento' => 'https://instagram.com/equipefenix',
+            'chaveamento_status' => StatusChaveamento::Concluido,
+            'chaveamento_gerado_em' => now()->subDays(4),
+            'chaveamento_publicado_em' => now()->subDays(4),
+        ], ['Boxe'], [
+            ['Peso Galo', 'feminino'], ['Peso Pena', 'feminino'], ['Peso Médio', 'masculino'],
+        ]);
+        $this->disputar($e15, $capitao, $sabrina, $boxe, $galoF, null);
+        $this->disputar($e15, $atleta2, $juliana, $boxe, $penaF, null);
+        $this->disputar($e15, $joao, $samuel, $boxe, $medioM, null);
+        $this->esperaDe($e15, $ricardo, $boxe, $medioM, MotivoEspera::SemParDisponivel);
+
+        // E16 — NÃO GERADO, com os três status de inscrição.
+        // É o evento para ver a lista de inscritos antes de existir chaveamento:
+        // confirmadas, pendentes de pagamento e canceladas na mesma tela. O
+        // evento 8 só tem confirmadas e pendentes.
+        $e16 = $this->evento($organizador, [
+            'nome' => 'Copa das Araucárias',
+            'descricao' => 'Inscrições abertas, chaveamento ainda não gerado. Tem inscrição confirmada, pendente de pagamento e cancelada.',
+            'local' => 'Ginásio do SESC, Guarapuava PR',
+            'data_inicio' => now()->addDays(34)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(12),
+            'inscricoes_fim' => now()->addDays(16),
+            'limite_vagas' => 20,
+            'taxa_inscricao' => 45.00,
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 99999-0001',
+        ], ['Muay Thai'], [
+            ['Peso Leve', 'masculino'], ['Peso Pena', 'feminino'], ['Peso Galo', 'masculino'],
+        ]);
+        foreach ([$fabio, $igor, $eduardo, $otavio, $diegoC] as $atleta) {
+            $this->inscrever($e16, $atleta, $mt, $leveM, StatusInscricao::Confirmada, ['valor_taxa' => 45, 'pagamento_confirmado_em' => now()->subDays(2)]);
+        }
+        $this->inscrever($e16, $helena, $mt, $penaF, StatusInscricao::Confirmada, ['valor_taxa' => 45, 'pagamento_confirmado_em' => now()->subDay()]);
+        $this->inscrever($e16, $rafaela, $mt, $penaF, StatusInscricao::Confirmada, ['valor_taxa' => 45, 'pagamento_confirmado_em' => now()->subDay()]);
+        $this->inscrever($e16, $novato, $mt, $leveM, StatusInscricao::Pendente, ['inscrito_por_id' => $novato->id, 'valor_taxa' => 45]);
+        $this->inscrever($e16, $rodrigo, $mt, $leveM, StatusInscricao::Pendente, ['valor_taxa' => 45]);
+        $this->inscrever($e16, $anderson, $mt, $galoM, StatusInscricao::Pendente, ['valor_taxa' => 45]);
+        $this->inscrever($e16, $competidor, $mt, $leveM, StatusInscricao::Cancelada, [
+            'inscrito_por_id' => $competidor->id, 'valor_taxa' => 45,
+            'cancelada_em' => now()->subDays(3),
+            'motivo_cancelamento' => 'Vou disputar a Copa Campo Real no mesmo mês e prefiro não acumular as duas.',
+        ]);
+        $this->inscrever($e16, $vinicius, $mt, $galoM, StatusInscricao::Cancelada, [
+            'valor_taxa' => 45, 'cancelada_em' => now()->subDays(2),
+            'cancelada_por_id' => $organizador->id,
+            'motivo_cancelamento' => 'Atestado de aptidão física fora da validade. Reenvie o documento para reabrirmos a inscrição.',
+        ]);
+
+        // E17 — chaveamento em ERRO.
+        // Único evento nesse estado: a tela do organizador mostra a faixa
+        // vermelha com a mensagem e o botão de tentar de novo. Para o público não
+        // muda nada, o evento só aparece sem card.
+        $e17 = $this->evento($organizador, [
+            'nome' => 'Circuito Paranaense — Etapa 4',
+            'descricao' => 'Quarta etapa do circuito estadual amador. Inscrições abertas.',
+            'local' => 'Ginásio Municipal, Guarapuava PR',
+            'data_inicio' => now()->addDays(45)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(9),
+            'inscricoes_fim' => now()->addDays(24),
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 99999-0001',
+            'chaveamento_status' => StatusChaveamento::Erro,
+            'chaveamento_erro' => 'O processamento não respondeu no tempo esperado. '
+                .'Confira se o worker da fila está rodando (php artisan queue:work redis) e tente de novo.',
+        ], ['Muay Thai', 'Boxe'], [
+            ['Peso Leve', 'masculino'], ['Peso Meio-Médio', 'masculino'], ['Peso Palha', 'feminino'],
+        ]);
+        foreach ([$lucas, $paulo, $joao, $samuel] as $atleta) {
+            $this->inscrever($e17, $atleta, $mt, $leveM, StatusInscricao::Confirmada);
+        }
+        $this->inscrever($e17, $poliana, $mt, $palhaF, StatusInscricao::Confirmada);
+        $this->inscrever($e17, $larissaP, $mt, $palhaF, StatusInscricao::Confirmada);
     }
 
     // ------------------------------------------------------------------
@@ -479,6 +669,7 @@ class DevSeeder extends Seeder
             'telefone_evento' => '(42) 99999-0001',
             'chaveamento_status' => StatusChaveamento::Concluido,
             'chaveamento_gerado_em' => now()->subDays($diasAtras + 1),
+            'chaveamento_publicado_em' => now()->subDays($diasAtras + 1),
         ], $modalidades, $categorias);
     }
 
@@ -522,7 +713,11 @@ class DevSeeder extends Seeder
             'motivo_cancelamento' => $extras['motivo'] ?? null,
         ]);
 
-        if ($status === StatusLuta::Confirmada) {
+        // Mesma regra do CartelDoPerfil: confirmada, com resultado, em evento
+        // que já ocorreu. Contar as outras faria o `diferenca_cartel` gravado
+        // divergir dos cartéis que a tela mostra ao lado dele, e chegaria a
+        // passar do teto de veto numa luta que o algoritmo teria aceitado.
+        if ($status === StatusLuta::Confirmada && $resultado !== null && $evento->data_inicio->lt(now()->startOfDay())) {
             $this->lutasAte[$a->id] = ($this->lutasAte[$a->id] ?? 0) + 1;
             $this->lutasAte[$b->id] = ($this->lutasAte[$b->id] ?? 0) + 1;
         }
