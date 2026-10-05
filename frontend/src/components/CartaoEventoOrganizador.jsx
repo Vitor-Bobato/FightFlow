@@ -46,6 +46,17 @@ function selosDoEvento(evento) {
   return selos
 }
 
+/**
+ * Quanto falta para o evento cancelado sair do banco de vez. O backend manda os
+ * dias contados; aqui só se escolhe a frase, porque "em 1 dias" e "em 0 dias"
+ * não se leem bem. Zero quer dizer que o prazo venceu e o próximo expurgo leva.
+ */
+function avisoDeExpurgo(dias) {
+  if (dias === 0) return 'Prazo vencido: será apagado no próximo expurgo.'
+  if (dias === 1) return 'Será apagado amanhã.'
+  return `Será apagado em ${dias} dias.`
+}
+
 // Cartão de um evento na visão do organizador, com as ações dele. O nome abre
 // a página pública do evento; rascunho não tem página pública, então abre a
 // edição.
@@ -75,11 +86,19 @@ export default function CartaoEventoOrganizador({ evento, onExcluir }) {
             {formatarDataHora(evento.inscricoes_fim)}
           </span>
         </div>
+        {evento.status === 'cancelado' && evento.dias_para_expurgo !== null && (
+          <p className="evo-expurgo">{avisoDeExpurgo(evento.dias_para_expurgo)}</p>
+        )}
       </div>
       <div className="evo-acoes">
-        <Link to={`/eventos/${evento.id}/chaveamento`} className="ff-btn ff-btn--primario">
-          Chaveamento
-        </Link>
+        {/* Evento cancelado não vai acontecer, então não tem card de lutas a
+            montar. Editar continua ali porque é por onde se desfaz o
+            cancelamento, voltando o status para publicado. */}
+        {evento.status !== 'cancelado' && (
+          <Link to={`/eventos/${evento.id}/chaveamento`} className="ff-btn ff-btn--primario">
+            Chaveamento
+          </Link>
+        )}
         <Link to={`/eventos/${evento.id}/editar`} className="ff-btn ff-btn--secundario">
           Editar
         </Link>

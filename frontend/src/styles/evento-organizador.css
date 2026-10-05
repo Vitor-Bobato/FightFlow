@@ -91,3 +91,16 @@
     width: auto;
   }
 }
+
+/* Aviso de que o evento cancelado tem prazo no banco. Usa a paleta de perigo
+   tingida, como o destaque de cancelamento das inscrições, porque é um aviso
+   de perda de dados, não um selo de situação. Fica depois da meta, colado no
+   corpo, e não entra na faixa de selos. */
+.evo-expurgo {
+  margin: var(--ff-e3) 0 0;
+  padding: 9px 11px;
+  background: var(--ff-perigo-tinta);
+  border-left: 3px solid var(--ff-perigo-borda);
+  font: 600 13px/1.4 var(--ff-corpo);
+  color: var(--ff-perigo-texto);
+}
