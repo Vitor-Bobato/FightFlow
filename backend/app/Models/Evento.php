@@ -18,6 +18,13 @@ class Evento extends Model
 
     protected $table = 'eventos';
 
+    /**
+     * Prazo entre o cancelamento e o apagamento definitivo. Mora aqui porque
+     * tanto a tela (pelo `dias_para_expurgo`) quanto o comando de expurgo
+     * precisam do mesmo numero, e duas copias divergiriam.
+     */
+    public const DIAS_PARA_EXPURGO = 30;
+
     protected $fillable = [
         'organizador_id',
         'nome',
@@ -29,6 +36,7 @@ class Evento extends Model
         'limite_vagas',
         'taxa_inscricao',
         'status',
+        'cancelado_em',
         'telefone_evento',
         'email_evento',
         'redes_sociais_evento',
@@ -41,12 +49,13 @@ class Evento extends Model
 
     // Vão no JSON do evento porque a interface do organizador decide por eles:
     // quais ações mostrar no cartão e na tela de chaveamento, e quais selos.
-    protected $appends = ['ja_ocorreu', 'inscricoes_abertas', 'chaveamento_publicado'];
+    protected $appends = ['ja_ocorreu', 'inscricoes_abertas', 'chaveamento_publicado', 'dias_para_expurgo'];
 
     protected function casts(): array
     {
         return [
             'status' => StatusEvento::class,
+            'cancelado_em' => 'datetime',
             'data_inicio' => 'date:Y-m-d',
             'inscricoes_inicio' => 'datetime',
             'inscricoes_fim' => 'datetime',
@@ -56,6 +65,30 @@ class Evento extends Model
             'chaveamento_gerado_em' => 'datetime',
             'chaveamento_publicado_em' => 'datetime',
         ];
+    }
+
+    /**
+     * Cancelar um evento hoje nao e uma acao propria: o organizador troca o
+     * campo Status no formulario de edicao, que cai no update generico. Manter
+     * a regra no model, e nao no controller, cobre esse caminho, o seeder e
+     * qualquer endpoint que venha depois.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Evento $evento) {
+            if ($evento->status === StatusEvento::Cancelado) {
+                // Nao sobrescreve data ja gravada: a massa de demonstracao
+                // semeia cancelamento antigo de proposito, para exercitar a
+                // contagem do expurgo.
+                $evento->cancelado_em ??= now();
+
+                return;
+            }
+
+            // Evento que volta a ser rascunho ou publicado sai da fila do
+            // expurgo, e a contagem recomeca se for cancelado de novo.
+            $evento->cancelado_em = null;
+        });
     }
 
     public function organizador(): BelongsTo
@@ -140,6 +173,22 @@ class Evento extends Model
     }
 
     /**
+     * Quantos dias faltam para o evento cancelado ser apagado em definitivo.
+     * Nulo quando o evento nao esta cancelado. Chega a zero, e nao a negativo,
+     * quando o prazo venceu e o expurgo ainda nao rodou.
+     */
+    public function getDiasParaExpurgoAttribute(): ?int
+    {
+        if ($this->cancelado_em === null) {
+            return null;
+        }
+
+        $expurgo = $this->cancelado_em->copy()->addDays(self::DIAS_PARA_EXPURGO)->startOfDay();
+
+        return max(0, (int) now()->startOfDay()->diffInDays($expurgo, false));
+    }
+
+    /**
      * O chaveamento está divulgado ao público. Gerar não divulga: o organizador
      * revisa o card e publica quando quiser, e refazer o chaveamento tira do ar
      * de novo.
@@ -160,6 +209,27 @@ class Evento extends Model
     {
         return $query->where('status', StatusEvento::Publicado)
             ->whereDate('data_inicio', '>=', now()->toDateString());
+    }
+
+    public function scopeRascunhos(Builder $query): Builder
+    {
+        return $query->where('status', StatusEvento::Rascunho);
+    }
+
+    public function scopeCancelados(Builder $query): Builder
+    {
+        return $query->where('status', StatusEvento::Cancelado);
+    }
+
+    /**
+     * Cancelados que passaram do prazo e devem ser apagados em definitivo.
+     * Usado pelo comando `eventos:expurgar-cancelados`.
+     */
+    public function scopeExpurgaveis(Builder $query, ?int $dias = null): Builder
+    {
+        return $query->cancelados()
+            ->whereNotNull('cancelado_em')
+            ->where('cancelado_em', '<=', now()->subDays($dias ?? self::DIAS_PARA_EXPURGO));
     }
 
     public function scopeEncerrados(Builder $query): Builder

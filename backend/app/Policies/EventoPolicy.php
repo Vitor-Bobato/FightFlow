@@ -8,9 +8,14 @@ use App\Models\User;
 
 class EventoPolicy
 {
+    /**
+     * `GET /api/eventos` e o painel do organizador, nao um catalogo: devolve so
+     * os eventos de quem pediu. Quem nao organiza nao tem o que ver ali, e o
+     * mural publico (`/api/eventos-publicos`) e o caminho de quem so consulta.
+     */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->tipo_conta === TipoConta::Organizador;
     }
 
     public function view(User $user, Evento $evento): bool

@@ -29,7 +29,10 @@ export const api = {
   forgotPassword: (payload) => request('/forgot-password', { method: 'POST', body: payload }),
   resetPassword: (payload) => request('/reset-password', { method: 'POST', body: payload }),
 
-  listarEventos: (token) => request('/eventos', { token }),
+  // Painel do organizador. A vista escolhe o conjunto ('ativos' por padrao no
+  // backend): ativos, rascunhos, passados ou cancelados.
+  listarEventos: (token, vista) =>
+    request(`/eventos${vista ? `?vista=${vista}` : ''}`, { token }),
   buscarEvento: (id, token) => request(`/eventos/${id}`, { token }),
   criarEvento: (payload, token) => request('/eventos', { method: 'POST', body: payload, token }),
   atualizarEvento: (id, payload, token) => request(`/eventos/${id}`, { method: 'PUT', body: payload, token }),

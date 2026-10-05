@@ -63,10 +63,11 @@ export default function Home() {
 
     // O primeiro bloco é "Meus eventos" para o organizador e "Inscrições
     // ativas" para quem compete ou inscreve atletas.
+    // A Home mostra só os eventos ativos do organizador: é tela de trabalho, e
+    // o que importa aqui é o que ainda vai acontecer. Rascunho, passado e
+    // cancelado ficam nas abas do painel. O recorte por dono é do backend.
     const pessoal = ehOrganizador
-      ? api
-          .listarEventos(token)
-          .then((todos) => vivo && setMeusEventos(todos.filter((e) => e.organizador?.id === user.id)))
+      ? api.listarEventos(token, 'ativos').then((lista) => vivo && setMeusEventos(lista))
       : api.minhasInscricoes(token).then((dados) => vivo && setInscricoes(dados))
 
     pessoal
@@ -176,15 +177,21 @@ export default function Home() {
       {ehOrganizador ? (
         <section className="home-bloco">
           <div className="home-bloco-cab">
-            <h2>Meus eventos</h2>
-            <Link to="/eventos/novo" className="ff-btn ff-btn--primario">
-              Criar evento
-            </Link>
+            <h2>Meus eventos ativos</h2>
+            <div className="home-bloco-acoes">
+              <Link to="/dashboard" className="ff-btn ff-btn--secundario">
+                Ver todos
+              </Link>
+              <Link to="/eventos/novo" className="ff-btn ff-btn--primario">
+                Criar evento
+              </Link>
+            </div>
           </div>
           {carregado && meusEventos.length === 0 ? (
             <div className="ff-vazio">
               <p>
-                Você ainda não criou eventos. <Link to="/eventos/novo">Criar evento</Link>.
+                Nenhum evento ativo agora. Rascunhos, encerrados e cancelados estão em{' '}
+                <Link to="/dashboard">Meus eventos</Link>, ou <Link to="/eventos/novo">crie um evento</Link>.
               </p>
             </div>
           ) : (

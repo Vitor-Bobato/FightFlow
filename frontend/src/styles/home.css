@@ -110,9 +110,18 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--ff-e3);
   padding-bottom: var(--ff-e2);
   border-bottom: 1px solid var(--ff-borda);
+}
+
+/* "Ver todos" mais "Criar evento" andam juntos à direita do título, e quebram
+   para a linha de baixo no celular em vez de apertar o título. */
+.home-bloco-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
 }
 
 .home-bloco-cab h2 {

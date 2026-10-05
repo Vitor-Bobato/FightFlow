@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Evento;
 
+use App\Enums\StatusEvento;
 use App\Models\CategoriaPeso;
 use App\Models\Evento;
 use App\Models\Modalidade;
@@ -38,12 +39,21 @@ class EventoCrudTest extends TestCase
         ], $sobrescreve);
     }
 
-    public function test_lista_eventos_para_qualquer_autenticado(): void
+    /**
+     * A listagem e o painel do organizador, nao um catalogo: traz so os eventos
+     * dele. Quem nao organiza leva 403. As quatro vistas do painel e o recorte
+     * por dono estao cobertos em `PainelOrganizadorTest`.
+     */
+    public function test_lista_eventos_traz_so_os_do_organizador_logado(): void
     {
-        $user = User::factory()->competidor()->create();
-        Evento::factory()->count(2)->create();
+        $organizador = User::factory()->organizador()->create();
+        Evento::factory()->count(2)->for($organizador, 'organizador')->create([
+            'status' => StatusEvento::Publicado,
+            'data_inicio' => now()->addWeeks(4)->format('Y-m-d'),
+        ]);
+        Evento::factory()->create();
 
-        $response = $this->withHeaders($this->tokenHeader($user))->getJson('/api/eventos');
+        $response = $this->withHeaders($this->tokenHeader($organizador))->getJson('/api/eventos');
 
         $response->assertOk()->assertJsonCount(2);
     }

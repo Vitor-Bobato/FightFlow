@@ -26,3 +26,34 @@
 .dash-lista {
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
 }
+
+/* A faixa das quatro vistas. O .ff-seg do tema não quebra linha (nowrap, para
+   os rótulos não partirem no meio), e quatro rótulos em caixa alta passam de
+   390px, então a faixa rola na horizontal no celular em vez de empurrar a
+   página. No desktop sobra espaço e nada rola. */
+.dash-vistas {
+  margin-bottom: var(--ff-e5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* o segmentado é fit-content, e dentro de um contêiner que rola precisa poder
+   passar da largura visível sem ser comprimido */
+.dash-vistas .ff-seg {
+  min-width: max-content;
+}
+
+.dash-nota {
+  margin: calc(var(--ff-e5) * -1 + var(--ff-e2)) 0 var(--ff-e5);
+  max-width: 68ch;
+  font: 400 13px/1.6 var(--ff-corpo);
+  color: var(--ff-texto-fraco);
+}
+
+@media (max-width: 640px) {
+  .dash-vistas .ff-seg > * {
+    padding: 12px 14px;
+  }
+}

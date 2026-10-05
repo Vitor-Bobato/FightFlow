@@ -5,16 +5,42 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEventoRequest;
 use App\Http\Requests\UpdateEventoRequest;
 use App\Models\Evento;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class EventoController extends Controller
 {
-    public function index(): JsonResponse
+    /**
+     * As quatro vistas do painel do organizador. Juntas cobrem todos os
+     * eventos dele sem se sobrepor, porque "ativos" e "passados" dividem os
+     * publicados pela data e as outras duas sao status fechados.
+     */
+    private const VISTAS = ['ativos', 'rascunhos', 'passados', 'cancelados'];
+
+    /**
+     * Painel do organizador: so os eventos de quem pediu, numa vista por vez.
+     * O que esta por vir vem do mais proximo para o mais distante; o que ja
+     * passou vem do mais recente, que e o que o organizador procura.
+     */
+    public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Evento::class);
 
-        $eventos = Evento::with(['organizador', 'modalidades', 'categoriasPeso'])->get();
+        $filtros = $request->validate([
+            'vista' => ['nullable', 'in:'.implode(',', self::VISTAS)],
+        ]);
+
+        $vista = $filtros['vista'] ?? 'ativos';
+
+        $eventos = Evento::with(['organizador', 'modalidades', 'categoriasPeso'])
+            ->where('organizador_id', $request->user()->id)
+            ->when($vista === 'ativos', fn (Builder $query) => $query->ativos()->orderBy('data_inicio'))
+            ->when($vista === 'rascunhos', fn (Builder $query) => $query->rascunhos()->orderBy('data_inicio'))
+            ->when($vista === 'passados', fn (Builder $query) => $query->jaOcorridos()->orderByDesc('data_inicio'))
+            ->when($vista === 'cancelados', fn (Builder $query) => $query->cancelados()->orderByDesc('cancelado_em'))
+            ->get();
 
         return response()->json($eventos);
     }

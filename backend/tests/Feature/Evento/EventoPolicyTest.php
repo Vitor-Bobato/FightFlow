@@ -87,15 +87,21 @@ class EventoPolicyTest extends TestCase
         $response->assertForbidden();
     }
 
+    /**
+     * Ver um evento especifico continua liberado para qualquer conta logada,
+     * mas a listagem virou o painel do organizador e responde 403 para quem nao
+     * organiza. Antes ela devolvia todos os eventos de todos os organizadores,
+     * inclusive rascunhos, para qualquer conta.
+     */
     #[DataProvider('tiposNaoOrganizadorProvider')]
-    public function test_qualquer_tipo_de_conta_visualiza_e_lista_eventos(string $estadoFactory): void
+    public function test_qualquer_tipo_de_conta_visualiza_evento_mas_nao_lista_o_painel(string $estadoFactory): void
     {
         $user = User::factory()->{$estadoFactory}()->create();
         $evento = Evento::factory()->create();
 
         $this->withHeaders($this->tokenHeader($user))
             ->getJson('/api/eventos')
-            ->assertOk();
+            ->assertForbidden();
 
         $this->withHeaders($this->tokenHeader($user))
             ->getJson("/api/eventos/{$evento->id}")
