@@ -433,3 +433,23 @@ a.chav-confronto-nome:hover {
     text-align: left;
   }
 }
+
+/* Aviso de chaveamento travado. Fica logo abaixo da linha de status, com o
+   selo embutido no texto, porque a trava é um fato do card e não uma ação. */
+.chav-travado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+  margin: var(--ff-e2) 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Atalhos de prazo do modal de reabertura, acima do campo de data. */
+.chav-prazos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e2);
+  margin-bottom: var(--ff-e3);
+}

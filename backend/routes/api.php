@@ -40,9 +40,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'disparar']);
     Route::get('/eventos/{evento}/chaveamento', [ChaveamentoController::class, 'mostrar']);
     Route::patch('/eventos/{evento}/chaveamento/publicacao', [ChaveamentoController::class, 'publicacao']);
+    Route::patch('/eventos/{evento}/chaveamento/trava', [ChaveamentoController::class, 'trava']);
+    Route::patch('/eventos/{evento}/inscricoes/reabertura', [ChaveamentoController::class, 'reabrirInscricoes']);
     Route::post('/eventos/{evento}/lutas-casadas', [ChaveamentoController::class, 'criarLutaCasada']);
 
     Route::patch('/lutas/{luta}/confirmacao', [LutaController::class, 'confirmar']);
     Route::patch('/lutas/{luta}/resultado', [LutaController::class, 'registrarResultado']);
+    Route::patch('/lutas/{luta}', [LutaController::class, 'editar']);
     Route::delete('/lutas/{luta}', [LutaController::class, 'removerCasada']);
 });

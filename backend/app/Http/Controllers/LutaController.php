@@ -7,6 +7,7 @@ use App\Enums\OrigemLuta;
 use App\Enums\ResultadoLuta;
 use App\Enums\StatusLuta;
 use App\Http\Requests\ConfirmarLutaRequest;
+use App\Http\Requests\EditarLutaRequest;
 use App\Http\Requests\RegistrarResultadoLutaRequest;
 use App\Http\Resources\LutaResource;
 use App\Models\Luta;
@@ -19,9 +20,26 @@ use Illuminate\Validation\ValidationException;
 // casada criada por engano (RF03).
 class LutaController extends Controller
 {
+    /**
+     * Travado, o card está congelado: nada que mude quem luta com quem passa.
+     * Registrar o resultado fica de fora porque não muda a composição, e sem
+     * essa exceção a trava inviabilizaria o fluxo depois do evento.
+     */
+    private function recusarSeTravado(Luta $luta): void
+    {
+        if ($luta->evento->chaveamentoTravado()) {
+            throw ValidationException::withMessages([
+                'chaveamento' => 'O chaveamento está travado e as lutas não podem ser alteradas. '
+                    .'Destrave antes de mexer no card.',
+            ]);
+        }
+    }
+
     public function confirmar(ConfirmarLutaRequest $request, Luta $luta): JsonResponse
     {
         Gate::authorize('gerenciar', $luta);
+
+        $this->recusarSeTravado($luta);
 
         $status = $request->enum('status', StatusLuta::class);
         $cancelando = $status === StatusLuta::Cancelada;
@@ -64,11 +82,60 @@ class LutaController extends Controller
         return $this->resposta($luta);
     }
 
+    /**
+     * Edição completa de uma luta já estabelecida (decisão do Vitor em
+     * 2026-10-05). Resolve o imprevisto de véspera — lesão, desistência, atleta
+     * de última hora — sem obrigar a refazer o pareamento inteiro. Com o
+     * chaveamento travado é preciso destravar antes: travado é congelado.
+     *
+     * A luta editada passa a valer como decisão manual do organizador, e não
+     * mais como saída do algoritmo. Isso é honesto e é o que a protege: o Job
+     * apaga só as lutas de `origem = algoritmo` ao refazer, então sem a troca
+     * de origem uma luta corrigida à mão evaporaria num refazer depois de
+     * destravar.
+     */
+    public function editar(EditarLutaRequest $request, Luta $luta): JsonResponse
+    {
+        Gate::authorize('gerenciar', $luta);
+
+        $this->recusarSeTravado($luta);
+
+        // Mesma regra de 2026-09-10: depois do evento, a composição do card não
+        // muda mais, porque é dela que sai o cartel dos atletas.
+        if ($luta->evento->jaOcorreu()) {
+            throw ValidationException::withMessages([
+                'luta' => 'O evento já aconteceu e a luta não pode mais ser alterada. '
+                    .'Uma luta que não saiu deve ser cancelada, com o motivo.',
+            ]);
+        }
+
+        // Trocar os atletas de uma luta com resultado deixaria o resultado
+        // órfão, apontando para um confronto que não é mais aquele.
+        if ($luta->resultado !== null) {
+            throw ValidationException::withMessages([
+                'luta' => 'Esta luta já tem resultado registrado e não pode ser alterada.',
+            ]);
+        }
+
+        $luta->update([
+            'inscricao_a_id' => $request->integer('inscricao_a_id'),
+            'inscricao_b_id' => $request->integer('inscricao_b_id'),
+            'modalidade_id' => $request->integer('modalidade_id'),
+            'categoria_peso_id' => $request->input('categoria_peso_id'),
+            'origem' => OrigemLuta::Casada,
+            'diferenca_cartel' => null,
+        ]);
+
+        return $this->resposta($luta);
+    }
+
     // Remove uma luta casada criada por engano. Lutas do algoritmo não se apagam
     // por aqui: mudam refazendo o chaveamento.
     public function removerCasada(Luta $luta): JsonResponse
     {
         Gate::authorize('gerenciar', $luta);
+
+        $this->recusarSeTravado($luta);
 
         if ($luta->origem !== OrigemLuta::Casada) {
             throw ValidationException::withMessages([

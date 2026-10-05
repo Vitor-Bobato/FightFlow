@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrigemLuta;
 use App\Enums\StatusChaveamento;
+use App\Enums\StatusEvento;
 use App\Enums\StatusInscricao;
 use App\Http\Requests\LutaCasadaRequest;
 use App\Http\Requests\PublicarChaveamentoRequest;
+use App\Http\Requests\ReabrirInscricoesRequest;
+use App\Http\Requests\TravarChaveamentoRequest;
 use App\Http\Resources\LutaResource;
 use App\Jobs\GerarChaveamento;
 use App\Models\Evento;
@@ -31,6 +34,8 @@ class ChaveamentoController extends Controller
         // pareamento aqui apagaria as lutas do algoritmo, e com elas o
         // histórico que alimenta o cartel dos atletas.
         $this->recusarSeJaOcorreu($evento, 'Não é possível gerar ou refazer o chaveamento de um evento que já aconteceu. Registre o resultado das lutas.');
+
+        $this->recusarSeTravado($evento);
 
         $confirmadas = $evento->inscricoes()
             ->where('status', StatusInscricao::Confirmada)
@@ -97,6 +102,10 @@ class ChaveamentoController extends Controller
             'chaveamento_gerado_em' => $evento->chaveamento_gerado_em,
             'chaveamento_publicado' => $evento->chaveamentoPublicado(),
             'chaveamento_publicado_em' => $evento->chaveamento_publicado_em,
+            'chaveamento_travado' => $evento->chaveamentoTravado(),
+            'chaveamento_travado_em' => $evento->chaveamento_travado_em,
+            'inscricoes_abertas' => $evento->inscricoesAbertas(),
+            'inscricoes_fim' => $evento->inscricoes_fim,
             'chaveamento_erro' => $evento->chaveamento_erro,
             'lutas' => $this->lutasDoEvento($evento),
             'lista_espera' => $this->listaEsperaDoEvento($evento),
@@ -127,6 +136,66 @@ class ChaveamentoController extends Controller
         return response()->json([
             'chaveamento_publicado' => $evento->chaveamentoPublicado(),
             'chaveamento_publicado_em' => $evento->chaveamento_publicado_em,
+        ]);
+    }
+
+    /**
+     * Trava ou destrava o chaveamento. Travar fecha o card contra o refazer, e
+     * só contra isso: confirmar e cancelar luta, editar luta, acrescentar
+     * casada, registrar resultado e divulgar seguem liberados, porque são as
+     * saídas para o imprevisto de véspera.
+     *
+     * Destravar existe de propósito, atrás de confirmação na tela: a trava
+     * protege do acidente, não do arrependimento. Se o evento mudar de verdade,
+     * o organizador não fica sem saída.
+     */
+    public function trava(TravarChaveamentoRequest $request, Evento $evento): JsonResponse
+    {
+        Gate::authorize('gerarChaveamento', $evento);
+
+        if ($evento->chaveamento_status !== StatusChaveamento::Concluido) {
+            throw ValidationException::withMessages([
+                'travado' => 'Só é possível travar um chaveamento concluído.',
+            ]);
+        }
+
+        $travar = $request->boolean('travado');
+
+        $evento->update([
+            'chaveamento_travado_em' => $travar ? ($evento->chaveamento_travado_em ?? now()) : null,
+        ]);
+
+        return response()->json([
+            'chaveamento_travado' => $evento->chaveamentoTravado(),
+            'chaveamento_travado_em' => $evento->chaveamento_travado_em,
+        ]);
+    }
+
+    /**
+     * Reabre a janela de inscrição, para o atleta de última hora conseguir se
+     * inscrever pelo caminho normal. Existe porque o chaveamento travado tira o
+     * refazer: sem isso, um imprevisto de véspera não teria como entrar no card.
+     *
+     * Mexe só em `inscricoes_fim`. O resto do fluxo de inscrição não muda,
+     * porque `inscricoesAbertas()` já deriva dessa data.
+     */
+    public function reabrirInscricoes(ReabrirInscricoesRequest $request, Evento $evento): JsonResponse
+    {
+        Gate::authorize('gerarChaveamento', $evento);
+
+        $this->recusarSeJaOcorreu($evento, 'Não é possível reabrir as inscrições de um evento que já aconteceu.');
+
+        if ($evento->status !== StatusEvento::Publicado) {
+            throw ValidationException::withMessages([
+                'inscricoes_fim' => 'Só é possível reabrir as inscrições de um evento publicado.',
+            ]);
+        }
+
+        $evento->update(['inscricoes_fim' => $request->date('inscricoes_fim')]);
+
+        return response()->json([
+            'inscricoes_fim' => $evento->inscricoes_fim,
+            'inscricoes_abertas' => $evento->inscricoesAbertas(),
         ]);
     }
 
@@ -177,12 +246,34 @@ class ChaveamentoController extends Controller
         }
     }
 
+    /**
+     * Barra tudo que muda a composição do card enquanto o chaveamento está
+     * travado: refazer, acrescentar e remover luta casada, confirmar, cancelar
+     * e editar luta. Travado é congelado, e qualquer alteração passa por
+     * destravar antes — que é um ato deliberado, com aviso na tela.
+     *
+     * Ficam de fora, porque não mudam a composição: registrar o resultado
+     * (sem isso a trava inviabilizaria o fluxo depois do evento), divulgar e
+     * tirar do ar, e reabrir as inscrições.
+     */
+    private function recusarSeTravado(Evento $evento): void
+    {
+        if ($evento->chaveamentoTravado()) {
+            throw ValidationException::withMessages([
+                'chaveamento' => 'O chaveamento está travado e as lutas não podem ser alteradas. '
+                    .'Destrave antes de mexer no card.',
+            ]);
+        }
+    }
+
     // Luta casada: par montado à mão pelo organizador, fora do algoritmo.
     public function criarLutaCasada(LutaCasadaRequest $request, Evento $evento): JsonResponse
     {
         Gate::authorize('gerarChaveamento', $evento);
 
         $this->recusarSeJaOcorreu($evento, 'Não é possível acrescentar luta a um evento que já aconteceu. Registre o resultado das lutas que houve.');
+
+        $this->recusarSeTravado($evento);
 
         $luta = $evento->lutas()->create([
             'inscricao_a_id' => $request->integer('inscricao_a_id'),

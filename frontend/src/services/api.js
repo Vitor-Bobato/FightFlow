@@ -52,8 +52,26 @@ export const api = {
       body: { publicado },
       token,
     }),
+  // Travar congela a composição do card: nada que mude quem luta com quem
+  // passa enquanto estiver travado.
+  travarChaveamento: (eventoId, travado, token) =>
+    request(`/eventos/${eventoId}/chaveamento/trava`, {
+      method: 'PATCH',
+      body: { travado },
+      token,
+    }),
+  // Reabre a janela de inscrição, para o atleta de última hora entrar pelo
+  // caminho normal.
+  reabrirInscricoes: (eventoId, inscricoesFim, token) =>
+    request(`/eventos/${eventoId}/inscricoes/reabertura`, {
+      method: 'PATCH',
+      body: { inscricoes_fim: inscricoesFim },
+      token,
+    }),
   criarLutaCasada: (eventoId, payload, token) =>
     request(`/eventos/${eventoId}/lutas-casadas`, { method: 'POST', body: payload, token }),
+  editarLuta: (lutaId, payload, token) =>
+    request(`/lutas/${lutaId}`, { method: 'PATCH', body: payload, token }),
   removerLuta: (lutaId, token) => request(`/lutas/${lutaId}`, { method: 'DELETE', token }),
   confirmarLuta: (lutaId, payload, token) =>
     request(`/lutas/${lutaId}/confirmacao`, { method: 'PATCH', body: payload, token }),

@@ -33,6 +33,8 @@ export default function LutaCard({
   resultadoLiberado,
   onAtualizada,
   onRemover,
+  onEditar,
+  congelado,
   onErro,
 }) {
   const [salvando, setSalvando] = useState(false)
@@ -175,7 +177,7 @@ export default function LutaCard({
         </div>
       ) : (
         <>
-          {luta.status !== 'confirmada' && (
+          {luta.status !== 'confirmada' && !congelado && (
             <div className="chav-luta-acoes">
               <button
                 type="button"
@@ -193,6 +195,18 @@ export default function LutaCard({
                   disabled={salvando}
                 >
                   Cancelar luta
+                </button>
+              )}
+              {/* Editar vale para as duas origens: resolve o imprevisto sem
+                  refazer o pareamento inteiro. */}
+              {onEditar && (
+                <button
+                  type="button"
+                  className="ff-btn ff-btn--secundario"
+                  onClick={() => onEditar(luta)}
+                  disabled={salvando}
+                >
+                  Editar
                 </button>
               )}
               {casada && onRemover && (
@@ -230,26 +244,40 @@ export default function LutaCard({
                   O resultado é registrado a partir do dia seguinte ao evento.
                 </p>
               )}
-              <div className="chav-luta-acoes">
-                <button
-                  type="button"
-                  className="ff-btn ff-btn--perigo"
-                  onClick={() => setCancelando(true)}
-                  disabled={salvando}
-                >
-                  Cancelar luta
-                </button>
-                {casada && (
+              {/* Com o chaveamento travado só sobra o resultado acima: alterar
+                  a luta exige destravar, e o backend recusa de qualquer jeito. */}
+              {!congelado && (
+                <div className="chav-luta-acoes">
                   <button
                     type="button"
-                    className="ff-btn ff-btn--secundario"
-                    onClick={() => onRemover(luta)}
+                    className="ff-btn ff-btn--perigo"
+                    onClick={() => setCancelando(true)}
                     disabled={salvando}
                   >
-                    Remover
+                    Cancelar luta
                   </button>
-                )}
-              </div>
+                  {onEditar && (
+                    <button
+                      type="button"
+                      className="ff-btn ff-btn--secundario"
+                      onClick={() => onEditar(luta)}
+                      disabled={salvando}
+                    >
+                      Editar
+                    </button>
+                  )}
+                  {casada && onRemover && (
+                    <button
+                      type="button"
+                      className="ff-btn ff-btn--secundario"
+                      onClick={() => onRemover(luta)}
+                      disabled={salvando}
+                    >
+                      Remover
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </>

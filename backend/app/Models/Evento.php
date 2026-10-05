@@ -44,12 +44,19 @@ class Evento extends Model
         'chaveamento_iniciado_em',
         'chaveamento_gerado_em',
         'chaveamento_publicado_em',
+        'chaveamento_travado_em',
         'chaveamento_erro',
     ];
 
     // Vão no JSON do evento porque a interface do organizador decide por eles:
     // quais ações mostrar no cartão e na tela de chaveamento, e quais selos.
-    protected $appends = ['ja_ocorreu', 'inscricoes_abertas', 'chaveamento_publicado', 'dias_para_expurgo'];
+    protected $appends = [
+        'ja_ocorreu',
+        'inscricoes_abertas',
+        'chaveamento_publicado',
+        'chaveamento_travado',
+        'dias_para_expurgo',
+    ];
 
     protected function casts(): array
     {
@@ -64,6 +71,7 @@ class Evento extends Model
             'chaveamento_iniciado_em' => 'datetime',
             'chaveamento_gerado_em' => 'datetime',
             'chaveamento_publicado_em' => 'datetime',
+            'chaveamento_travado_em' => 'datetime',
         ];
     }
 
@@ -170,6 +178,26 @@ class Evento extends Model
     public function getChaveamentoPublicadoAttribute(): bool
     {
         return $this->chaveamentoPublicado();
+    }
+
+    public function getChaveamentoTravadoAttribute(): bool
+    {
+        return $this->chaveamentoTravado();
+    }
+
+    /**
+     * O chaveamento esta congelado. Travar e um ato deliberado do organizador
+     * depois de revisar o card: a partir dai nada que mude quem luta com quem
+     * passa — nem refazer, nem confirmar ou cancelar luta, nem editar, nem
+     * acrescentar ou remover casada. Para mexer, destrava antes.
+     *
+     * Ficam de fora, porque nao mudam a composicao do card: registrar o
+     * resultado (sem isso a trava inviabilizaria o fluxo depois do evento),
+     * divulgar e tirar do ar, e reabrir as inscricoes.
+     */
+    public function chaveamentoTravado(): bool
+    {
+        return $this->chaveamento_travado_em !== null;
     }
 
     /**

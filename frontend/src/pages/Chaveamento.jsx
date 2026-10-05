@@ -4,7 +4,8 @@ import { useAuth } from '../context/useAuth'
 import BotaoVoltar from '../components/BotaoVoltar'
 import { api } from '../services/api'
 import LutaCard from '../components/LutaCard'
-import { formatarDataHora } from '../utils/datas'
+import ModalEditarLuta from '../components/ModalEditarLuta'
+import { formatarDataHora, inputLocalParaIso, isoParaInputLocal } from '../utils/datas'
 import { cartel } from '../utils/formato'
 import '../styles/chaveamento.css'
 
@@ -79,6 +80,14 @@ export default function Chaveamento() {
 
   const [publicando, setPublicando] = useState(false)
 
+  const [travando, setTravando] = useState(false)
+  const [confirmarDestravar, setConfirmarDestravar] = useState(false)
+  const [reabrirAberto, setReabrirAberto] = useState(false)
+  const [novaDataFim, setNovaDataFim] = useState('')
+  const [reabrindo, setReabrindo] = useState(false)
+  const [erroReabrir, setErroReabrir] = useState('')
+  const [lutaParaEditar, setLutaParaEditar] = useState(null)
+
   const status = resultado?.chaveamento_status
   const confirmadas = inscricoes.length
   const semChaveamento = status === 'nao_gerado' || status === 'erro'
@@ -86,6 +95,11 @@ export default function Chaveamento() {
   // luta com quem (gerar, refazer, acrescentar e remover luta). Confirmar,
   // cancelar, divulgar e registrar resultado continuam.
   const cardFechado = Boolean(evento?.ja_ocorreu)
+  // Travado, o card está congelado: nada que mude quem luta com quem aparece
+  // na tela, e o backend recusa de qualquer jeito. Registrar resultado,
+  // divulgar e reabrir inscrições continuam, por não mexerem na composição.
+  const travado = Boolean(resultado?.chaveamento_travado)
+  const janelaFechada = resultado?.inscricoes_abertas === false
 
   useEffect(() => {
     if (!token) return
@@ -213,6 +227,53 @@ export default function Chaveamento() {
     } finally {
       setPublicando(false)
     }
+  }
+
+  async function alternarTrava(travar) {
+    setTravando(true)
+    try {
+      const res = await api.travarChaveamento(id, travar, token)
+      setResultado((r) => ({ ...r, ...res }))
+      setToast({
+        tipo: 'ok',
+        texto: travar
+          ? 'Chaveamento travado. As lutas não podem mais ser alteradas.'
+          : 'Chaveamento destravado.',
+      })
+    } catch (e) {
+      setToast({ tipo: 'erro', texto: e.errors?.travado?.[0] || e.message })
+    } finally {
+      setTravando(false)
+      setConfirmarDestravar(false)
+    }
+  }
+
+  async function enviarReabertura(event) {
+    event.preventDefault()
+    setErroReabrir('')
+    setReabrindo(true)
+    try {
+      // O input datetime-local devolve hora local sem fuso; converter na ida
+      // é o que evita o deslocamento de 3 horas (GOTCHAS, armadilha 23).
+      const res = await api.reabrirInscricoes(id, inputLocalParaIso(novaDataFim), token)
+      setResultado((r) => ({ ...r, ...res }))
+      setReabrirAberto(false)
+      setNovaDataFim('')
+      setToast({ tipo: 'sucesso', texto: 'Inscrições reabertas.' })
+    } catch (e) {
+      setErroReabrir(e.errors?.inscricoes_fim?.[0] || e.errors?.evento?.[0] || e.message)
+    } finally {
+      setReabrindo(false)
+    }
+  }
+
+  // Atalhos de prazo: reabrir é para resolver imprevisto de véspera, então os
+  // prazos curtos são os que importam.
+  function prazoEm(dias) {
+    const d = new Date()
+    d.setDate(d.getDate() + dias)
+    d.setHours(23, 59, 0, 0)
+    return isoParaInputLocal(d.toISOString())
   }
 
   function criarCasada(event) {
@@ -390,6 +451,15 @@ export default function Chaveamento() {
                     ? `Divulgado em ${formatarDataHora(resultado.chaveamento_publicado_em)}, visível na página pública do evento.`
                     : 'Ainda não divulgado: o público vê o evento sem o card de lutas.'}
                 </p>
+                {travado && !cardFechado && (
+                  <p className="chav-travado">
+                    <span className="ff-selo ff-selo--forte">Travado</span> em{' '}
+                    {formatarDataHora(resultado.chaveamento_travado_em)}. O card está fechado: as
+                    lutas não podem ser refeitas, alteradas, confirmadas nem canceladas. Para mexer
+                    em qualquer coisa, destrave antes. Registrar o resultado e divulgar continuam
+                    liberados.
+                  </p>
+                )}
                 <div className="chav-status-linha">
                   {/* Divulgar é a ação em destaque enquanto o card está fora do
                       ar. Depois de publicado, tirar do ar é recuo, não destaque. */}
@@ -409,7 +479,30 @@ export default function Chaveamento() {
                         ? 'Tirar do ar'
                         : 'Divulgar chaveamento'}
                   </button>
-                  {!cardFechado && (
+                  {/* Travar fica ao lado de divulgar porque são os dois atos
+                      deliberados sobre o card pronto. Travado, as ações de
+                      alteração saem da tela e sobra o destravar. */}
+                  {!cardFechado &&
+                    (travado ? (
+                      <button
+                        type="button"
+                        className="ff-btn ff-btn--secundario"
+                        onClick={() => setConfirmarDestravar(true)}
+                        disabled={travando}
+                      >
+                        Destravar chaveamento
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="ff-btn ff-btn--secundario"
+                        onClick={() => alternarTrava(true)}
+                        disabled={travando}
+                      >
+                        {travando ? 'Enviando...' : 'Travar chaveamento'}
+                      </button>
+                    ))}
+                  {!cardFechado && !travado && (
                     <button
                       type="button"
                       className="ff-btn ff-btn--secundario"
@@ -417,6 +510,19 @@ export default function Chaveamento() {
                       disabled={disparando}
                     >
                       Refazer chaveamento
+                    </button>
+                  )}
+                  {!cardFechado && janelaFechada && (
+                    <button
+                      type="button"
+                      className="ff-btn ff-btn--secundario"
+                      onClick={() => {
+                        setNovaDataFim(prazoEm(3))
+                        setErroReabrir('')
+                        setReabrirAberto(true)
+                      }}
+                    >
+                      Reabrir inscrições
                     </button>
                   )}
                 </div>
@@ -493,7 +599,9 @@ export default function Chaveamento() {
                       token={token}
                       resultadoLiberado={Boolean(evento?.ja_ocorreu)}
                       onAtualizada={aplicarLutaAtualizada}
-                      onRemover={cardFechado ? null : setLutaParaRemover}
+                      onRemover={cardFechado || travado ? null : setLutaParaRemover}
+                      onEditar={cardFechado || travado ? null : setLutaParaEditar}
+                      congelado={travado}
                       onErro={(texto) => setToast({ tipo: 'erro', texto })}
                     />
                   ))}
@@ -502,9 +610,10 @@ export default function Chaveamento() {
             </div>
 
             <aside className="chav-trilha">
-              {/* Acrescentar luta some depois do evento: o card está fechado e o
-                  backend recusa (422). */}
-              {!cardFechado && (
+              {/* Acrescentar luta some depois do evento e com o chaveamento
+                  travado: nos dois casos o card está fechado e o backend
+                  recusa (422). */}
+              {!cardFechado && !travado && (
               <div className="chav-trilha-bloco">
                 <div className="chav-trilha-cab">
                   <h3>Luta casada</h3>
@@ -679,6 +788,114 @@ export default function Chaveamento() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Destravar é reversível, mas o que ele libera não é: por isso o modal
+          nomeia a consequência em vez de só pedir confirmação. */}
+      {confirmarDestravar && (
+        <div className="ff-backdrop">
+          <div className="ff-modal" role="dialog" aria-modal="true" aria-labelledby="chav-destravar-titulo">
+            <h2 id="chav-destravar-titulo">Destravar chaveamento</h2>
+            <p>
+              Destravar libera de novo as alterações do card: confirmar e cancelar luta, editar
+              luta, acrescentar luta casada e <strong>refazer o chaveamento</strong>.
+            </p>
+            <p>
+              Para um imprevisto pontual, ajuste a luta afetada e <strong>trave de novo</strong> em
+              seguida. Só use o Refazer se o pareamento inteiro precisar mudar: ele apaga as lutas
+              geradas pelo algoritmo, zera a lista de espera e tira o card do ar.
+            </p>
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setConfirmarDestravar(false)}
+                disabled={travando}
+              >
+                Voltar
+              </button>
+              <button
+                type="button"
+                className="ff-btn ff-btn--perigo"
+                onClick={() => alternarTrava(false)}
+                disabled={travando}
+              >
+                {travando ? 'Enviando...' : 'Destravar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {reabrirAberto && (
+        <div className="ff-backdrop">
+          <form
+            className="ff-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="chav-reabrir-titulo"
+            onSubmit={enviarReabertura}
+          >
+            <h2 id="chav-reabrir-titulo">Reabrir inscrições</h2>
+            <p>
+              A janela de inscrição deste evento está fechada. Reabrir deixa qualquer atleta se
+              inscrever pelo caminho normal até a nova data, não só o que você tem em mente.
+            </p>
+            <div className="chav-prazos">
+              {[1, 3, 7].map((dias) => (
+                <button
+                  key={dias}
+                  type="button"
+                  className="ff-btn ff-btn--secundario"
+                  onClick={() => setNovaDataFim(prazoEm(dias))}
+                >
+                  {dias === 1 ? 'Amanhã' : `${dias} dias`}
+                </button>
+              ))}
+            </div>
+            <div className="ff-field">
+              <label htmlFor="chav-nova-data">Inscrições abertas até</label>
+              <input
+                id="chav-nova-data"
+                type="datetime-local"
+                value={novaDataFim}
+                onChange={(e) => setNovaDataFim(e.target.value)}
+                required
+              />
+              <span className="ff-ajuda">Horário de Brasília.</span>
+            </div>
+            {erroReabrir && <div className="ff-erro">{erroReabrir}</div>}
+            <div className="ff-modal-acoes">
+              <button
+                type="button"
+                className="ff-btn ff-btn--secundario"
+                onClick={() => setReabrirAberto(false)}
+                disabled={reabrindo}
+              >
+                Voltar
+              </button>
+              <button type="submit" className="ff-btn ff-btn--primario" disabled={reabrindo}>
+                {reabrindo ? 'Enviando...' : 'Reabrir'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {lutaParaEditar && (
+        <ModalEditarLuta
+          luta={lutaParaEditar}
+          opcoes={opcoesInscricao}
+          modalidades={evento?.modalidades || []}
+          categorias={evento?.categorias_peso || []}
+          token={token}
+          onVoltar={() => setLutaParaEditar(null)}
+          onSalva={() => {
+            setLutaParaEditar(null)
+            recarregarStatus()
+            setToast({ tipo: 'sucesso', texto: 'Luta atualizada.' })
+          }}
+        />
       )}
 
       {confirmarCasada && (
