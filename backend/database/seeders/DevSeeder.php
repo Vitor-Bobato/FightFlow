@@ -666,6 +666,37 @@ class DevSeeder extends Seeder
             'cancelada_por_id' => $organizador->id,
             'motivo_cancelamento' => 'Evento cancelado por falta de inscritos.',
         ]);
+
+        // E20 — CONCLUÍDO, DIVULGADO e TRAVADO, com as inscrições já fechadas.
+        // É o cenário que a trava existe para resolver: o card está no ar, os
+        // atletas já sabem quem enfrentam, e refazer o pareamento deixou de ser
+        // opção. Na tela do organizador não há "Refazer chaveamento"; há
+        // "Destravar", "Editar" em cada luta e "Reabrir inscrições", porque a
+        // janela está fechada. O E14 segue destravado de propósito, para a
+        // demonstração de refazer um card que está no ar continuar possível.
+        $e20 = $this->evento($organizador, [
+            'nome' => 'Troféu Guairacá de Muay Thai',
+            'descricao' => 'Card de lutas fechado. Inscrições encerradas.',
+            'local' => 'Ginásio Guairacá, Guarapuava PR',
+            'data_inicio' => now()->addDays(9)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(40),
+            'inscricoes_fim' => now()->subDays(2),
+            'status' => StatusEvento::Publicado,
+            'telefone_evento' => '(42) 99999-0001',
+            'chaveamento_status' => StatusChaveamento::Concluido,
+            'chaveamento_gerado_em' => now()->subDays(4),
+            'chaveamento_publicado_em' => now()->subDays(4),
+            'chaveamento_travado_em' => now()->subDays(3),
+        ], ['Muay Thai'], [
+            ['Peso Leve', 'masculino'], ['Peso Meio-Médio', 'masculino'], ['Peso Galo', 'feminino'],
+        ]);
+        $this->disputar($e20, $competidor, $otavio, $mt, $leveM, null);
+        $this->disputar($e20, $lucas, $samuel, $mt, $leveM, null);
+        $this->disputar($e20, $veterano, $wagner, $mt, $mmM, null);
+        // Uma pendente, que é a luta onde se demonstra o imprevisto: editar para
+        // trocar o atleta, ou cancelar com motivo.
+        $this->disputar($e20, $novato, $michel, $mt, $leveM, null, StatusLuta::Pendente);
+        $this->disputar($e20, $capitao, $nina, $mt, $galoF, null);
     }
 
     // ------------------------------------------------------------------
