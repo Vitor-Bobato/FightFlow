@@ -415,6 +415,9 @@ class DevSeeder extends Seeder
             'limite_vagas' => 30,
             'taxa_inscricao' => 60.00,
             'status' => StatusEvento::Cancelado,
+            // Cancelado há poucos dias: é o caso comum da aba de cancelados,
+            // com a contagem do expurgo ainda folgada.
+            'cancelado_em' => now()->subDays(4),
             'telefone_evento' => '(42) 99999-0001',
         ], ['Muay Thai', 'Boxe'], [['Peso Leve', 'masculino'], ['Peso Pena', 'feminino']]);
         $motivoE6 = 'Evento cancelado pela organização por falta de patrocínio. A taxa paga será devolvida.';
@@ -618,6 +621,51 @@ class DevSeeder extends Seeder
         }
         $this->inscrever($e17, $poliana, $mt, $palhaF, StatusInscricao::Confirmada);
         $this->inscrever($e17, $larissaP, $mt, $palhaF, StatusInscricao::Confirmada);
+
+        // E18 — CANCELADO perto de vencer o prazo do expurgo.
+        // Serve para ver o aviso de prazo curto na aba de cancelados, com dois
+        // dias restantes, ao lado do E12, que ainda tem semanas.
+        $e18 = $this->evento($organizador, [
+            'nome' => 'Copa Invicta de K1',
+            'descricao' => 'Cancelada por indisponibilidade do ginásio.',
+            'local' => 'Ginásio Municipal, Guarapuava PR',
+            'data_inicio' => now()->addDays(12)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(40),
+            'inscricoes_fim' => now()->subDays(10),
+            'limite_vagas' => 20,
+            'status' => StatusEvento::Cancelado,
+            'cancelado_em' => now()->subDays(Evento::DIAS_PARA_EXPURGO - 2),
+            'telefone_evento' => '(42) 99999-0001',
+        ], ['K1'], [['Peso Leve', 'masculino']]);
+        $motivoE18 = 'Evento cancelado: o ginásio ficou indisponível na data.';
+        foreach ([$lucas, $paulo] as $atleta) {
+            $this->inscrever($e18, $atleta, $k1, $leveM, StatusInscricao::Cancelada, [
+                'cancelada_em' => now()->subDays(Evento::DIAS_PARA_EXPURGO - 2),
+                'cancelada_por_id' => $organizador->id,
+                'motivo_cancelamento' => $motivoE18,
+            ]);
+        }
+
+        // E19 — CANCELADO com o prazo JÁ VENCIDO.
+        // É o que o comando `eventos:expurgar-cancelados` apaga quando roda, o
+        // que torna a demonstração do expurgo possível sem esperar 30 dias. Na
+        // tela ele aparece como "prazo vencido", esperando o próximo expurgo.
+        $e19 = $this->evento($organizador, [
+            'nome' => 'Desafio Relâmpago de Boxe',
+            'descricao' => 'Cancelado por falta de inscritos.',
+            'local' => 'Arena Centro, Guarapuava PR',
+            'data_inicio' => now()->subDays(5)->toDateString(),
+            'inscricoes_inicio' => now()->subDays(60),
+            'inscricoes_fim' => now()->subDays(40),
+            'status' => StatusEvento::Cancelado,
+            'cancelado_em' => now()->subDays(Evento::DIAS_PARA_EXPURGO + 4),
+            'telefone_evento' => '(42) 99999-0001',
+        ], ['Boxe'], [['Peso Médio', 'masculino']]);
+        $this->inscrever($e19, $joao, $boxe, $medioM, StatusInscricao::Cancelada, [
+            'cancelada_em' => now()->subDays(Evento::DIAS_PARA_EXPURGO + 4),
+            'cancelada_por_id' => $organizador->id,
+            'motivo_cancelamento' => 'Evento cancelado por falta de inscritos.',
+        ]);
     }
 
     // ------------------------------------------------------------------
