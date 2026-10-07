@@ -69,7 +69,14 @@ return [
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
-            'block_for' => null,
+            // Sem isto o worker sonda a fila e dorme entre as sondagens, o que
+            // custava ~2,6 s de espera ao organizador que acabou de pedir o
+            // chaveamento — medido em 2026-10-06 pelo `matchmaking:benchmark`:
+            // 3,145 s com a configuração de fábrica contra 0,531 s com esta.
+            // O worker precisa rodar com `--sleep=0` para o par funcionar:
+            // `block_for` faz ele bloquear no Redis (sem gastar CPU), e o sleep
+            // zero faz voltar a bloquear na hora quando o bloqueio expira.
+            'block_for' => 5,
             'after_commit' => false,
         ],
 
