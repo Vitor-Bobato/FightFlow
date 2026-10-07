@@ -54,12 +54,20 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Pede o link de recuperação. A resposta é **a mesma** para e-mail
+     * cadastrado e desconhecido, de propósito: dizer qual dos dois é permite
+     * varrer a base para descobrir quem tem conta aqui, e pela LGPD isso é dado
+     * pessoal — confirma o vínculo de uma pessoa identificada com a plataforma.
+     *
+     * O envio em si continua acontecendo só para quem tem conta.
+     */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
-        $status = Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
         return response()->json([
-            'message' => __($status),
+            'message' => 'Se este e-mail estiver cadastrado, enviamos o link de recuperação de senha.',
         ]);
     }
 

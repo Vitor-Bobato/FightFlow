@@ -20,6 +20,16 @@ class EventoController extends Controller
     private const VISTAS = ['ativos', 'rascunhos', 'passados', 'cancelados'];
 
     /**
+     * O evento diz quem organiza, e nada além disso. O `$hidden` do `User` cobre
+     * senha e CPF, mas não e-mail, telefone e data de nascimento, e `view` é
+     * liberada para qualquer autenticado: sem este recorte, o contato pessoal de
+     * qualquer organizador sairia para qualquer conta logada. O contato do
+     * evento é outro campo (`telefone_evento`, `email_evento`), público de
+     * propósito. Mesmo recorte que os endpoints de inscrição já usam.
+     */
+    private const RELACOES = ['organizador:id,name', 'modalidades', 'categoriasPeso'];
+
+    /**
      * Painel do organizador: so os eventos de quem pediu, numa vista por vez.
      * O que esta por vir vem do mais proximo para o mais distante; o que ja
      * passou vem do mais recente, que e o que o organizador procura.
@@ -34,7 +44,7 @@ class EventoController extends Controller
 
         $vista = $filtros['vista'] ?? 'ativos';
 
-        $eventos = Evento::with(['organizador', 'modalidades', 'categoriasPeso'])
+        $eventos = Evento::with(self::RELACOES)
             ->where('organizador_id', $request->user()->id)
             ->when($vista === 'ativos', fn (Builder $query) => $query->ativos()->orderBy('data_inicio'))
             ->when($vista === 'rascunhos', fn (Builder $query) => $query->rascunhos()->orderBy('data_inicio'))
@@ -62,7 +72,7 @@ class EventoController extends Controller
 
         $this->criarCategoriasPersonalizadas($evento, $request->input('categorias_peso_personalizadas', []));
 
-        $evento->load(['organizador', 'modalidades', 'categoriasPeso']);
+        $evento->load(self::RELACOES);
 
         return response()->json($evento, 201);
     }
@@ -71,7 +81,7 @@ class EventoController extends Controller
     {
         Gate::authorize('view', $evento);
 
-        $evento->load(['organizador', 'modalidades', 'categoriasPeso']);
+        $evento->load(self::RELACOES);
 
         return response()->json($evento);
     }
@@ -92,7 +102,7 @@ class EventoController extends Controller
 
         $this->criarCategoriasPersonalizadas($evento, $request->input('categorias_peso_personalizadas', []));
 
-        $evento->load(['organizador', 'modalidades', 'categoriasPeso']);
+        $evento->load(self::RELACOES);
 
         return response()->json($evento);
     }

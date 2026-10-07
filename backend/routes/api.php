@@ -18,8 +18,11 @@ Route::get('/test', function () {
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+// Mesmo cuidado do login: sem limite, dá para bombardear a caixa de entrada de
+// alguém pedindo link de recuperação, e para tentar o token de redefinição em
+// força bruta.
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1');
 Route::get('/eventos-publicos', [EventoPublicoController::class, 'index']);
 Route::get('/eventos-publicos/{evento}', [EventoPublicoController::class, 'mostrar']);
 Route::get('/modalidades', [ModalidadeController::class, 'index']);
