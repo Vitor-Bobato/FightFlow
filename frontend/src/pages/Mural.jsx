@@ -2,40 +2,36 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import AcaoInscricao from '../components/AcaoInscricao'
 import BotaoVoltar from '../components/BotaoVoltar'
 import ModalInscricao from '../components/ModalInscricao'
+import { useInscricaoEvento } from '../useInscricaoEvento'
 import { partesData } from '../utils/datas'
 import '../styles/forms.css'
 import '../styles/eventos.css'
 import '../styles/mural.css'
 
-const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
-const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
-
 export default function Mural() {
   const { user, token } = useAuth()
+  const {
+    atletasVinculados,
+    aoConcluirInscricao,
+    compete,
+    eventoInscricao,
+    gerenciaAtletas,
+    podeInscrever,
+    setEventoInscricao,
+    toast,
+  } = useInscricaoEvento()
   const [eventos, setEventos] = useState([])
   const [modalidades, setModalidades] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [filtros, setFiltros] = useState({ modalidade_id: '', data: '', status: 'ativo' })
-  const [eventoInscricao, setEventoInscricao] = useState(null)
-  const [toast, setToast] = useState(null)
-  const [atletasVinculados, setAtletasVinculados] = useState([])
-
-  const compete = user && TIPOS_QUE_COMPETEM.includes(user.tipo_conta)
-  const gerenciaAtletas = user && TIPOS_COM_ATLETAS.includes(user.tipo_conta)
-  const podeInscrever = compete || (gerenciaAtletas && atletasVinculados.length > 0)
 
   useEffect(() => {
     api.listarModalidades().then(setModalidades).catch(() => setModalidades([]))
   }, [])
-
-  useEffect(() => {
-    if (token && TIPOS_COM_ATLETAS.includes(user?.tipo_conta)) {
-      api.atletasVinculados(token).then(setAtletasVinculados).catch(() => setAtletasVinculados([]))
-    }
-  }, [token, user?.tipo_conta])
 
   useEffect(() => {
     api
@@ -45,31 +41,14 @@ export default function Mural() {
       .finally(() => setCarregando(false))
   }, [filtros])
 
-  useEffect(() => {
-    if (!toast) return
-    const temporizador = setTimeout(() => setToast(null), 3500)
-    return () => clearTimeout(temporizador)
-  }, [toast])
-
   function atualizarFiltro(nome, valor) {
     setFiltros((prev) => ({ ...prev, [nome]: valor }))
-  }
-
-  function aoConcluirInscricao(inscricao) {
-    setEventoInscricao(null)
-    setToast({
-      tipo: 'sucesso',
-      texto:
-        inscricao.status === 'confirmada'
-          ? 'Inscrição confirmada!'
-          : 'Inscrição registrada. Aguardando o organizador confirmar o pagamento.',
-    })
   }
 
   return (
     <div className="mural-pagina">
       {toast && (
-        <div className={`ff-toast mural-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+        <div className={`ff-toast ff-toast--flutuante ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
           {toast.texto}
         </div>
       )}
@@ -146,11 +125,6 @@ export default function Mural() {
           <div className="mural-lista ff-grade">
             {eventos.map((evento) => {
               const data = partesData(evento.data_inicio)
-              // Com inscrições abertas mostra o botão para todo mundo que pode se
-              // inscrever (ou o login); fechadas, só o aviso para quem poderia.
-              const mostrarAcoes = evento.inscricoes_abertas
-                ? !token || podeInscrever
-                : token && podeInscrever
               return (
                 <article className="ff-card mural-card" key={evento.id}>
                   <Link to={`/eventos/${evento.id}`} className="mural-card-link">
@@ -195,42 +169,28 @@ export default function Mural() {
 
                       <div className="mural-meta">
                         <span>{evento.local}</span>
-                        <span>Organizador: {evento.organizador_nome}</span>
+                        <span className="mural-meta-extra">Organizador: {evento.organizador_nome}</span>
                         {evento.modalidades.length > 0 && (
                           <span>Modalidades: {evento.modalidades.map((modalidade) => modalidade.nome).join(', ')}</span>
                         )}
-                        {evento.telefone_evento && <span>Telefone: {evento.telefone_evento}</span>}
-                        {evento.email_evento && <span>E-mail: {evento.email_evento}</span>}
+                        {evento.telefone_evento && (
+                          <span className="mural-meta-extra">Telefone: {evento.telefone_evento}</span>
+                        )}
+                        {evento.email_evento && <span className="mural-meta-extra">E-mail: {evento.email_evento}</span>}
                         {evento.redes_sociais_evento && (
-                          <span>Redes sociais: {evento.redes_sociais_evento}</span>
+                          <span className="mural-meta-extra">Redes sociais: {evento.redes_sociais_evento}</span>
                         )}
                       </div>
                     </div>
                   </Link>
 
-                  {mostrarAcoes && (
-                    <div className="mural-acoes">
-                      {evento.inscricoes_abertas ? (
-                        !token ? (
-                          <Link to="/login" className="ff-btn ff-btn--primario">
-                            Inscrever-se
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            className="ff-btn ff-btn--primario"
-                            onClick={() => setEventoInscricao(evento)}
-                          >
-                            Inscrever-se
-                          </button>
-                        )
-                      ) : (
-                        <button type="button" className="ff-btn ff-btn--secundario" disabled>
-                          Inscrições encerradas
-                        </button>
-                      )}
-                    </div>
-                  )}
+                  <AcaoInscricao
+                    evento={evento}
+                    token={token}
+                    podeInscrever={podeInscrever}
+                    onInscrever={setEventoInscricao}
+                    className="mural-acoes"
+                  />
                 </article>
               )
             })}

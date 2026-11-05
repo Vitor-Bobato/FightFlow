@@ -46,12 +46,6 @@ function agruparPorSexo(opcoes) {
     .filter((g) => g.itens.length > 0)
 }
 
-// A mensagem de erro do backend vem com ponto final, e a frase da tela põe
-// outro logo em seguida. Sem isto sai "tente de novo.. Nada no chaveamento".
-function semPontoFinal(texto) {
-  return (texto || '').trim().replace(/\.$/, '')
-}
-
 export default function Chaveamento() {
   const { id } = useParams()
   const { token } = useAuth()
@@ -425,8 +419,8 @@ export default function Chaveamento() {
             {status === 'erro' && (
               <>
                 <p>
-                  Falha ao gerar o chaveamento: {semPontoFinal(resultado.chaveamento_erro) || 'erro desconhecido'}.
-                  Nada no chaveamento foi alterado.
+                  {resultado.chaveamento_erro || 'Não foi possível gerar o chaveamento.'} Nada no
+                  chaveamento foi alterado.
                 </p>
                 {cardFechado ? (
                   <p>O evento já aconteceu, então não é mais possível tentar gerar o pareamento.</p>
@@ -557,7 +551,11 @@ export default function Chaveamento() {
                         <div className="chav-grupo-topo">
                           <span className={`ff-selo ${grupo.selo}`}>{grupo.titulo}</span>
                           <span className="ff-num chav-grupo-num">{grupo.itens.length}</span>
-                          {grupo.nota && <span className="ff-ajuda">{grupo.nota}</span>}
+                          {grupo.nota && (
+                            <span className={grupo.status === 'confirmada' ? 'chav-grupo-regra' : 'ff-ajuda'}>
+                              {grupo.nota}
+                            </span>
+                          )}
                         </div>
                         <ul className="chav-inscritos-lista">
                           {grupo.itens.map((inscricao) => (
@@ -603,6 +601,7 @@ export default function Chaveamento() {
                       onEditar={cardFechado || travado ? null : setLutaParaEditar}
                       congelado={travado}
                       onErro={(texto) => setToast({ tipo: 'erro', texto })}
+                      onResultado={(texto) => setToast({ tipo: 'sucesso', texto })}
                     />
                   ))}
                 </div>

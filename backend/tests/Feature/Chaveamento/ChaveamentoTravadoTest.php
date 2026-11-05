@@ -3,6 +3,7 @@
 namespace Tests\Feature\Chaveamento;
 
 use App\Enums\StatusChaveamento;
+use App\Models\Evento;
 use App\Models\User;
 
 /**
@@ -34,7 +35,7 @@ class ChaveamentoTravadoTest extends ChaveamentoTestCase
         $resposta = $this->verStatus();
 
         $this->assertSame(StatusChaveamento::Erro->value, $resposta['chaveamento_status']);
-        $this->assertStringContainsString('queue:work', $resposta['chaveamento_erro']);
+        $this->assertSame(Evento::ERRO_CHAVEAMENTO, $resposta['chaveamento_erro']);
         $this->assertSame(StatusChaveamento::Erro, $this->evento->fresh()->chaveamento_status);
     }
 

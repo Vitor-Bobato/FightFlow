@@ -5,7 +5,7 @@ import { api } from '../services/api'
 import CarrosselEventos from '../components/CarrosselEventos'
 import CartaoEventoOrganizador from '../components/CartaoEventoOrganizador'
 import ModalExcluirEvento from '../components/ModalExcluirEvento'
-import { formatarData } from '../utils/datas'
+import { formatarData, hojeEmBrasilia } from '../utils/datas'
 import '../styles/home.css'
 
 const CARROSSEL_MAX = 8
@@ -31,6 +31,10 @@ const PASSOS = [
     texto: 'O sistema pareia as lutas por categoria de peso e cartel, e o organizador confirma cada confronto.',
   },
 ]
+
+function contagem(quantidade, singular, plural) {
+  return `${quantidade} ${quantidade === 1 ? singular : plural}`
+}
 
 export default function Home() {
   const { user, token } = useAuth()
@@ -150,7 +154,11 @@ export default function Home() {
     )
   }
 
-  const inscricoesAtivas = inscricoes.filter((i) => i.status !== 'cancelada')
+  // A Home mostra só o que vem pela frente; o resto fica em Minhas inscrições.
+  const hoje = hojeEmBrasilia()
+  const inscricoesAtivas = inscricoes
+    .filter((i) => i.status !== 'cancelada' && (i.evento?.data_inicio || '').slice(0, 10) >= hoje)
+    .sort((a, b) => a.evento.data_inicio.localeCompare(b.evento.data_inicio))
 
   return (
     <div className="home">
@@ -165,12 +173,17 @@ export default function Home() {
         <p className="ff-kicker">Painel</p>
         <h1 className="home-titulo">Olá, {user.name}</h1>
         {compete && cartel && (
-          <p className="home-cartel">
-            <span className="ff-kicker">Cartel</span>
-            <span className="ff-num home-cartel-num">
-              {cartel.vitorias}-{cartel.derrotas}
+          <div className="home-cartel">
+            <span className="ff-kicker">Seu cartel</span>
+            <span className="ff-cartel home-cartel-placa">
+              {cartel.vitorias}-{cartel.derrotas}-{cartel.empates}
             </span>
-          </p>
+            <span className="home-cartel-legenda">
+              {contagem(cartel.vitorias, 'vitória', 'vitórias')},{' '}
+              {contagem(cartel.derrotas, 'derrota', 'derrotas')} e{' '}
+              {contagem(cartel.empates, 'empate', 'empates')}
+            </span>
+          </div>
         )}
       </section>
 
@@ -211,16 +224,17 @@ export default function Home() {
           {carregado && inscricoesAtivas.length === 0 ? (
             <div className="ff-vazio">
               <p>
-                Você não tem inscrições ativas. <Link to="/mural">Ver o mural</Link>.
+                Você não tem inscrições em eventos futuros. <Link to="/mural">Ver o mural</Link>.
               </p>
             </div>
           ) : (
             <ul className="home-lista">
-              {inscricoesAtivas.map((inscricao) => {
+              {inscricoesAtivas.map((inscricao, indice) => {
                 const selo = SELO_INSCRICAO[inscricao.status]
                 return (
-                  <li className="home-item" key={inscricao.id}>
+                  <li className={`home-item${indice === 0 ? ' home-item--proximo' : ''}`} key={inscricao.id}>
                     <div>
+                      {indice === 0 && <span className="ff-kicker home-item-proximo">Próximo evento</span>}
                       <Link to={`/eventos/${inscricao.evento?.id}`} className="home-item-nome">
                         {inscricao.evento?.nome}
                       </Link>

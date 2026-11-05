@@ -25,6 +25,13 @@ class Evento extends Model
      */
     public const DIAS_PARA_EXPURGO = 30;
 
+    /**
+     * O que o organizador lê quando o chaveamento falha. O detalhe técnico vai
+     * só para o log: ele não tem como agir sobre a causa.
+     */
+    public const ERRO_CHAVEAMENTO = 'Não foi possível gerar o chaveamento. '
+        .'Tente de novo em alguns minutos e, se o problema continuar, procure o suporte.';
+
     protected $fillable = [
         'organizador_id',
         'nome',

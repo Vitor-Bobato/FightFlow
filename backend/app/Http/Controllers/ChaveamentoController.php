@@ -69,11 +69,11 @@ class ChaveamentoController extends Controller
 
             $evento->update([
                 'chaveamento_status' => StatusChaveamento::Erro,
-                'chaveamento_erro' => 'Não foi possível enfileirar o chaveamento. Verifique se o Redis está no ar.',
+                'chaveamento_erro' => Evento::ERRO_CHAVEAMENTO,
             ]);
 
             return response()->json([
-                'message' => 'Não foi possível enfileirar o chaveamento. Verifique se o Redis está no ar.',
+                'message' => Evento::ERRO_CHAVEAMENTO,
                 'chaveamento_status' => $evento->chaveamento_status,
             ], 503);
         }
@@ -229,8 +229,7 @@ class ChaveamentoController extends Controller
 
         $evento->update([
             'chaveamento_status' => StatusChaveamento::Erro,
-            'chaveamento_erro' => 'O processamento não respondeu no tempo esperado. '
-                .'Confira se o worker da fila está rodando (php artisan queue:work redis) e tente de novo.',
+            'chaveamento_erro' => Evento::ERRO_CHAVEAMENTO,
         ]);
     }
 

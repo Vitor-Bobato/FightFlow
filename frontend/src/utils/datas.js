@@ -25,6 +25,11 @@ export function partesData(valor) {
   return { dia, mes: MESES[Number(mes) - 1] ?? '', ano }
 }
 
+// O dia de hoje em Brasília como "AAAA-MM-DD", para comparar com data de calendário.
+export function hojeEmBrasilia() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: FUSO })
+}
+
 // ISO com hora -> "DD/MM/AAAA HH:MM" no horário de Brasília.
 export function formatarDataHora(valor) {
   if (!valor) return ''

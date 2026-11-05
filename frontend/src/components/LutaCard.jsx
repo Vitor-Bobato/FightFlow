@@ -36,6 +36,7 @@ export default function LutaCard({
   onEditar,
   congelado,
   onErro,
+  onResultado,
 }) {
   const [salvando, setSalvando] = useState(false)
   const [cancelando, setCancelando] = useState(false)
@@ -69,6 +70,9 @@ export default function LutaCard({
     setSalvando(true)
     try {
       onAtualizada(await api.registrarResultadoLuta(luta.id, resultado, token))
+      const vencedor = resultado === 'atleta_a' ? luta.atleta_a?.nome : luta.atleta_b?.nome
+      const desfecho = resultado === 'empate' ? 'empate' : `venceu ${vencedor}`
+      onResultado(`Resultado registrado: ${desfecho}. O cartel dos atletas foi atualizado.`)
     } catch (e) {
       onErro(e.message)
     } finally {
@@ -95,10 +99,10 @@ export default function LutaCard({
   return (
     <article className={`ff-card chav-luta${luta.status === 'cancelada' ? ' chav-luta--cancelada' : ''}`}>
       <div className="chav-luta-topo">
-        <span className={casada ? 'ff-origem ff-origem--casada' : 'ff-origem'}>
+        <span className={`ff-origem chav-origem${casada ? ' ff-origem--casada' : ''}`}>
           {casada ? 'Casada' : 'Algoritmo'}
         </span>
-        {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+        {selo && <span className={`${selo.classe} ff-selo--forte`}>{selo.rotulo}</span>}
         {numero && <span className="chav-luta-num">#{numero}</span>}
       </div>
 

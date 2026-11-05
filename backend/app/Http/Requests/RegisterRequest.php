@@ -49,6 +49,9 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name.regex' => 'O nome deve conter apenas letras, espaços, ponto, apóstrofo ou hífen.',
+            'email.email' => 'Informe um e-mail válido, como nome@exemplo.com.',
+            'email.unique' => 'Este e-mail já tem uma conta. Entre com ele ou recupere a senha.',
+            'password.confirmed' => 'As duas senhas estão diferentes. Digite a mesma senha nos dois campos.',
             'cpf.digits' => 'O CPF deve ter 11 dígitos, apenas números (sem ponto ou traço).',
             'telefone.digits' => 'O telefone deve ter 11 dígitos: DDD + número, apenas números.',
             'telefone.regex' => 'Informe um celular válido: DDD + 9 + 8 dígitos.',
@@ -66,7 +69,7 @@ class RegisterRequest extends FormRequest
     {
         return function (string $attribute, mixed $value, Closure $fail) {
             if (User::where('cpf_hash', Cpf::hash($value))->exists()) {
-                $fail(__('validation.unique', ['attribute' => 'CPF']));
+                $fail('Este CPF já tem uma conta. Entre com ela ou recupere a senha.');
             }
         };
     }

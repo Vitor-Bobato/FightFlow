@@ -160,21 +160,6 @@
   margin-top: auto;
 }
 
-.mural-toast {
-  position: fixed;
-  top: var(--ff-e4);
-  left: var(--ff-e4);
-  right: var(--ff-e4);
-  z-index: 100;
-}
-
-@media (min-width: 640px) {
-  .mural-toast {
-    left: auto;
-    max-width: 380px;
-  }
-}
-
 @media (max-width: 640px) {
   /* a placa de data sai da lateral e vira uma faixa acima do nome */
   .mural-card-link {
@@ -197,5 +182,18 @@
   .mural-data-mes,
   .mural-data-ano {
     margin-top: 0;
+  }
+
+  /* cartão compacto: descrição e contatos ficam no detalhe do evento, para
+     caberem vários eventos por tela */
+  .mural-desc,
+  .mural-meta-extra {
+    display: none;
+  }
+
+  .mural-selos .ff-selo--forte,
+  .mural-selos .ff-selo--encerrado {
+    padding: 3px 8px;
+    font-size: 11px;
   }
 }

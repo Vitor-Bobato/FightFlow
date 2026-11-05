@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import './fightflow-theme.css'
 import './index.css'
 import App from './App.jsx'
@@ -12,12 +12,21 @@ if (localStorage.getItem('ff-tema') === 'dark') {
   document.documentElement.dataset.theme = 'dark'
 }
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
+// As rotas continuam declaradas no App. O roteador de dados existe para o
+// aviso de alterações não salvas, que depende de useBlocker.
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: (
       <AuthProvider>
         <App />
       </AuthProvider>
-    </BrowserRouter>
+    ),
+  },
+])
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <RouterProvider router={router} />
   </StrictMode>,
 )

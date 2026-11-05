@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useBlocker } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import { inputLocalParaIso } from '../utils/datas'
+import ModalSairSemSalvar from './ModalSairSemSalvar'
 import '../styles/blocos.css'
 import '../styles/evento-form.css'
 
@@ -38,8 +40,21 @@ function faixaPeso(categoria) {
 export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGeral, erros = {}, textoBotao }) {
   const { token } = useAuth()
   const [campos, setCampos] = useState(() => ({ ...CAMPOS_INICIAIS, ...valoresIniciais }))
+  const [camposOriginais] = useState(campos)
   const [modalidades, setModalidades] = useState([])
   const [categoriasPeso, setCategoriasPeso] = useState([])
+  const formulario = useRef(null)
+
+  // Durante o envio o bloqueio cai: é o próprio salvar que leva para outra tela.
+  const alterado = JSON.stringify(campos) !== JSON.stringify(camposOriginais)
+  const bloqueio = useBlocker(alterado && !enviando)
+
+  useEffect(() => {
+    if (!alterado) return undefined
+    const avisar = (evento) => evento.preventDefault()
+    window.addEventListener('beforeunload', avisar)
+    return () => window.removeEventListener('beforeunload', avisar)
+  }, [alterado])
 
   useEffect(() => {
     api.listarModalidades(token).then(setModalidades).catch(() => setModalidades([]))
@@ -82,8 +97,13 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
     onSubmit(payload)
   }
 
+  function salvarAoSair() {
+    bloqueio.reset()
+    formulario.current.requestSubmit()
+  }
+
   return (
-    <form className="form-blocos" onSubmit={enviarFormulario}>
+    <form className="form-blocos" ref={formulario} onSubmit={enviarFormulario}>
       {erroGeral && <div className="evf-erro-geral">{erroGeral}</div>}
 
       <section className="bloco">
@@ -347,6 +367,15 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
           {enviando ? 'Salvando...' : textoBotao}
         </button>
       </div>
+
+      {bloqueio.state === 'blocked' && (
+        <ModalSairSemSalvar
+          textoSalvar={textoBotao}
+          onContinuar={bloqueio.reset}
+          onDescartar={bloqueio.proceed}
+          onSalvar={salvarAoSair}
+        />
+      )}
     </form>
   )
 }

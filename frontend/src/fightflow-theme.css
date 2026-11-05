@@ -201,11 +201,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ff-selo--perigo { background: var(--ff-perigo-tinta); border-color: var(--ff-perigo-borda); border-left-color: var(--ff-perigo); color: var(--ff-perigo-texto); }
 .ff-selo--forte  { padding: 5px 12px; font-weight: 600; font-size: 12px; }
 
-/* "Encerrado" — inversão total, o selo mais pesado da tela */
+/* "Encerrado": a gramática dos outros selos, com a barra na cor do texto */
 .ff-selo--encerrado {
-  padding: 5px 12px; border: 1px solid var(--ff-texto); border-left-width: 1px;
-  background: var(--ff-texto); color: var(--ff-bg);
-  font: 600 11px/1.4 var(--ff-mono); letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 12px; border-left-color: var(--ff-texto);
+  font-weight: 600; font-size: 12px; color: var(--ff-texto);
 }
 
 /* origem da luta — contorno, nunca tingido */
@@ -262,6 +261,13 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .ff-toast--ok     { border-color: var(--ff-ok-borda);     border-left-color: var(--ff-ok); }
 .ff-toast--perigo { border-color: var(--ff-perigo-borda); border-left-color: var(--ff-perigo); }
+.ff-toast--flutuante {
+  position: fixed; z-index: 100;
+  top: var(--ff-e4); right: var(--ff-e4); left: var(--ff-e4);
+}
+@media (min-width: 640px) {
+  .ff-toast--flutuante { left: auto; max-width: 380px; }
+}
 
 /* ---------- modal ---------- */
 
@@ -348,6 +354,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font: 400 13px/1 var(--ff-mono); color: var(--ff-texto-fraco);
 }
 .ff-btn-icone:hover { background: var(--ff-bg-baixo); }
+
+/* a gaveta só existe no mobile; acima disso os links ficam no próprio cabeçalho */
+.ff-nav-menu, .ff-gaveta { display: none; }
 
 /* botão de voltar: recuo discreto no topo da tela, nunca uma ação de destaque */
 .ff-voltar {
@@ -473,7 +482,24 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .ff-nav { padding: 0 16px; }
   .ff-nav-interno { gap: 12px; }
-  .ff-nav a:not(.ff-wordmark), .ff-nav-conta, .ff-nav-divisor { display: none; }   /* vai para a gaveta; o wordmark fica */
+  /* links, conta e entrar/sair vão para a gaveta; o wordmark e o tema ficam */
+  .ff-nav-interno > a:not(.ff-wordmark), .ff-nav-interno > .ff-nav-conta,
+  .ff-nav-interno > .ff-nav-divisor, .ff-nav-interno > .ff-btn { display: none; }
+  .ff-btn-icone.ff-nav-menu {
+    display: grid; width: auto; min-width: 72px; padding: 0 var(--ff-e3);
+    font: 500 14px/1 var(--ff-corpo); color: var(--ff-texto);
+  }
+  .ff-gaveta {
+    display: flex; flex-direction: column; gap: var(--ff-e2);
+    padding: var(--ff-e2) 0 var(--ff-e4);
+    border-top: 1px solid var(--ff-borda);
+  }
+  .ff-gaveta a:not(.ff-btn) { display: flex; align-items: center; min-height: 44px; font-size: 16px; }
+  .ff-nav .ff-gaveta a[aria-current] {
+    padding: 0 0 0 var(--ff-e3);
+    border-bottom: 0; border-left: 2px solid var(--ff-marca);
+  }
+  .ff-gaveta .ff-nav-conta { padding-top: var(--ff-e3); border-top: 1px solid var(--ff-borda); }
   .ff-btn-icone { width: 44px; height: 44px; }                   /* alvo de toque */
   .ff-voltar { min-height: 44px; }                               /* alvo de toque */
 

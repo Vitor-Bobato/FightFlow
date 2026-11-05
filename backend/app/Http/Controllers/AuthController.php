@@ -67,7 +67,8 @@ class AuthController extends Controller
         Password::sendResetLink($request->only('email'));
 
         return response()->json([
-            'message' => 'Se este e-mail estiver cadastrado, enviamos o link de recuperação de senha.',
+            'message' => 'Se este e-mail estiver cadastrado, enviamos o link de recuperação de senha. '
+                .'Confira a caixa de entrada e o spam. Se nada chegar, veja se é o e-mail usado no cadastro.',
         ]);
     }
 

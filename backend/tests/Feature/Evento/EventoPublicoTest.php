@@ -21,14 +21,13 @@ class EventoPublicoTest extends TestCase
 
     public function test_data_inicio_sai_como_data_de_calendario_sem_hora(): void
     {
-        Evento::factory()->create([
-            'status' => 'publicado',
-            'data_inicio' => '2026-10-17',
-        ]);
+        $data = now()->addWeek()->toDateString();
+
+        Evento::factory()->create(['status' => 'publicado', 'data_inicio' => $data]);
 
         $this->getJson('/api/eventos-publicos')
             ->assertOk()
-            ->assertJsonPath('data.0.data_inicio', '2026-10-17');
+            ->assertJsonPath('data.0.data_inicio', $data);
     }
 
     public function test_mural_avisa_se_o_card_de_lutas_foi_divulgado(): void

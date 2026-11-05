@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { partesData } from '../utils/datas'
 import '../styles/historico-eventos.css'
 
@@ -53,7 +54,9 @@ export default function HistoricoEventos({ eventos = [], vazio }) {
               </div>
             )}
             <div className="hist-evento-corpo">
-              <h3>{evento.nome}</h3>
+              <h3>
+                <Link to={`/eventos/${evento.id}`}>{evento.nome}</Link>
+              </h3>
               <ul className="hist-lutas">
                 {evento.lutas.map((luta) => {
                   const selo = SELO_RESULTADO[luta.resultado]

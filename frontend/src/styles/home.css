@@ -87,15 +87,30 @@
 
 .home-cartel {
   display: flex;
-  align-items: baseline;
-  gap: var(--ff-e2);
-  margin: var(--ff-e2) 0 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ff-e3);
+  margin: var(--ff-e3) 0 0;
 }
 
-.home-cartel-num {
-  font-size: 30px;
-  line-height: 1;
-  color: var(--ff-texto);
+.home-cartel-placa {
+  font-size: 28px;
+  padding: 4px 12px;
+}
+
+.home-cartel-legenda {
+  font: 400 14px/1.4 var(--ff-corpo);
+  color: var(--ff-texto-fraco);
+}
+
+.home-lista .home-item--proximo {
+  border-left: 3px solid var(--ff-marca);
+  padding-left: var(--ff-e3);
+}
+
+.home-item-proximo {
+  display: block;
+  margin-bottom: 4px;
 }
 
 /* ---------- blocos de lista (logado) ---------- */

@@ -52,7 +52,7 @@ function selosDoEvento(evento) {
  * não se leem bem. Zero quer dizer que o prazo venceu e o próximo expurgo leva.
  */
 function avisoDeExpurgo(dias) {
-  if (dias === 0) return 'Prazo vencido: será apagado no próximo expurgo.'
+  if (dias === 0) return 'Prazo vencido: será apagado em breve.'
   if (dias === 1) return 'Será apagado amanhã.'
   return `Será apagado em ${dias} dias.`
 }
@@ -81,7 +81,7 @@ export default function CartaoEventoOrganizador({ evento, onExcluir }) {
         <div className="evo-meta">
           <span>{evento.local}</span>
           <span>Data do evento: {formatarData(evento.data_inicio)}</span>
-          <span>
+          <span className="evo-meta-extra">
             Inscrições: {formatarDataHora(evento.inscricoes_inicio)} até{' '}
             {formatarDataHora(evento.inscricoes_fim)}
           </span>

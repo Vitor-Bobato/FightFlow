@@ -90,6 +90,11 @@
   .evo-acoes .ff-btn {
     width: auto;
   }
+
+  /* cartão compacto: a janela de inscrições fica na edição do evento */
+  .evo-meta-extra {
+    display: none;
+  }
 }
 
 /* Aviso de que o evento cancelado tem prazo no banco. Usa a paleta de perigo
@@ -103,4 +108,9 @@
   border-left: 3px solid var(--ff-perigo-borda);
   font: 600 13px/1.4 var(--ff-corpo);
   color: var(--ff-perigo-texto);
+}
+
+/* três ações não cabem lado a lado no celular */
+.evo-modal-acoes-tres {
+  flex-wrap: wrap;
 }

@@ -611,8 +611,7 @@ class DevSeeder extends Seeder
             'status' => StatusEvento::Publicado,
             'telefone_evento' => '(42) 99999-0001',
             'chaveamento_status' => StatusChaveamento::Erro,
-            'chaveamento_erro' => 'O processamento não respondeu no tempo esperado. '
-                .'Confira se o worker da fila está rodando (php artisan queue:work redis) e tente de novo.',
+            'chaveamento_erro' => Evento::ERRO_CHAVEAMENTO,
         ], ['Muay Thai', 'Boxe'], [
             ['Peso Leve', 'masculino'], ['Peso Meio-Médio', 'masculino'], ['Peso Palha', 'feminino'],
         ]);

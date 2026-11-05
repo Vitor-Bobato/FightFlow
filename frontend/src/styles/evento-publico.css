@@ -40,6 +40,10 @@
   margin: var(--ff-e2) 0 0;
 }
 
+.evp-acoes {
+  margin-top: var(--ff-e4);
+}
+
 .evp-data {
   display: flex;
   flex-direction: column;

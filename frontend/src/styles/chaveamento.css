@@ -271,6 +271,20 @@
   gap: var(--ff-e2);
 }
 
+/* na visão do organizador a origem pesa tanto quanto o status; o card público
+   mantém o .ff-origem simples */
+.chav-origem {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* a regra de quem entra no pareamento não pode passar como nota de rodapé */
+.chav-grupo-regra {
+  font: 600 14px/1.4 var(--ff-corpo);
+  color: var(--ff-texto);
+}
+
 .chav-luta-num {
   margin-left: auto;
   font: 500 12px/1 var(--ff-mono);

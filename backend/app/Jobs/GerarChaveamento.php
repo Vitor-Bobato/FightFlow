@@ -62,7 +62,7 @@ class GerarChaveamento implements ShouldQueue
                 'evento_id' => $this->evento->id,
                 'erro' => $e->getMessage(),
             ]);
-            $this->marcarErro($e->getMessage());
+            $this->marcarErro();
         }
     }
 
@@ -103,14 +103,18 @@ class GerarChaveamento implements ShouldQueue
 
     public function failed(?Throwable $e): void
     {
-        $this->marcarErro($e?->getMessage() ?? 'Erro desconhecido ao gerar o chaveamento.');
+        Log::error('Job de chaveamento falhou', [
+            'evento_id' => $this->evento->id,
+            'erro' => $e?->getMessage(),
+        ]);
+        $this->marcarErro();
     }
 
-    private function marcarErro(string $mensagem): void
+    private function marcarErro(): void
     {
         $this->evento->update([
             'chaveamento_status' => StatusChaveamento::Erro,
-            'chaveamento_erro' => $mensagem,
+            'chaveamento_erro' => Evento::ERRO_CHAVEAMENTO,
         ]);
     }
 }

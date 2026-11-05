@@ -86,6 +86,7 @@ export default function PerfilAtleta() {
                 <dt className="ff-kicker">Empates</dt>
               </div>
             </dl>
+            <p className="ff-ajuda">Conta só as lutas registradas no FightFlow, não a carreira inteira do atleta.</p>
           </div>
         </aside>
 
@@ -98,9 +99,8 @@ export default function PerfilAtleta() {
             eventos={eventos}
             vazio={
               <>
-                Este atleta ainda não tem resultado em nenhum evento{' '}
-                <strong>que já aconteceu</strong>. Lutas de eventos futuros só entram no cartel
-                depois que o evento termina.
+                Aqui aparecem o cartel e as lutas deste atleta no FightFlow. O perfil fica vazio até
+                a primeira luta com resultado registrado, <strong>depois que o evento acontece</strong>.
               </>
             }
           />

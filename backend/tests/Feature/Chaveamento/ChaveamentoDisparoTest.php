@@ -6,8 +6,10 @@ use App\Enums\OrigemLuta;
 use App\Enums\StatusChaveamento;
 use App\Enums\StatusInscricao;
 use App\Exceptions\MatchmakingException;
+use App\Models\Evento;
 use App\Models\User;
 use App\Services\PareamentoRunner;
+use Illuminate\Support\Facades\Log;
 use Tests\Fakes\PareamentoRunnerFake;
 
 class ChaveamentoDisparoTest extends ChaveamentoTestCase
@@ -145,6 +147,7 @@ class ChaveamentoDisparoTest extends ChaveamentoTestCase
     public function test_falha_no_python_marca_o_chaveamento_como_erro(): void
     {
         $fake = $this->fake();
+        Log::spy();
         $fake->erro = new MatchmakingException('núcleo caiu');
         $this->inscrever();
         $this->inscrever();
@@ -154,6 +157,10 @@ class ChaveamentoDisparoTest extends ChaveamentoTestCase
 
         $this->evento->refresh();
         $this->assertSame(StatusChaveamento::Erro, $this->evento->chaveamento_status);
-        $this->assertStringContainsString('núcleo caiu', $this->evento->chaveamento_erro);
+        $this->assertSame(Evento::ERRO_CHAVEAMENTO, $this->evento->chaveamento_erro);
+        $this->assertStringNotContainsString('núcleo caiu', $this->evento->chaveamento_erro);
+        Log::shouldHaveReceived('error')->with('Falha ao gerar chaveamento', \Mockery::on(
+            fn (array $contexto) => $contexto['erro'] === 'núcleo caiu',
+        ));
     }
 }

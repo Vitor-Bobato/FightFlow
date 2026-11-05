@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import AcaoInscricao from '../components/AcaoInscricao'
 import BotaoVoltar from '../components/BotaoVoltar'
+import ModalInscricao from '../components/ModalInscricao'
+import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
+import { useInscricaoEvento } from '../useInscricaoEvento'
 import { formatarData, formatarDataHora, partesData } from '../utils/datas'
 import { cartel } from '../utils/formato'
+import '../styles/forms.css'
+import '../styles/eventos.css'
 import '../styles/chaveamento.css'
 import '../styles/evento-publico.css'
 
@@ -28,6 +34,8 @@ function AtletaLink({ atleta }) {
 
 export default function EventoPublico() {
   const { id } = useParams()
+  const { user, token } = useAuth()
+  const inscricao = useInscricaoEvento()
   const [evento, setEvento] = useState(null)
   const [erro, setErro] = useState(null)
 
@@ -76,6 +84,12 @@ export default function EventoPublico() {
 
   return (
     <div className="evp-pagina">
+      {inscricao.toast && (
+        <div className={`ff-toast ff-toast--flutuante ${inscricao.toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+          {inscricao.toast.texto}
+        </div>
+      )}
+
       <BotaoVoltar para="/mural" />
 
       <header className="evp-cabecalho">
@@ -101,6 +115,13 @@ export default function EventoPublico() {
           </div>
           <h1>{evento.nome}</h1>
           {evento.descricao && <p className="evp-desc">{evento.descricao}</p>}
+          <AcaoInscricao
+            evento={evento}
+            token={token}
+            podeInscrever={inscricao.podeInscrever}
+            onInscrever={inscricao.setEventoInscricao}
+            className="evp-acoes"
+          />
         </div>
       </header>
 
@@ -265,6 +286,17 @@ export default function EventoPublico() {
           </section>
         </div>
       </div>
+
+      {inscricao.eventoInscricao && (
+        <ModalInscricao
+          evento={inscricao.eventoInscricao}
+          user={user}
+          token={token}
+          atletasVinculados={inscricao.atletasVinculados}
+          onFechar={() => inscricao.setEventoInscricao(null)}
+          onSucesso={inscricao.aoConcluirInscricao}
+        />
+      )}
     </div>
   )
 }
