@@ -1,5 +1,12 @@
 // Helpers de formatação de texto para a interface.
 
+export const ROTULO_CONTA = {
+  competidor: 'Competidor',
+  competidor_responsavel: 'Competidor + Responsável',
+  responsavel: 'Responsável',
+  organizador: 'Organizador',
+}
+
 export function soDigitos(valor) {
   return (valor ?? '').replace(/\D/g, '')
 }
@@ -24,4 +31,13 @@ export function dataAnosAtras(anos) {
 export function cartel(atleta) {
   if (!atleta) return ''
   return `${atleta.vitorias}-${atleta.derrotas}`
+}
+
+function contagem(quantidade, singular, plural) {
+  return `${quantidade} ${quantidade === 1 ? singular : plural}`
+}
+
+// Cartel por extenso, para acompanhar a placa: "2 vitórias, 1 derrota e 0 empates".
+export function legendaCartel({ vitorias, derrotas, empates }) {
+  return `${contagem(vitorias, 'vitória', 'vitórias')}, ${contagem(derrotas, 'derrota', 'derrotas')} e ${contagem(empates, 'empate', 'empates')}`
 }

@@ -33,8 +33,8 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'tipo_conta' => TipoConta::Competidor,
-            'cpf' => fake()->unique()->numerify('###########'),
-            'telefone' => fake()->numerify('###########'),
+            'cpf' => fake()->unique()->cpf(false),
+            'telefone' => fake()->numerify('429########'),
             'data_nascimento' => fake()->dateTimeBetween('-60 years', '-19 years')->format('Y-m-d'),
             'sexo' => fake()->randomElement(Sexo::cases()),
         ];

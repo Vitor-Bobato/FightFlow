@@ -8,6 +8,7 @@ use App\Http\Controllers\EventoController;
 use App\Http\Controllers\EventoPublicoController;
 use App\Http\Controllers\InscricaoController;
 use App\Http\Controllers\LutaController;
+use App\Http\Controllers\MeusDadosController;
 use App\Http\Controllers\ModalidadeController;
 use App\Http\Controllers\PerfilAtletaController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,10 @@ Route::get('/atletas/{atleta}', [PerfilAtletaController::class, 'mostrar']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/meus-dados', [MeusDadosController::class, 'mostrar']);
+    // A troca de e-mail confere a senha atual, então o salvar tem o mesmo
+    // limite do login contra tentativa em força bruta.
+    Route::put('/meus-dados', [MeusDadosController::class, 'atualizar'])->middleware('throttle:6,1');
     Route::apiResource('eventos', EventoController::class);
     Route::get('/categorias-peso', [CategoriaPesoController::class, 'index']);
 

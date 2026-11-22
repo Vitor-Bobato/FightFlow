@@ -204,4 +204,32 @@ class PerfilAtletaTest extends TestCase
         $this->assertStringNotContainsString('1995-04-10', $conteudo);
         $this->assertStringNotContainsString('atleta.privado@fightflow.test', $conteudo);
     }
+
+    public function test_atletas_vinculados_vem_com_o_cartel_de_cada_um(): void
+    {
+        $responsavel = User::factory()->responsavel()->create();
+        $bruno = User::factory()->competidor()->create(['name' => 'Bruno', 'sexo' => 'masculino']);
+        $caio = User::factory()->competidor()->create(['name' => 'Caio', 'sexo' => 'masculino']);
+        $responsavel->atletas()->attach([$bruno->id, $caio->id]);
+        $this->luta($this->evento(), $bruno, $this->atleta(), ResultadoLuta::AtletaA);
+        $this->luta($this->evento(), $this->atleta(), $bruno, ResultadoLuta::Empate);
+
+        $this->actingAs($responsavel)->getJson('/api/atletas-vinculados')
+            ->assertOk()
+            ->assertExactJson([
+                ['id' => $bruno->id, 'name' => 'Bruno', 'sexo' => 'masculino', 'cartel' => ['vitorias' => 1, 'derrotas' => 0, 'empates' => 1]],
+                ['id' => $caio->id, 'name' => 'Caio', 'sexo' => 'masculino', 'cartel' => ['vitorias' => 0, 'derrotas' => 0, 'empates' => 0]],
+            ]);
+    }
+
+    public function test_atletas_vinculados_nao_traz_atleta_de_outro_responsavel(): void
+    {
+        $responsavel = User::factory()->responsavel()->create();
+        $outro = User::factory()->responsavel()->create();
+        $outro->atletas()->attach($this->atleta()->id);
+
+        $this->actingAs($responsavel)->getJson('/api/atletas-vinculados')
+            ->assertOk()
+            ->assertExactJson([]);
+    }
 }

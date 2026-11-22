@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth'
 import { api } from '../services/api'
 import HistoricoEventos from '../components/HistoricoEventos'
 import { formatarData, formatarDataHora } from '../utils/datas'
+import { legendaCartel } from '../utils/formato'
 import '../styles/minhas-inscricoes.css'
 
 const SELO_INSCRICAO = {
@@ -15,6 +16,7 @@ const SELO_INSCRICAO = {
 // Só quem compete tem histórico próprio: o perfil do atleta (/atletas/{id})
 // existe apenas para competidor e competidor + responsável.
 const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
+const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
 
 export default function MinhasInscricoes() {
   const { user, token } = useAuth()
@@ -27,8 +29,11 @@ export default function MinhasInscricoes() {
   const [cancelando, setCancelando] = useState(false)
   const [perfil, setPerfil] = useState(null)
   const [erroPerfil, setErroPerfil] = useState('')
+  const [atletas, setAtletas] = useState(null)
+  const [erroAtletas, setErroAtletas] = useState('')
 
   const compete = TIPOS_QUE_COMPETEM.includes(user?.tipo_conta)
+  const temAtletas = TIPOS_COM_ATLETAS.includes(user?.tipo_conta)
 
   function carregar() {
     api
@@ -56,6 +61,18 @@ export default function MinhasInscricoes() {
       vivo = false
     }
   }, [compete, user?.id])
+
+  useEffect(() => {
+    if (!temAtletas || !token) return undefined
+    let vivo = true
+    api
+      .atletasVinculados(token)
+      .then((lista) => vivo && setAtletas(lista))
+      .catch((e) => vivo && setErroAtletas(e.message))
+    return () => {
+      vivo = false
+    }
+  }, [temAtletas, token])
 
   useEffect(() => {
     if (!toast) return
@@ -109,6 +126,51 @@ export default function MinhasInscricoes() {
         </Link>
       </div>
 
+      {temAtletas && (
+        <section className="mi-atletas">
+          <div className="mi-secao-titulo">
+            <h2>Meus atletas</h2>
+            <span className="ff-kicker">O cartel de cada atleta vinculado a você</span>
+          </div>
+
+          {erroAtletas && <div className="ff-erro">{erroAtletas}</div>}
+
+          {!erroAtletas && !atletas && (
+            <p className="mi-carregando">
+              <span className="ff-spinner" aria-hidden="true" /> Carregando...
+            </p>
+          )}
+
+          {atletas?.length === 0 && (
+            <div className="ff-vazio">
+              <p>Nenhum atleta está vinculado a você ainda.</p>
+            </div>
+          )}
+
+          {atletas?.length > 0 && (
+            <>
+              <div className="ff-grade">
+                {atletas.map((atleta) => (
+                  <article className="ff-card mi-atleta" key={atleta.id}>
+                    <h3>{atleta.name}</h3>
+                    <div className="mi-atleta-cartel">
+                      <span className="ff-cartel">
+                        {atleta.cartel.vitorias}-{atleta.cartel.derrotas}-{atleta.cartel.empates}
+                      </span>
+                      <span className="mi-atleta-legenda">{legendaCartel(atleta.cartel)}</span>
+                    </div>
+                    <Link to={`/atletas/${atleta.id}`} className="ff-btn ff-btn--secundario">
+                      Ver perfil e lutas
+                    </Link>
+                  </article>
+                ))}
+              </div>
+              <p className="mi-nota-cartel">O cartel conta só as lutas registradas no FightFlow.</p>
+            </>
+          )}
+        </section>
+      )}
+
       <div className="mi-secao-titulo">
         <h2>Inscrições</h2>
         <span className="ff-kicker">Eventos em que você está inscrito</span>
@@ -137,6 +199,8 @@ export default function MinhasInscricoes() {
             inscricao.cancelada_por_id === inscricao.evento?.organizador_id
           const ehDoProprioAtleta = inscricao.atleta_id === user.id
           const selo = SELO_INSCRICAO[inscricao.status]
+          // depois do evento a inscrição vira registro e não se cancela mais
+          const encerrado = Boolean(inscricao.evento?.ja_ocorreu)
 
           return (
             <article
@@ -146,6 +210,7 @@ export default function MinhasInscricoes() {
               <div className="mi-card-corpo">
                 <div className="mi-card-selos">
                   {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+                  {encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
                 </div>
                 <h3>{inscricao.evento?.nome}</h3>
                 <div className="mi-meta">
@@ -177,7 +242,7 @@ export default function MinhasInscricoes() {
                 )}
               </div>
 
-              {inscricao.status !== 'cancelada' && (
+              {inscricao.status !== 'cancelada' && !encerrado && (
                 <div className="mi-acoes">
                   <button
                     type="button"

@@ -346,7 +346,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .ff-nav-divisor { width: 1px; height: 20px; background: var(--ff-borda); }
 
-/* botão só-ícone: 32 no desktop, 44 no mobile (ver .ff-nav no @media) */
+/* botão só-ícone: 32 no desktop, 44 abaixo de 800px (ver o @media do cabeçalho) */
 .ff-btn-icone {
   display: grid; place-items: center;
   width: 32px; height: 32px;
@@ -355,7 +355,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .ff-btn-icone:hover { background: var(--ff-bg-baixo); }
 
-/* a gaveta só existe no mobile; acima disso os links ficam no próprio cabeçalho */
+/* a gaveta só existe abaixo de 800px; acima disso os links ficam no próprio cabeçalho */
 .ff-nav-menu, .ff-gaveta { display: none; }
 
 /* botão de voltar: recuo discreto no topo da tela, nunca uma ação de destaque */
@@ -476,31 +476,66 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* ---------- mobile ----------
    Três mudanças de regra, não um encolhimento proporcional. */
 
+/* O cabeçalho vira gaveta antes do resto da página: entre 640 e 800px os links,
+   o nome e o tipo de conta não cabem numa linha e quebram em duas. */
+@media (max-width: 800px) {
+  /* links, conta e entrar/sair vão para a gaveta; o wordmark e o tema ficam */
+  .ff-nav-interno > a:not(.ff-wordmark), .ff-nav-interno > .ff-nav-conta,
+  .ff-nav-interno > .ff-nav-divisor, .ff-nav-interno > .ff-btn { display: none; }
+  .ff-btn-icone.ff-nav-menu {
+    display: grid; width: auto; min-width: 72px; padding: 0 var(--ff-e3);
+    font: 600 14px/1 var(--ff-display);
+    letter-spacing: .07em; text-transform: uppercase; color: var(--ff-texto);
+  }
+  .ff-btn-icone.ff-nav-menu[aria-expanded="true"] { background: var(--ff-bg-baixo); }   /* gaveta aberta */
+  .ff-gaveta {
+    display: flex; flex-direction: column; gap: var(--ff-e2);
+    padding: var(--ff-e3) 0 var(--ff-e4);
+    border-top: 1px solid var(--ff-borda);
+  }
+  /* todo item da gaveta é o botão secundário do sistema, em largura cheia e
+     alinhado à esquerda: links, "Meu perfil de atleta", Entrar e Sair */
+  .ff-nav .ff-gaveta > a,
+  .ff-gaveta > button {
+    display: flex; align-items: center; width: 100%; min-height: 48px;
+    padding: 0 var(--ff-e4);
+    border: 1px solid var(--ff-borda-forte); border-radius: var(--ff-raio);
+    background: none; cursor: pointer;
+    font: 600 14px/1 var(--ff-display);
+    letter-spacing: .07em; text-transform: uppercase; text-align: left;
+    color: var(--ff-texto);
+    transition: background .12s ease;
+  }
+  .ff-nav .ff-gaveta > a:hover,
+  .ff-gaveta > button:hover { background: var(--ff-bg-baixo); color: var(--ff-texto); }
+  /* página atual: a barra de marca, por dentro, para o texto não se deslocar */
+  .ff-nav .ff-gaveta > a[aria-current] {
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--ff-borda-forte);
+    box-shadow: inset 3px 0 0 var(--ff-marca);
+    color: var(--ff-marca-texto);
+  }
+  /* quem está conectado, entre a navegação e o Sair */
+  .ff-gaveta-conta {
+    margin-top: var(--ff-e2); padding-top: var(--ff-e4);
+    border-top: 1px solid var(--ff-borda);
+    font: 500 15px/1.3 var(--ff-corpo); color: var(--ff-texto);
+  }
+  .ff-gaveta-conta span {
+    display: block; margin-top: 4px;
+    font: 500 10px/1 var(--ff-mono);
+    letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ff-texto-apagado);
+  }
+  .ff-btn-icone { width: 44px; height: 44px; }                   /* alvo de toque */
+}
+
 @media (max-width: 640px) {
   h1 { font-size: 34px; }
   h2 { font-size: 24px; }
 
   .ff-nav { padding: 0 16px; }
   .ff-nav-interno { gap: 12px; }
-  /* links, conta e entrar/sair vão para a gaveta; o wordmark e o tema ficam */
-  .ff-nav-interno > a:not(.ff-wordmark), .ff-nav-interno > .ff-nav-conta,
-  .ff-nav-interno > .ff-nav-divisor, .ff-nav-interno > .ff-btn { display: none; }
-  .ff-btn-icone.ff-nav-menu {
-    display: grid; width: auto; min-width: 72px; padding: 0 var(--ff-e3);
-    font: 500 14px/1 var(--ff-corpo); color: var(--ff-texto);
-  }
-  .ff-gaveta {
-    display: flex; flex-direction: column; gap: var(--ff-e2);
-    padding: var(--ff-e2) 0 var(--ff-e4);
-    border-top: 1px solid var(--ff-borda);
-  }
-  .ff-gaveta a:not(.ff-btn) { display: flex; align-items: center; min-height: 44px; font-size: 16px; }
-  .ff-nav .ff-gaveta a[aria-current] {
-    padding: 0 0 0 var(--ff-e3);
-    border-bottom: 0; border-left: 2px solid var(--ff-marca);
-  }
-  .ff-gaveta .ff-nav-conta { padding-top: var(--ff-e3); border-top: 1px solid var(--ff-borda); }
-  .ff-btn-icone { width: 44px; height: 44px; }                   /* alvo de toque */
   .ff-voltar { min-height: 44px; }                               /* alvo de toque */
 
   .ff-btn { min-height: 48px; width: 100%; }                     /* ação empilhada */

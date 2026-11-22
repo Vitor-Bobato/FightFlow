@@ -6,6 +6,7 @@ import CarrosselEventos from '../components/CarrosselEventos'
 import CartaoEventoOrganizador from '../components/CartaoEventoOrganizador'
 import ModalExcluirEvento from '../components/ModalExcluirEvento'
 import { formatarData, hojeEmBrasilia } from '../utils/datas'
+import { legendaCartel } from '../utils/formato'
 import '../styles/home.css'
 
 const CARROSSEL_MAX = 8
@@ -31,10 +32,6 @@ const PASSOS = [
     texto: 'O sistema pareia as lutas por categoria de peso e cartel, e o organizador confirma cada confronto.',
   },
 ]
-
-function contagem(quantidade, singular, plural) {
-  return `${quantidade} ${quantidade === 1 ? singular : plural}`
-}
 
 export default function Home() {
   const { user, token } = useAuth()
@@ -178,11 +175,7 @@ export default function Home() {
             <span className="ff-cartel home-cartel-placa">
               {cartel.vitorias}-{cartel.derrotas}-{cartel.empates}
             </span>
-            <span className="home-cartel-legenda">
-              {contagem(cartel.vitorias, 'vitória', 'vitórias')},{' '}
-              {contagem(cartel.derrotas, 'derrota', 'derrotas')} e{' '}
-              {contagem(cartel.empates, 'empate', 'empates')}
-            </span>
+            <span className="home-cartel-legenda">{legendaCartel(cartel)}</span>
           </div>
         )}
       </section>

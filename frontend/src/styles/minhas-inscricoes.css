@@ -34,6 +34,45 @@
   margin-top: var(--ff-e12);
 }
 
+/* fica antes das inscrições: é o resumo que o responsável procura primeiro */
+.mi-atletas {
+  margin-bottom: var(--ff-e12);
+}
+
+/* cartão de atleta vinculado: nome, placa do cartel e o caminho para o perfil */
+.mi-atleta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ff-e3);
+}
+
+.mi-atleta h3 {
+  margin: 0;
+}
+
+.mi-atleta-cartel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ff-e3);
+}
+
+.mi-atleta-legenda {
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
+.mi-atleta .ff-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.mi-nota-cartel {
+  margin: var(--ff-e3) 0 0;
+  font-size: 13px;
+  color: var(--ff-texto-fraco);
+}
+
 /* resumo do cartel acima do histórico. Contagem, não ação: fica em --ff-texto,
    nunca na cor de marca. */
 .mi-cartel {

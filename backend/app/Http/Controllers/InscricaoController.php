@@ -82,6 +82,14 @@ class InscricaoController extends Controller
             ]);
         }
 
+        // Depois do evento a inscrição é registro do que aconteceu, para o atleta,
+        // o responsável e o organizador. No dia do evento ainda dá para desistir.
+        if ($inscricao->evento->jaOcorreu()) {
+            throw ValidationException::withMessages([
+                'status' => 'Este evento já aconteceu, então a inscrição não pode mais ser cancelada.',
+            ]);
+        }
+
         $user = $request->user();
         $cancelaComoOrganizador = $user->id === $inscricao->evento->organizador_id
             && $user->id !== $inscricao->atleta_id;

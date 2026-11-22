@@ -28,6 +28,14 @@ export function AuthProvider({ children }) {
     return data
   }
 
+  // Depois de editar os próprios dados, o cabeçalho e as telas leem o usuário
+  // da sessão, então ele é atualizado aqui sem precisar entrar de novo.
+  function atualizarUsuario(dados) {
+    const novo = { ...user, ...dados }
+    localStorage.setItem('fightflow_user', JSON.stringify(novo))
+    setUser(novo)
+  }
+
   async function logout() {
     try {
       await api.logout(token)
@@ -40,7 +48,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, register, login, logout }}>
+    <AuthContext.Provider value={{ user, token, register, login, logout, atualizarUsuario }}>
       {children}
     </AuthContext.Provider>
   )

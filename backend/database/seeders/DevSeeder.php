@@ -74,16 +74,16 @@ class DevSeeder extends Seeder
         // ================================================================
         // CONTAS FIXAS
         // ================================================================
-        $organizador = $this->conta('organizador', 'Organizador Demo', 'organizador@fightflow.test', '11111111111', '1985-03-10', Sexo::Masculino);
-        $organizador2 = $this->conta('organizador', 'Equipe Fênix Promoções', 'organizador2@fightflow.test', '99999999999', '1979-06-18', Sexo::Masculino);
+        $organizador = $this->conta('organizador', 'Organizador Demo', 'organizador@fightflow.test', '12345678143', '1985-03-10', Sexo::Masculino);
+        $organizador2 = $this->conta('organizador', 'Equipe Fênix Promoções', 'organizador2@fightflow.test', '98765432100', '1979-06-18', Sexo::Masculino);
 
-        $competidor = $this->conta('competidor', 'Competidor Demo', 'competidor@fightflow.test', '22222222222', '1998-07-22', Sexo::Masculino);
-        $capitao = $this->conta('competidorResponsavel', 'Capitao Demo', 'capitao@fightflow.test', '33333333333', '1995-11-05', Sexo::Feminino);
-        $responsavel = $this->conta('responsavel', 'Responsavel Demo', 'responsavel@fightflow.test', '44444444444', '1980-01-30', Sexo::Masculino);
-        $atleta1 = $this->conta('competidor', 'Atleta Vinculado 1', 'atleta1@fightflow.test', '55555555555', '2002-05-14', Sexo::Masculino);
-        $atleta2 = $this->conta('competidor', 'Atleta Vinculado 2', 'atleta2@fightflow.test', '66666666666', '2004-09-01', Sexo::Feminino);
-        $veterano = $this->conta('competidor', 'Veterano Demo', 'veterano@fightflow.test', '77777777777', '1988-02-11', Sexo::Masculino);
-        $novato = $this->conta('competidor', 'Novato Demo', 'novato@fightflow.test', '88888888888', '2003-12-03', Sexo::Masculino);
+        $competidor = $this->conta('competidor', 'Competidor Demo', 'competidor@fightflow.test', '23456789254', '1998-07-22', Sexo::Masculino);
+        $capitao = $this->conta('competidorResponsavel', 'Capitao Demo', 'capitao@fightflow.test', '34567890337', '1995-11-05', Sexo::Feminino);
+        $responsavel = $this->conta('responsavel', 'Responsavel Demo', 'responsavel@fightflow.test', '45678901400', '1980-01-30', Sexo::Masculino);
+        $atleta1 = $this->conta('competidor', 'Atleta Vinculado 1', 'atleta1@fightflow.test', '56789012575', '2002-05-14', Sexo::Masculino);
+        $atleta2 = $this->conta('competidor', 'Atleta Vinculado 2', 'atleta2@fightflow.test', '67890123620', '2004-09-01', Sexo::Feminino);
+        $veterano = $this->conta('competidor', 'Veterano Demo', 'veterano@fightflow.test', '78901234777', '1988-02-11', Sexo::Masculino);
+        $novato = $this->conta('competidor', 'Novato Demo', 'novato@fightflow.test', '89012345804', '2003-12-03', Sexo::Masculino);
 
         $responsavel->atletas()->attach([$atleta1->id, $atleta2->id]);
 

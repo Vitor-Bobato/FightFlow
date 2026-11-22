@@ -1,0 +1,77 @@
+/* Meus dados: edição dos próprios dados cadastrais.
+   Os blocos vêm de blocos.css; campo, ajuda, erro, segmentado e toast de
+   fightflow-theme.css. Aqui só o que é específico da página. */
+
+.md-pagina {
+  max-width: var(--ff-larg-form);
+  margin: 0 auto;
+}
+
+.md-pagina > h1 {
+  margin-bottom: var(--ff-e2);
+}
+
+.md-intro {
+  margin: 0 0 var(--ff-e8);
+  font-size: 14px;
+  color: var(--ff-texto-fraco);
+}
+
+.md-carregando {
+  display: flex;
+  align-items: center;
+  gap: var(--ff-e2);
+  color: var(--ff-texto-fraco);
+}
+
+/* explica a regra de CPF, nascimento e sexo; o perigo é para falha ao salvar */
+.md-aviso {
+  margin: 0;
+  padding: var(--ff-e3) var(--ff-e4);
+  border: 1px solid var(--ff-neutro-borda);
+  border-left: 3px solid var(--ff-neutro);
+  background: var(--ff-neutro-tinta);
+  font: 400 13px/1.5 var(--ff-corpo);
+  color: var(--ff-neutro-texto);
+}
+
+.md-aviso--perigo {
+  margin-bottom: var(--ff-e6);
+  border-color: var(--ff-perigo-borda);
+  border-left-color: var(--ff-perigo);
+  background: var(--ff-perigo-tinta);
+  color: var(--ff-perigo-texto);
+}
+
+/* dados mostrados sem campo de edição */
+.md-fixos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ff-e4) var(--ff-e8);
+  margin: 0;
+}
+
+.md-fixos dt {
+  font: 500 12px/1.3 var(--ff-corpo);
+  color: var(--ff-texto-fraco);
+}
+
+.md-fixos dd {
+  margin: 4px 0 0;
+  font: 400 15px/1.4 var(--ff-corpo);
+  color: var(--ff-texto);
+}
+
+.md-texto {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ff-texto-fraco);
+}
+
+.md-trocar-senha {
+  align-self: flex-start;
+}
+
+.md-acoes .ff-btn {
+  width: 100%;
+}

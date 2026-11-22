@@ -9,6 +9,7 @@ use App\Models\Inscricao;
 use App\Models\Modalidade;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class InscricaoCancelamentoTest extends TestCase
@@ -121,6 +122,51 @@ class InscricaoCancelamentoTest extends TestCase
             ]);
 
         $response->assertUnprocessable()->assertJsonValidationErrors(['status']);
+    }
+
+    public static function quemCancela(): array
+    {
+        return [
+            'o próprio atleta' => ['atleta'],
+            'o responsável vinculado' => ['responsavel'],
+            'o organizador' => ['organizador'],
+        ];
+    }
+
+    #[DataProvider('quemCancela')]
+    public function test_ninguem_cancela_depois_que_o_evento_aconteceu(string $quem): void
+    {
+        $atleta = User::factory()->competidor()->create(['sexo' => 'masculino']);
+        $responsavel = User::factory()->responsavel()->create();
+        $responsavel->atletas()->attach($atleta->id);
+        $inscricao = $this->inscricao([
+            'atleta' => $atleta,
+            'evento' => ['data_inicio' => now()->subDay()->toDateString()],
+        ]);
+        $usuario = [
+            'atleta' => $atleta,
+            'responsavel' => $responsavel,
+            'organizador' => $inscricao->evento->organizador,
+        ][$quem];
+
+        $this->withHeaders($this->tokenHeader($usuario))
+            ->patchJson("/api/inscricoes/{$inscricao->id}/cancelar", ['motivo_cancelamento' => 'Teste.'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'status' => 'Este evento já aconteceu, então a inscrição não pode mais ser cancelada.',
+            ]);
+
+        $this->assertSame('confirmada', $inscricao->fresh()->status->value);
+    }
+
+    public function test_no_dia_do_evento_ainda_cancela(): void
+    {
+        $inscricao = $this->inscricao(['evento' => ['data_inicio' => now()->toDateString()]]);
+
+        $this->withHeaders($this->tokenHeader($inscricao->atleta))
+            ->patchJson("/api/inscricoes/{$inscricao->id}/cancelar")
+            ->assertOk()
+            ->assertJsonPath('status', 'cancelada');
     }
 
     public function test_estranho_nao_cancela_inscricao_alheia(): void

@@ -2,13 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useTheme } from '../useTheme'
-
-const ROTULO_CONTA = {
-  competidor: 'Competidor',
-  competidor_responsavel: 'Competidor + Responsável',
-  responsavel: 'Responsável',
-  organizador: 'Organizador',
-}
+import { ROTULO_CONTA } from '../utils/formato'
 
 const TIPOS_COM_INSCRICOES = ['competidor', 'competidor_responsavel', 'responsavel']
 const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
@@ -45,6 +39,7 @@ export default function Header() {
         <NavLink to="/minhas-inscricoes">Minhas inscrições</NavLink>
       )}
       {user?.tipo_conta === 'organizador' && <NavLink to="/dashboard">Meus eventos</NavLink>}
+      {user && <NavLink to="/meus-dados">Meus dados</NavLink>}
     </>
   )
 
@@ -106,7 +101,22 @@ export default function Header() {
       {gavetaAberta && (
         <div id="ff-gaveta" className="ff-gaveta" onClick={() => setGavetaEm(null)}>
           {links}
-          {conta}
+          {user && TIPOS_QUE_COMPETEM.includes(user.tipo_conta) && (
+            <NavLink to={`/atletas/${user.id}`}>Meu perfil de atleta</NavLink>
+          )}
+          {user ? (
+            <>
+              <div className="ff-gaveta-conta">
+                {user.name}
+                <span>{ROTULO_CONTA[user.tipo_conta] ?? user.tipo_conta}</span>
+              </div>
+              <button type="button" onClick={sair}>
+                Sair
+              </button>
+            </>
+          ) : (
+            <Link to="/login">Entrar</Link>
+          )}
         </div>
       )}
     </nav>

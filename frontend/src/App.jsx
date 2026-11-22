@@ -13,6 +13,7 @@ import EventoPublico from './pages/EventoPublico'
 import MinhasInscricoes from './pages/MinhasInscricoes'
 import Chaveamento from './pages/Chaveamento'
 import PerfilAtleta from './pages/PerfilAtleta'
+import MeusDados from './pages/MeusDados'
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
           <Route path="/eventos/:id" element={<EventoPublico />} />
           <Route path="/minhas-inscricoes" element={<MinhasInscricoes />} />
           <Route path="/atletas/:id" element={<PerfilAtleta />} />
+          <Route path="/meus-dados" element={<MeusDados />} />
         </Routes>
       </main>
     </>

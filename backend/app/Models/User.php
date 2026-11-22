@@ -62,6 +62,16 @@ class User extends Authenticatable
         );
     }
 
+    /**
+     * CPF, data de nascimento e sexo travam na primeira inscrição como atleta,
+     * de qualquer status: identificam quem competiu, e o sexo define a
+     * categoria de peso de cada inscrição feita.
+     */
+    public function identificacaoTravada(): bool
+    {
+        return Inscricao::where('atleta_id', $this->id)->exists();
+    }
+
     public function atletas()
     {
         return $this->belongsToMany(User::class, 'responsavel_atleta', 'responsavel_id', 'atleta_id')

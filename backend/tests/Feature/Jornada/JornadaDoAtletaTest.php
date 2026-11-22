@@ -89,12 +89,12 @@ class JornadaDoAtletaTest extends TestCase
     public function test_do_cadastro_ao_cartel_no_perfil_publico(): void
     {
         // --- RF01: duas contas nascem pelo cadastro público ---
-        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '11111111111');
-        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '22222222222');
+        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '52998224725');
+        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '39053344705');
 
         $this->assertSame('competidor', $joao->tipo_conta->value);
         // O CPF não volta no cadastro e fica cifrado no banco (RNF04).
-        $this->assertNotSame('11111111111', $joao->getRawOriginal('cpf'));
+        $this->assertNotSame('52998224725', $joao->getRawOriginal('cpf'));
 
         // --- RF02: o organizador cria o evento, pago, pela API ---
         $organizador = User::factory()->organizador()->create();
@@ -219,9 +219,9 @@ class JornadaDoAtletaTest extends TestCase
         $evento->modalidades()->sync([$this->muayThai->id]);
         $evento->categoriasPeso()->sync([$this->leveM->id]);
 
-        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '11111111111');
-        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '22222222222');
-        $carlos = $this->cadastrar('Carlos Lima', 'carlos@fightflow.test', '33333333333');
+        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '52998224725');
+        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '39053344705');
+        $carlos = $this->cadastrar('Carlos Lima', 'carlos@fightflow.test', '33949376976');
 
         // Evento gratuito: as três nascem confirmadas.
         $this->inscrever($joao, $evento);
@@ -265,8 +265,8 @@ class JornadaDoAtletaTest extends TestCase
         $evento->modalidades()->sync([$this->muayThai->id]);
         $evento->categoriasPeso()->sync([$this->leveM->id]);
 
-        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '11111111111');
-        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '22222222222');
+        $joao = $this->cadastrar('Joao da Silva', 'joao@fightflow.test', '52998224725');
+        $pedro = $this->cadastrar('Pedro Souza', 'pedro@fightflow.test', '39053344705');
         $this->inscrever($joao, $evento);
         $this->inscrever($pedro, $evento);
 

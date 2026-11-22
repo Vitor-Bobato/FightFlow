@@ -30,7 +30,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => $tipoConta,
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'telefone' => '45999999999',
             'data_nascimento' => '2000-01-01',
             'sexo' => 'masculino',
@@ -64,7 +64,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => 'competidor',
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'data_nascimento' => '2000-01-01',
         ]);
 
@@ -98,7 +98,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => 'admin',
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'data_nascimento' => '2000-01-01',
         ]);
 
@@ -122,7 +122,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => 'competidor',
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'data_nascimento' => now()->subYears(17)->format('Y-m-d'),
             'sexo' => 'feminino',
         ]);
@@ -139,7 +139,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => 'competidor',
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'data_nascimento' => now()->subYears(18)->format('Y-m-d'),
             'sexo' => 'masculino',
         ]);
@@ -155,7 +155,7 @@ class RegisterTest extends TestCase
             'password' => 'SenhaForte123!',
             'password_confirmation' => 'SenhaForte123!',
             'tipo_conta' => 'competidor',
-            'cpf' => fake()->numerify('###########'),
+            'cpf' => fake()->cpf(false),
             'data_nascimento' => '2000-01-01',
             'sexo' => 'outro',
         ]);

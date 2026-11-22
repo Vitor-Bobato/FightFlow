@@ -16,6 +16,32 @@ class Cpf
     }
 
     /**
+     * Confere os dois dígitos verificadores. Sequências de um dígito repetido
+     * (00000000000, 11111111111...) fecham a conta, mas não são CPFs emitidos.
+     */
+    public static function valido(?string $valor): bool
+    {
+        $cpf = self::apenasDigitos($valor);
+
+        if (strlen($cpf) !== 11 || preg_match('/^(\d)\1{10}$/', $cpf)) {
+            return false;
+        }
+
+        for ($posicao = 9; $posicao < 11; $posicao++) {
+            $soma = 0;
+            for ($i = 0; $i < $posicao; $i++) {
+                $soma += (int) $cpf[$i] * ($posicao + 1 - $i);
+            }
+
+            if ((int) $cpf[$posicao] !== (10 * $soma) % 11 % 10) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * HMAC-SHA256 do CPF normalizado, com a APP_KEY como segredo. Determinístico
      * de propósito: o mesmo CPF sempre gera o mesmo hash, o que sustenta o índice
      * único de `users.cpf_hash`. Perder a APP_KEY invalida os hashes, do mesmo

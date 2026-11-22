@@ -77,6 +77,10 @@ class CadastroValidacaoTest extends TestCase
             'doze dígitos' => ['390533447051'],
             'com pontuação' => ['390.533.447-05'],
             'com letra' => ['3905334470a'],
+            'primeiro dígito verificador errado' => ['39053344715'],
+            'segundo dígito verificador errado' => ['39053344706'],
+            'todos os dígitos iguais' => ['11111111111'],
+            'só zeros' => ['00000000000'],
         ];
     }
 
@@ -86,6 +90,26 @@ class CadastroValidacaoTest extends TestCase
         $this->postJson('/api/register', $this->payload(['cpf' => $cpf]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['cpf']);
+    }
+
+    public function test_cpf_com_digito_verificador_errado_diz_o_que_conferir(): void
+    {
+        $this->postJson('/api/register', $this->payload(['cpf' => '39053344706']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'cpf' => 'Este CPF não é válido. Confira se os 11 números estão certos.',
+            ]);
+    }
+
+    public function test_cpf_curto_mostra_so_a_mensagem_de_formato(): void
+    {
+        $resposta = $this->postJson('/api/register', $this->payload(['cpf' => '3905334470']));
+
+        $resposta->assertUnprocessable();
+        $this->assertSame(
+            ['O CPF deve ter 11 dígitos, apenas números (sem ponto ou traço).'],
+            $resposta->json('errors.cpf'),
+        );
     }
 
     // Telefone

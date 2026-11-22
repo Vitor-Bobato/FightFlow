@@ -28,6 +28,8 @@ export const api = {
   logout: (token) => request('/logout', { method: 'POST', token }),
   forgotPassword: (payload) => request('/forgot-password', { method: 'POST', body: payload }),
   resetPassword: (payload) => request('/reset-password', { method: 'POST', body: payload }),
+  meusDados: (token) => request('/meus-dados', { token }),
+  atualizarMeusDados: (payload, token) => request('/meus-dados', { method: 'PUT', body: payload, token }),
 
   // Painel do organizador. A vista escolhe o conjunto ('ativos' por padrao no
   // backend): ativos, rascunhos, passados ou cancelados.
