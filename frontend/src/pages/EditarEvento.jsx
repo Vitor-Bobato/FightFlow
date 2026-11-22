@@ -70,7 +70,7 @@ export default function EditarEvento() {
     return (
       <div className="evento-form-pagina">
         <p className="evf-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       </div>
     )

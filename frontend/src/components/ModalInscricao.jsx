@@ -194,7 +194,7 @@ export default function ModalInscricao({ evento, user, token, atletasVinculados 
                 className="botao-confirmar"
                 disabled={enviando || !aceite || categorias.length === 0}
               >
-                {enviando ? 'Enviando...' : 'Confirmar inscrição'}
+                {enviando ? 'Enviando…' : 'Confirmar inscrição'}
               </button>
             </div>
           </form>

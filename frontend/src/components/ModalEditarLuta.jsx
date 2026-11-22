@@ -150,7 +150,7 @@ export default function ModalEditarLuta({
             Voltar
           </button>
           <button type="submit" className="ff-btn ff-btn--primario" disabled={salvando}>
-            {salvando ? 'Salvando...' : 'Salvar luta'}
+            {salvando ? 'Salvando…' : 'Salvar luta'}
           </button>
         </div>
       </form>

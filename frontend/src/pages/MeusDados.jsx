@@ -79,7 +79,7 @@ export default function MeusDados() {
     return (
       <div className="md-pagina">
         <p className="md-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       </div>
     )
@@ -169,6 +169,7 @@ export default function MeusDados() {
             <label htmlFor="name">Nome</label>
             <input
               id="name"
+              autoComplete="name"
               type="text"
               value={campos.name}
               onChange={(e) => atualizarCampo('name', e.target.value)}
@@ -224,6 +225,7 @@ export default function MeusDados() {
                 <label htmlFor="data_nascimento">Data de nascimento</label>
                 <input
                   id="data_nascimento"
+                  autoComplete="bday"
                   type="date"
                   value={campos.data_nascimento}
                   onChange={(e) => atualizarCampo('data_nascimento', e.target.value)}
@@ -287,6 +289,8 @@ export default function MeusDados() {
             <label htmlFor="email">E-mail</label>
             <input
               id="email"
+              autoComplete="email"
+              spellCheck={false}
               type="email"
               value={campos.email}
               onChange={(e) => atualizarCampo('email', e.target.value)}
@@ -322,6 +326,7 @@ export default function MeusDados() {
             <label htmlFor="telefone">Telefone (opcional)</label>
             <input
               id="telefone"
+              autoComplete="tel"
               type="text"
               inputMode="numeric"
               placeholder="(00) 00000-0000"
@@ -349,7 +354,7 @@ export default function MeusDados() {
 
         <div className="md-acoes">
           <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-            {enviando ? 'Salvando...' : 'Salvar alterações'}
+            {enviando ? 'Salvando…' : 'Salvar alterações'}
           </button>
         </div>
       </form>

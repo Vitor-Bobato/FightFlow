@@ -5,6 +5,7 @@ import '../styles/carrossel-eventos.css'
 
 const INTERVALO_MS = 5000
 const COPIAS = 3
+const ESQUELETOS = 4
 
 // Largura de uma volta do trilho: `quantidade` cartões mais os espaços entre eles.
 function larguraDaVolta(trilho, quantidade) {
@@ -28,7 +29,33 @@ function rolar(trilho, passo) {
   trilho.scrollBy({ left: passo * larguraDaVolta(trilho, 1), behavior: 'smooth' })
 }
 
-export default function CarrosselEventos({ eventos }) {
+// Enquanto a lista não chega, cartões vazios no mesmo formato ocupam o lugar
+// do carrossel, para a tela não pular quando os eventos aparecerem.
+function CartaoEsqueleto() {
+  return (
+    <li className="cev-item" aria-hidden="true">
+      <span className="ff-card cev-card cev-esqueleto">
+        <span className="cev-data cev-esqueleto-data" />
+        <span className="cev-corpo">
+          <span className="cev-selos">
+            <span className="ff-skeleton cev-esqueleto-selo" />
+            <span className="ff-skeleton cev-esqueleto-selo" />
+          </span>
+          <span className="cev-esqueleto-linhas">
+            <span className="ff-skeleton cev-esqueleto-nome" />
+            <span className="ff-skeleton cev-esqueleto-nome cev-esqueleto-curta" />
+          </span>
+          <span className="cev-esqueleto-linhas cev-esqueleto-linhas--sub">
+            <span className="ff-skeleton cev-esqueleto-sub" />
+            <span className="ff-skeleton cev-esqueleto-sub cev-esqueleto-curta" />
+          </span>
+        </span>
+      </span>
+    </li>
+  )
+}
+
+export default function CarrosselEventos({ eventos, carregando = false }) {
   const trilhoRef = useRef(null)
   const [pausado, setPausado] = useState(false)
   const [loop, setLoop] = useState(false)
@@ -76,7 +103,7 @@ export default function CarrosselEventos({ eventos }) {
     return () => clearInterval(temporizador)
   }, [loop, pausado])
 
-  if (quantidade === 0) return null
+  if (!carregando && quantidade === 0) return null
 
   // Sem loop, uma cópia só. Com loop, três: a do meio é a "real", as outras
   // duas são clones que ficam fora do leitor de tela e da navegação por Tab.
@@ -89,6 +116,7 @@ export default function CarrosselEventos({ eventos }) {
       className="cev"
       aria-roledescription="carrossel"
       aria-label="Eventos em breve"
+      aria-busy={carregando || undefined}
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
@@ -103,6 +131,7 @@ export default function CarrosselEventos({ eventos }) {
             className="ff-btn-icone"
             onClick={() => rolar(trilhoRef.current, -1)}
             aria-label="Evento anterior"
+            disabled={carregando}
           >
             ‹
           </button>
@@ -111,12 +140,15 @@ export default function CarrosselEventos({ eventos }) {
             className="ff-btn-icone"
             onClick={() => rolar(trilhoRef.current, 1)}
             aria-label="Próximo evento"
+            disabled={carregando}
           >
             ›
           </button>
         </div>
       </div>
       <ul className="cev-trilho" ref={trilhoRef}>
+        {carregando &&
+          Array.from({ length: ESQUELETOS }, (_, i) => <CartaoEsqueleto key={`esqueleto-${i}`} />)}
         {itens.map(({ evento, copia }) => {
           const clone = copia !== 1
           const data = partesData(evento.data_inicio)

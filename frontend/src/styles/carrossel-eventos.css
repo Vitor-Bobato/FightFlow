@@ -131,3 +131,50 @@
   line-height: 1.4;
   color: var(--ff-texto-fraco);
 }
+
+/* esqueleto: mesmo formato do cartão real, para a lista entrar sem empurrar
+   a tela. A placa de data e as linhas ficam no tom rebaixado, sem conteúdo. */
+.cev-esqueleto {
+  pointer-events: none;
+}
+
+.cev-esqueleto-data {
+  min-height: 61px;
+  border-color: var(--ff-borda);
+}
+
+.cev-esqueleto-selo {
+  width: 132px;
+  height: 26px;
+}
+
+/* nome e local reais costumam ocupar duas linhas: o esqueleto imita a altura */
+.cev-esqueleto-linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cev-esqueleto-linhas--sub {
+  gap: 6px;
+}
+
+.cev-esqueleto-nome {
+  width: 85%;
+  height: 16px;
+}
+
+.cev-esqueleto-sub {
+  width: 70%;
+  height: 14px;
+}
+
+.cev-esqueleto-curta {
+  width: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cev-item {
+    animation: ff-surgir var(--ff-dur-media) ease-out backwards;
+  }
+}

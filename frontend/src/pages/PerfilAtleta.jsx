@@ -35,7 +35,7 @@ export default function PerfilAtleta() {
     return (
       <div className="perfil-pagina">
         <p className="perfil-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       </div>
     )

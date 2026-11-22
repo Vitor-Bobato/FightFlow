@@ -59,7 +59,7 @@ export default function EventoPublico() {
     return (
       <div className="evp-pagina">
         <p className="chav-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       </div>
     )
@@ -85,7 +85,7 @@ export default function EventoPublico() {
   return (
     <div className="evp-pagina">
       {inscricao.toast && (
-        <div className={`ff-toast ff-toast--flutuante ${inscricao.toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+        <div role="status" className={`ff-toast ff-toast--flutuante ${inscricao.toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
           {inscricao.toast.texto}
         </div>
       )}

@@ -2,7 +2,7 @@
    Tema claro é o padrão; adicione data-theme="dark" no <html> para o escuro.
    Nada aqui depende dos componentes: só cor, tipografia e as peças de status. */
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 :root {
   /* superfícies e texto — osso */
@@ -41,6 +41,7 @@
   --ff-display: 'Barlow Condensed', system-ui, sans-serif;
   --ff-corpo: 'IBM Plex Sans', system-ui, sans-serif;
   --ff-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ff-logo: 'Anton', 'Barlow Condensed', sans-serif;   /* só no nome da logo, nunca em texto de interface */
 
   /* espaçamento base 4 e canto reto */
   --ff-e1: 4px; --ff-e2: 8px; --ff-e3: 12px; --ff-e4: 16px;
@@ -55,9 +56,20 @@
   --ff-larg-app: 1280px;
   --ff-larg-conteudo: 1080px;
   --ff-larg-form: 620px;
+
+  /* movimento: curto e seco, como o resto da prancha. Só opacidade e
+     deslocamento, sem quique, e nada para quem pede menos movimento */
+  --ff-dur-rapida: 120ms;
+  --ff-dur-media: 200ms;
+  --ff-dur-lenta: 320ms;
+  --ff-curva: cubic-bezier(.2, 0, 0, 1);
+
+  /* campos nativos (data, lista, rolagem) acompanham o tema */
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --ff-bg: #121211;
   --ff-bg-baixo: #0B0B0A;
   --ff-superficie: #1B1B18;
@@ -90,6 +102,9 @@
 /* ---------- base ---------- */
 
 * { box-sizing: border-box; }
+
+/* toque sem a espera de 300 ms do toque duplo */
+a, button, input, select, textarea, label { touch-action: manipulation; }
 
 body {
   margin: 0;
@@ -132,17 +147,29 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- wordmark ---------- */
 
-.ff-wordmark {
-  display: inline-flex; align-items: center; gap: 9px;
-  font-family: var(--ff-display); font-weight: 700; font-size: 21px; line-height: 1;
-  text-transform: uppercase; color: var(--ff-texto);
+.ff-wordmark { display: inline-flex; align-items: center; }
+.ff-wordmark:hover { text-decoration: none; }
+
+/* a logo: punho vazado no paralelogramo de marca, e o nome inclinado 9° */
+.ff-logo { display: inline-flex; align-items: center; gap: 10px; }
+.ff-logo-simbolo { position: relative; display: block; flex: none; width: 41px; height: 34px; }
+.ff-logo-simbolo svg { display: block; width: 100%; height: 100%; }
+.ff-logo-fundo { fill: var(--ff-marca-display); }
+/* o punho é o desenho em PNG usado como máscara, na caixa do arquivo de design
+   (20% da esquerda, 17% do topo, 60% x 66%); a cor é a do fundo do cabeçalho,
+   para parecer vazado nos dois temas */
+.ff-logo-punho {
+  position: absolute; left: 20%; top: 17%; width: 60%; height: 66%;
+  background: var(--ff-superficie);
+  -webkit-mask: url('./assets/punho.png') center / contain no-repeat;
+  mask: url('./assets/punho.png') center / contain no-repeat;
 }
-.ff-wordmark em { font-style: normal; color: var(--ff-marca-display); }  /* o "Flow" — 19px bold ou maior */
-.ff-wordmark .ff-simbolo {                                             /* reserva do símbolo */
-  display: grid; place-items: center; width: 22px; height: 22px;
-  border: 1px dashed var(--ff-borda-forte);
-  font: 500 6px/1 var(--ff-mono); color: var(--ff-texto-apagado);
+.ff-logo-nome {
+  display: inline-block; transform: skewX(-9deg);
+  font: 400 30px/1 var(--ff-logo); letter-spacing: .01em; white-space: nowrap;
+  color: var(--ff-texto);
 }
+.ff-logo-nome em { font-style: normal; color: var(--ff-marca-display); }   /* "FLOW": 24px ou mais */
 
 /* ---------- botões ---------- */
 
@@ -154,7 +181,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font: 600 14px/1 var(--ff-display);
   letter-spacing: .07em; text-transform: uppercase; white-space: nowrap;
   color: var(--ff-texto);
-  transition: background .12s ease, border-color .12s ease;
+  transition: background var(--ff-dur-rapida) ease, border-color var(--ff-dur-rapida) ease,
+    transform var(--ff-dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .ff-btn:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -172,6 +201,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ff-btn--perigo:hover:not(:disabled) { background: var(--ff-perigo-tinta); }
 
 .ff-btn--perigo-solido { background: var(--ff-perigo); border-color: var(--ff-perigo); color: var(--ff-perigo-sobre); }
+
+/* no celular não existe hover: o aperto é que dá o retorno do toque */
+.ff-btn--secundario:active:not(:disabled) { background: var(--ff-bg-baixo); }
+.ff-btn--fantasma:active:not(:disabled) { background: var(--ff-marca-tinta); }
+.ff-btn--perigo:active:not(:disabled) { background: var(--ff-perigo-tinta); }
 
 /* ---------- cartões ---------- */
 
@@ -305,6 +339,51 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes ff-spin  { to { transform: rotate(360deg); } }
 @keyframes ff-pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
+/* ---------- movimento ----------
+   Entradas curtas que mostram de onde a coisa veio: a tela sobe um pouco ao
+   abrir, os cartões de uma grade chegam em sequência, os itens da gaveta
+   descem do cabeçalho, o modal sobe no lugar e o toast desce do topo. O botão
+   afunda 1px ao ser apertado. Só opacidade e deslocamento, e só dentro de
+   no-preference: quem pede menos movimento no sistema não vê nada disso. */
+@keyframes ff-entrar { from { opacity: 0; transform: translateY(6px); } }
+@keyframes ff-descer { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes ff-surgir { from { opacity: 0; } }
+@keyframes ff-recolher { to { opacity: 0; transform: translateY(-6px); } }
+
+/* a gaveta fechando não recebe mais clique enquanto some */
+.ff-gaveta--fechando { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-main > * { animation: ff-entrar var(--ff-dur-lenta) var(--ff-curva) backwards; }
+
+  .ff-grade > * { animation: ff-entrar var(--ff-dur-lenta) var(--ff-curva) backwards; }
+  .ff-grade > :nth-child(2) { animation-delay: 40ms; }
+  .ff-grade > :nth-child(3) { animation-delay: 80ms; }
+  .ff-grade > :nth-child(4) { animation-delay: 120ms; }
+  .ff-grade > :nth-child(5) { animation-delay: 160ms; }
+  .ff-grade > :nth-child(n+6) { animation-delay: 200ms; }
+
+  .ff-gaveta { animation: ff-surgir var(--ff-dur-media) ease-out backwards; }
+  .ff-gaveta > * { animation: ff-descer var(--ff-dur-media) var(--ff-curva) backwards; }
+  .ff-gaveta > :nth-child(2) { animation-delay: 25ms; }
+  .ff-gaveta > :nth-child(3) { animation-delay: 50ms; }
+  .ff-gaveta > :nth-child(4) { animation-delay: 75ms; }
+  .ff-gaveta > :nth-child(5) { animation-delay: 100ms; }
+  .ff-gaveta > :nth-child(n+6) { animation-delay: 125ms; }
+  .ff-gaveta.ff-gaveta--fechando { animation: ff-recolher var(--ff-dur-media) ease-in forwards; }
+
+  .ff-backdrop, .overlay-modal { animation: ff-surgir var(--ff-dur-media) ease-out backwards; }
+  .ff-modal, .modal-form { animation: ff-entrar var(--ff-dur-media) var(--ff-curva) backwards; }
+  .ff-toast { animation: ff-descer var(--ff-dur-media) var(--ff-curva) backwards; }
+
+  .ff-btn:active:not(:disabled), .ff-btn-icone:active, .ff-seg > *:active,
+  .ff-gaveta > a:active, .ff-gaveta > button:active { transform: translateY(1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-skeleton { animation: none; opacity: .6; }
+}
+
 /* ---------- cabeçalho compartilhado ----------
    Hoje não existe no produto. Deve ser o PRIMEIRO componente implementado:
    todas as telas dependem dele e do alternador de tema que ele carrega. */
@@ -329,6 +408,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font: 500 13px/1 var(--ff-corpo);
   color: var(--ff-texto);
   text-decoration: none;
+  transition: color var(--ff-dur-rapida) ease;
 }
 .ff-nav a:not(.ff-wordmark):hover { text-decoration: none; color: var(--ff-marca-texto); }
 .ff-nav a:not(.ff-wordmark)[aria-current] {  /* a página atual */
@@ -352,8 +432,10 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   width: 32px; height: 32px;
   border: 1px solid var(--ff-borda); background: none; cursor: pointer;
   font: 400 13px/1 var(--ff-mono); color: var(--ff-texto-fraco);
+  transition: background var(--ff-dur-rapida) ease, transform var(--ff-dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.ff-btn-icone:hover { background: var(--ff-bg-baixo); }
+.ff-btn-icone:hover, .ff-btn-icone:active { background: var(--ff-bg-baixo); }
 
 /* a gaveta só existe abaixo de 800px; acima disso os links ficam no próprio cabeçalho */
 .ff-nav-menu, .ff-gaveta { display: none; }
@@ -459,6 +541,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font: 600 13px/1 var(--ff-display);
   letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   color: var(--ff-texto);
+  transition: background var(--ff-dur-rapida) ease, color var(--ff-dur-rapida) ease,
+    transform var(--ff-dur-rapida) ease;
+  -webkit-tap-highlight-color: transparent;
 }
 .ff-seg > *:first-child { border-left: 0; }
 .ff-seg > [aria-pressed="true"], .ff-seg > .is-ativo {
@@ -504,10 +589,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
     font: 600 14px/1 var(--ff-display);
     letter-spacing: .07em; text-transform: uppercase; text-align: left;
     color: var(--ff-texto);
-    transition: background .12s ease;
+    transition: background var(--ff-dur-rapida) ease, transform var(--ff-dur-rapida) ease;
+    -webkit-tap-highlight-color: transparent;
   }
-  .ff-nav .ff-gaveta > a:hover,
-  .ff-gaveta > button:hover { background: var(--ff-bg-baixo); color: var(--ff-texto); }
+  .ff-nav .ff-gaveta > a:hover, .ff-nav .ff-gaveta > a:active,
+  .ff-gaveta > button:hover, .ff-gaveta > button:active { background: var(--ff-bg-baixo); color: var(--ff-texto); }
   /* página atual: a barra de marca, por dentro, para o texto não se deslocar */
   .ff-nav .ff-gaveta > a[aria-current] {
     padding-bottom: 0;
@@ -536,6 +622,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .ff-nav { padding: 0 16px; }
   .ff-nav-interno { gap: 12px; }
+  .ff-logo { gap: 8px; }
+  .ff-logo-simbolo { width: 34px; height: 28px; }
+  .ff-logo-nome { font-size: 24px; }
   .ff-voltar { min-height: 44px; }                               /* alvo de toque */
 
   .ff-btn { min-height: 48px; width: 100%; }                     /* ação empilhada */
@@ -546,4 +635,9 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ff-confronto-nome { font-size: 23px; }
   .ff-vs { display: flex; align-items: center; gap: 10px; }
   .ff-vs::before, .ff-vs::after { content: ''; flex: 1; height: 1px; background: var(--ff-borda); }
+}
+
+/* abaixo de 340px fica só o símbolo: o nome não cabe ao lado do tema e do Menu */
+@media (max-width: 340px) {
+  .ff-logo-nome { display: none; }
 }

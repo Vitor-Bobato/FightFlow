@@ -88,7 +88,7 @@ export default function Dashboard() {
   return (
     <div className="dash-pagina">
       {toast && (
-        <div className={`ff-toast evo-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+        <div role="status" className={`ff-toast evo-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
           {toast.texto}
         </div>
       )}
@@ -123,7 +123,7 @@ export default function Dashboard() {
 
       {carregando && (
         <p className="dash-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       )}
       {erroCarregamento && <div className="ff-erro">{erroCarregamento}</div>}

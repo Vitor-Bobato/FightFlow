@@ -343,6 +343,7 @@ export default function Chaveamento() {
     <div className="chav-pagina">
       {toast && (
         <div
+          role="status"
           className={`ff-toast chav-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}
         >
           {toast.texto}
@@ -359,7 +360,7 @@ export default function Chaveamento() {
 
       {carregando && (
         <p className="chav-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       )}
       {erro && <div className="ff-erro">{erro}</div>}
@@ -384,7 +385,7 @@ export default function Chaveamento() {
                       onClick={disparar}
                       disabled={disparando || confirmadas < 2}
                     >
-                      {disparando ? 'Enviando...' : 'Gerar chaveamento'}
+                      {disparando ? 'Enviando…' : 'Gerar chaveamento'}
                     </button>
                     {confirmadas < 2 && (
                       <span className="ff-ajuda">
@@ -431,7 +432,7 @@ export default function Chaveamento() {
                     onClick={disparar}
                     disabled={disparando}
                   >
-                    {disparando ? 'Enviando...' : 'Tentar de novo'}
+                    {disparando ? 'Enviando…' : 'Tentar de novo'}
                   </button>
                 )}
               </>
@@ -468,7 +469,7 @@ export default function Chaveamento() {
                     disabled={publicando}
                   >
                     {publicando
-                      ? 'Enviando...'
+                      ? 'Enviando…'
                       : resultado.chaveamento_publicado
                         ? 'Tirar do ar'
                         : 'Divulgar chaveamento'}
@@ -493,7 +494,7 @@ export default function Chaveamento() {
                         onClick={() => alternarTrava(true)}
                         disabled={travando}
                       >
-                        {travando ? 'Enviando...' : 'Travar chaveamento'}
+                        {travando ? 'Enviando…' : 'Travar chaveamento'}
                       </button>
                     ))}
                   {!cardFechado && !travado && (
@@ -724,7 +725,7 @@ export default function Chaveamento() {
                       className="ff-btn ff-btn--primario"
                       disabled={salvandoCasada}
                     >
-                      {salvandoCasada ? 'Salvando...' : 'Adicionar'}
+                      {salvandoCasada ? 'Salvando…' : 'Adicionar'}
                     </button>
                   </form>
                 )}
@@ -782,7 +783,7 @@ export default function Chaveamento() {
                 onClick={disparar}
                 disabled={disparando}
               >
-                {disparando ? 'Enviando...' : 'Refazer'}
+                {disparando ? 'Enviando…' : 'Refazer'}
               </button>
             </div>
           </div>
@@ -819,7 +820,7 @@ export default function Chaveamento() {
                 onClick={() => alternarTrava(false)}
                 disabled={travando}
               >
-                {travando ? 'Enviando...' : 'Destravar'}
+                {travando ? 'Enviando…' : 'Destravar'}
               </button>
             </div>
           </div>
@@ -874,7 +875,7 @@ export default function Chaveamento() {
                 Voltar
               </button>
               <button type="submit" className="ff-btn ff-btn--primario" disabled={reabrindo}>
-                {reabrindo ? 'Enviando...' : 'Reabrir'}
+                {reabrindo ? 'Enviando…' : 'Reabrir'}
               </button>
             </div>
           </form>
@@ -929,7 +930,7 @@ export default function Chaveamento() {
                 onClick={enviarCasada}
                 disabled={salvandoCasada}
               >
-                {salvandoCasada ? 'Salvando...' : 'Adicionar mesmo assim'}
+                {salvandoCasada ? 'Salvando…' : 'Adicionar mesmo assim'}
               </button>
             </div>
           </div>
@@ -959,7 +960,7 @@ export default function Chaveamento() {
                 onClick={confirmarRemocao}
                 disabled={removendo}
               >
-                {removendo ? 'Removendo...' : 'Remover'}
+                {removendo ? 'Removendo…' : 'Remover'}
               </button>
             </div>
           </div>

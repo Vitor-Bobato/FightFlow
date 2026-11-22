@@ -364,7 +364,7 @@ export default function EventoForm({ valoresIniciais, onSubmit, enviando, erroGe
 
       <div className="evf-acoes">
         <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-          {enviando ? 'Salvando...' : textoBotao}
+          {enviando ? 'Salvando…' : textoBotao}
         </button>
       </div>
 

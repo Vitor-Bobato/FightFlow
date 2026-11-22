@@ -19,7 +19,7 @@ export default function ModalExcluirEvento({ evento, excluindo, onVoltar, onConf
             onClick={onConfirmar}
             disabled={excluindo}
           >
-            {excluindo ? 'Excluindo...' : 'Excluir evento'}
+            {excluindo ? 'Excluindo…' : 'Excluir evento'}
           </button>
         </div>
       </div>

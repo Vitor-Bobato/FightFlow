@@ -40,6 +40,7 @@ export default function Home() {
   const [inscricoes, setInscricoes] = useState([])
   const [meusEventos, setMeusEventos] = useState([])
   const [eventos, setEventos] = useState([])
+  const [eventosCarregados, setEventosCarregados] = useState(false)
   const [cartel, setCartel] = useState(null)
   const [carregado, setCarregado] = useState(false)
   const [eventoParaExcluir, setEventoParaExcluir] = useState(null)
@@ -53,6 +54,7 @@ export default function Home() {
       .listarEventosPublicos({ status: 'ativo' })
       .then((resposta) => vivo && setEventos(resposta.data))
       .catch(() => {})
+      .finally(() => vivo && setEventosCarregados(true))
     return () => {
       vivo = false
     }
@@ -115,7 +117,7 @@ export default function Home() {
   if (!user) {
     return (
       <div className="home">
-        <CarrosselEventos eventos={proximos} />
+        <CarrosselEventos eventos={proximos} carregando={!eventosCarregados} />
         <section className="home-hero">
           <p className="ff-kicker">Gestão e matchmaking para eventos de luta</p>
           <h1 className="home-titulo">
@@ -160,12 +162,12 @@ export default function Home() {
   return (
     <div className="home">
       {toast && (
-        <div className={`ff-toast evo-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+        <div role="status" className={`ff-toast evo-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
           {toast.texto}
         </div>
       )}
 
-      <CarrosselEventos eventos={proximos} />
+      <CarrosselEventos eventos={proximos} carregando={!eventosCarregados} />
       <section className="home-saudacao">
         <p className="ff-kicker">Painel</p>
         <h1 className="home-titulo">Olá, {user.name}</h1>

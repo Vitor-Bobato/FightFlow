@@ -113,6 +113,7 @@ export default function MinhasInscricoes() {
     <div className="mi-pagina">
       {toast && (
         <div
+          role="status"
           className={`ff-toast mi-toast ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}
         >
           {toast.texto}
@@ -137,7 +138,7 @@ export default function MinhasInscricoes() {
 
           {!erroAtletas && !atletas && (
             <p className="mi-carregando">
-              <span className="ff-spinner" aria-hidden="true" /> Carregando...
+              <span className="ff-spinner" aria-hidden="true" /> Carregando…
             </p>
           )}
 
@@ -178,7 +179,7 @@ export default function MinhasInscricoes() {
 
       {carregando && (
         <p className="mi-carregando">
-          <span className="ff-spinner" aria-hidden="true" /> Carregando...
+          <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       )}
       {erro && <div className="ff-erro">{erro}</div>}
@@ -269,7 +270,7 @@ export default function MinhasInscricoes() {
 
           {!erroPerfil && !perfil && (
             <p className="mi-carregando">
-              <span className="ff-spinner" aria-hidden="true" /> Carregando...
+              <span className="ff-spinner" aria-hidden="true" /> Carregando…
             </p>
           )}
 
@@ -348,7 +349,7 @@ export default function MinhasInscricoes() {
                 onClick={confirmarCancelamento}
                 disabled={cancelando}
               >
-                {cancelando ? 'Cancelando...' : 'Confirmar cancelamento'}
+                {cancelando ? 'Cancelando…' : 'Confirmar cancelamento'}
               </button>
             </div>
           </div>

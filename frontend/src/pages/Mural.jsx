@@ -48,7 +48,7 @@ export default function Mural() {
   return (
     <div className="mural-pagina">
       {toast && (
-        <div className={`ff-toast ff-toast--flutuante ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
+        <div role="status" className={`ff-toast ff-toast--flutuante ${toast.tipo === 'sucesso' ? 'ff-toast--ok' : 'ff-toast--perigo'}`}>
           {toast.texto}
         </div>
       )}
@@ -111,7 +111,7 @@ export default function Mural() {
         <div className="mural-conteudo">
           {carregando && (
             <p className="mural-carregando">
-              <span className="ff-spinner" aria-hidden="true" /> Carregando...
+              <span className="ff-spinner" aria-hidden="true" /> Carregando…
             </p>
           )}
           {erro && <div className="ff-erro">{erro}</div>}

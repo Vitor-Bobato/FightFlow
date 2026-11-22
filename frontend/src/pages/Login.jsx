@@ -41,6 +41,8 @@ export default function Login() {
             <label htmlFor="email">E-mail</label>
             <input
               id="email"
+              autoComplete="email"
+              spellCheck={false}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -52,6 +54,7 @@ export default function Login() {
             <label htmlFor="password">Senha</label>
             <input
               id="password"
+              autoComplete="current-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -60,7 +63,7 @@ export default function Login() {
           </div>
 
           <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-            {enviando ? 'Entrando...' : 'Entrar'}
+            {enviando ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
 

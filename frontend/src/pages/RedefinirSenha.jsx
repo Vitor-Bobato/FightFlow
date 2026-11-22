@@ -68,6 +68,7 @@ export default function RedefinirSenha() {
             <label htmlFor="password">Nova senha</label>
             <input
               id="password"
+              autoComplete="new-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -85,6 +86,7 @@ export default function RedefinirSenha() {
             <label htmlFor="password_confirmation">Confirmar nova senha</label>
             <input
               id="password_confirmation"
+              autoComplete="new-password"
               type="password"
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
@@ -93,7 +95,7 @@ export default function RedefinirSenha() {
           </div>
 
           <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-            {enviando ? 'Redefinindo...' : 'Redefinir senha'}
+            {enviando ? 'Redefinindo…' : 'Redefinir senha'}
           </button>
         </form>
       </div>

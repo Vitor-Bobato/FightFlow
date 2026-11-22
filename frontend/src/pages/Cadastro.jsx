@@ -96,6 +96,7 @@ export default function Cadastro() {
                 <label htmlFor="name">Nome</label>
                 <input
                   id="name"
+                  autoComplete="name"
                   type="text"
                   value={campos.name}
                   onChange={(e) => atualizarCampo('name', e.target.value)}
@@ -127,6 +128,7 @@ export default function Cadastro() {
                 <label htmlFor="data_nascimento">Data de nascimento</label>
                 <input
                   id="data_nascimento"
+                  autoComplete="bday"
                   type="date"
                   value={campos.data_nascimento}
                   onChange={(e) => atualizarCampo('data_nascimento', e.target.value)}
@@ -199,6 +201,8 @@ export default function Cadastro() {
                 <label htmlFor="email">E-mail</label>
                 <input
                   id="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   type="email"
                   value={campos.email}
                   onChange={(e) => atualizarCampo('email', e.target.value)}
@@ -212,6 +216,7 @@ export default function Cadastro() {
                 <label htmlFor="telefone">Telefone (opcional)</label>
                 <input
                   id="telefone"
+                  autoComplete="tel"
                   type="text"
                   inputMode="numeric"
                   placeholder="(00) 00000-0000"
@@ -234,6 +239,7 @@ export default function Cadastro() {
                 <label htmlFor="password">Senha</label>
                 <input
                   id="password"
+                  autoComplete="new-password"
                   type="password"
                   value={campos.password}
                   onChange={(e) => atualizarCampo('password', e.target.value)}
@@ -251,6 +257,7 @@ export default function Cadastro() {
                 <label htmlFor="password_confirmation">Confirmar senha</label>
                 <input
                   id="password_confirmation"
+                  autoComplete="new-password"
                   type="password"
                   value={campos.password_confirmation}
                   onChange={(e) => atualizarCampo('password_confirmation', e.target.value)}
@@ -265,7 +272,7 @@ export default function Cadastro() {
 
             <div className="cadastro-acoes">
               <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-                {enviando ? 'Cadastrando...' : 'Cadastrar'}
+                {enviando ? 'Cadastrando…' : 'Cadastrar'}
               </button>
             </div>
           </form>

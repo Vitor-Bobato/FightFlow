@@ -40,6 +40,8 @@ export default function RecuperarSenha() {
             <label htmlFor="email">E-mail</label>
             <input
               id="email"
+              autoComplete="email"
+              spellCheck={false}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -48,7 +50,7 @@ export default function RecuperarSenha() {
           </div>
 
           <button type="submit" className="ff-btn ff-btn--primario" disabled={enviando}>
-            {enviando ? 'Enviando...' : 'Enviar link de recuperação'}
+            {enviando ? 'Enviando…' : 'Enviar link de recuperação'}
           </button>
         </form>
 
