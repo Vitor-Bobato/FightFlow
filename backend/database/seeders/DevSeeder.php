@@ -44,9 +44,6 @@ class DevSeeder extends Seeder
     /** @var array<string,int> */
     private array $mod = [];
 
-    /** @var array<int,int> lutas confirmadas já semeadas por atleta, para estimar diferenca_cartel */
-    private array $lutasAte = [];
-
     public function run(): void
     {
         foreach (CategoriaPeso::whereNull('evento_personalizado_id')->get() as $c) {
@@ -74,16 +71,16 @@ class DevSeeder extends Seeder
         // ================================================================
         // CONTAS FIXAS
         // ================================================================
-        $organizador = $this->conta('organizador', 'Organizador Demo', 'organizador@fightflow.test', '12345678143', '1985-03-10', Sexo::Masculino);
+        $organizador = $this->conta('organizador', 'Rafael Moreira', 'organizador@fightflow.test', '12345678143', '1985-03-10', Sexo::Masculino);
         $organizador2 = $this->conta('organizador', 'Equipe Fênix Promoções', 'organizador2@fightflow.test', '98765432100', '1979-06-18', Sexo::Masculino);
 
-        $competidor = $this->conta('competidor', 'Competidor Demo', 'competidor@fightflow.test', '23456789254', '1998-07-22', Sexo::Masculino);
-        $capitao = $this->conta('competidorResponsavel', 'Capitao Demo', 'capitao@fightflow.test', '34567890337', '1995-11-05', Sexo::Feminino);
-        $responsavel = $this->conta('responsavel', 'Responsavel Demo', 'responsavel@fightflow.test', '45678901400', '1980-01-30', Sexo::Masculino);
-        $atleta1 = $this->conta('competidor', 'Atleta Vinculado 1', 'atleta1@fightflow.test', '56789012575', '2002-05-14', Sexo::Masculino);
-        $atleta2 = $this->conta('competidor', 'Atleta Vinculado 2', 'atleta2@fightflow.test', '67890123620', '2004-09-01', Sexo::Feminino);
-        $veterano = $this->conta('competidor', 'Veterano Demo', 'veterano@fightflow.test', '78901234777', '1988-02-11', Sexo::Masculino);
-        $novato = $this->conta('competidor', 'Novato Demo', 'novato@fightflow.test', '89012345804', '2003-12-03', Sexo::Masculino);
+        $competidor = $this->conta('competidor', 'Mateus Carvalho', 'competidor@fightflow.test', '23456789254', '1998-07-22', Sexo::Masculino);
+        $capitao = $this->conta('competidorResponsavel', 'Bianca Ferreira', 'capitao@fightflow.test', '34567890337', '1995-11-05', Sexo::Feminino);
+        $responsavel = $this->conta('responsavel', 'Roberto Almeida', 'responsavel@fightflow.test', '45678901400', '1980-01-30', Sexo::Masculino);
+        $atleta1 = $this->conta('competidor', 'Gabriel Almeida', 'atleta1@fightflow.test', '56789012575', '2002-05-14', Sexo::Masculino);
+        $atleta2 = $this->conta('competidor', 'Sofia Almeida', 'atleta2@fightflow.test', '67890123620', '2004-09-01', Sexo::Feminino);
+        $veterano = $this->conta('competidor', 'Sandro Medeiros', 'veterano@fightflow.test', '78901234777', '1988-02-11', Sexo::Masculino);
+        $novato = $this->conta('competidor', 'Kevin Santana', 'novato@fightflow.test', '89012345804', '2003-12-03', Sexo::Masculino);
 
         $responsavel->atletas()->attach([$atleta1->id, $atleta2->id]);
 
@@ -119,6 +116,9 @@ class DevSeeder extends Seeder
 
         // Peso Galo feminino
         $nina = $this->atleta('Nina Prado', Sexo::Feminino);
+
+        // A Bianca é capitã de equipe: compete e também inscreve dois companheiros
+        $capitao->atletas()->attach([$carlos->id, $poliana->id]);
 
         // ================================================================
         // EVENTOS JÁ OCORRIDOS (do mais antigo ao mais recente)
@@ -191,8 +191,8 @@ class DevSeeder extends Seeder
         $this->disputar($e7, $carlos, $diegoF, $mt, $penaM, ResultadoLuta::AtletaA);
         $this->disputar($e7, $fabio, $competidor, $mt, $leveM, ResultadoLuta::AtletaA);
         $this->disputar($e7, $diegoC, $eduardo, $mt, $leveM, ResultadoLuta::AtletaA);
-        // Gilberto ficou de fora: ainda tinha lutas de menos para fechar par no grupo
-        $this->esperaDe($e7, $gilberto, $mt, $penaM, MotivoEspera::CartelIncompativel);
+        // Gilberto sobrou no grupo ímpar: Carlos e Diego tinham a diferença menor
+        $this->esperaDe($e7, $gilberto, $mt, $penaM, MotivoEspera::SemParDisponivel);
 
         // ================================================================
         // EVENTO FUTURO COM CHAVEAMENTO GERADO — o carro-chefe da demo
@@ -205,12 +205,13 @@ class DevSeeder extends Seeder
         $marina = $this->atleta('Marina Alves', Sexo::Feminino);
         $fernanda = $this->atleta('Fernanda Dias', Sexo::Feminino);
 
-        // Gustavo carrega histórico de sobra para a categoria: sobra na lista de espera
-        $this->disputar($e11, $gustavo, $this->atleta('Adversário de Circuito 1', Sexo::Masculino), $k1, $leveM, ResultadoLuta::AtletaA);
-        $this->disputar($e10, $gustavo, $this->atleta('Adversário de Circuito 2', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaA);
-        $this->disputar($e9, $gustavo, $this->atleta('Adversário de Circuito 3', Sexo::Masculino), $k1, $leveM, ResultadoLuta::AtletaA);
-        $this->disputar($e8, $gustavo, $this->atleta('Adversário de Circuito 4', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaA);
-        $this->disputar($e7, $gustavo, $this->atleta('Adversário de Circuito 5', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaB);
+        // Gustavo carrega histórico de sobra para a categoria (mais três lutas
+        // na série da Equipe Fênix, no fim): sobra na lista de espera
+        $this->disputar($e11, $gustavo, $this->atleta('Renato Galvão', Sexo::Masculino), $k1, $leveM, ResultadoLuta::AtletaA);
+        $this->disputar($e10, $gustavo, $this->atleta('Felipe Dorneles', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaA);
+        $this->disputar($e9, $gustavo, $this->atleta('Caio Mendes', Sexo::Masculino), $k1, $leveM, ResultadoLuta::AtletaA);
+        $this->disputar($e8, $gustavo, $this->atleta('Murilo Torres', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaA);
+        $this->disputar($e7, $gustavo, $this->atleta('Henrique Lacerda', Sexo::Masculino), $mt, $leveM, ResultadoLuta::AtletaB);
 
         $e1 = $this->evento($organizador, [
             'nome' => 'Copa FightFlow de Muay Thai',
@@ -245,7 +246,7 @@ class DevSeeder extends Seeder
         $this->lutaEntre($e1, $iComp, $iOtavio, $mt, $leveM, StatusLuta::Confirmada);
         $this->esperaDe($e1, $gustavo, $mt, $leveM, MotivoEspera::CartelIncompativel);
 
-        // Peso Pena F: a Capitao teve a inscrição cancelada pelo organizador
+        // Peso Pena F: a Bianca teve a inscrição cancelada pelo organizador
         $iAtl2 = $this->inscricaoDe($e1, $atleta2, $mt, $penaF, ['inscrito_por_id' => $responsavel->id]);
         $iHelena = $this->inscricaoDe($e1, $helena, $mt, $penaF);
         $this->inscrever($e1, $capitao, $mt, $penaF, StatusInscricao::Cancelada, [
@@ -445,9 +446,6 @@ class DevSeeder extends Seeder
         // cenário para o organizador publicar os resultados ao vivo e ver o
         // mural e os cartéis mudarem: enquanto `resultado` for nulo a luta não
         // conta no cartel, e o card público mostra a luta sem placar.
-        //
-        // Vem por último de propósito: as lutas daqui não entram no
-        // `diferenca_cartel` estimado dos eventos acima.
         $rodrigo = $this->atleta('Rodrigo Vasques', Sexo::Masculino);
         $michel = $this->atleta('Michel Fontes', Sexo::Masculino);
         $tiago = $this->atleta('Tiago Brandão', Sexo::Masculino);
@@ -536,7 +534,7 @@ class DevSeeder extends Seeder
         $this->esperaDe($e14, $gilberto, $mt, $penaM, MotivoEspera::SozinhoNaCategoria);
 
         // E15 — CONCLUÍDO E DIVULGADO, do outro organizador.
-        // Card publicado visto de fora: o Organizador Demo não vê este evento no
+        // Card publicado visto de fora: o organizador principal não vê este evento no
         // "Meus eventos" nem abre o chaveamento dele (Policy), mas qualquer
         // pessoa vê o card na página pública.
         $e15 = $this->evento($organizador2, [
@@ -696,6 +694,25 @@ class DevSeeder extends Seeder
         // trocar o atleta, ou cancelar com motivo.
         $this->disputar($e20, $novato, $michel, $mt, $leveM, null, StatusLuta::Pendente);
         $this->disputar($e20, $capitao, $nina, $mt, $galoF, null);
+
+        // ================================================================
+        // TEMPORADA ANTERIOR — a série da Equipe Fênix
+        // ================================================================
+        // Quatro etapas antes do circuito, para que os atletas dos eventos
+        // futuros cheguem com cartel. Ficam com o organizador 2 para não
+        // mudar o painel do organizador principal, e são criadas por último
+        // para não deslocar os ids dos eventos acima. Kevin Santana segue sem
+        // luta nenhuma: é o estreante, e a primeira luta dele é a do E13.
+        $this->atleta('Danilo Prestes', Sexo::Masculino);
+        foreach ($this->temporadaFenix() as [$diasAtras, $nome, $modalidades, $lutas]) {
+            $categorias = array_values(array_unique(array_column($lutas, 3)));
+            $evento = $this->eventoPassado($organizador2, $nome, 'Etapa da série amadora da Equipe Fênix, na temporada anterior ao circuito.', 'Teatro Guairacá, Guarapuava PR', $diasAtras, $modalidades, array_map(fn ($c) => explode('|', $c), $categorias));
+            foreach ($lutas as [$a, $b, $modalidade, $categoria, $resultado]) {
+                $this->disputar($evento, $this->quem($a), $this->quem($b), $this->mod[$modalidade], $this->cat[$categoria], $resultado);
+            }
+        }
+
+        $this->recalcularDiferencasDeCartel();
     }
 
     // ------------------------------------------------------------------
@@ -761,7 +778,7 @@ class DevSeeder extends Seeder
             'categoria_peso_id' => $categoria,
             'status' => $status,
             'aceite_termo_aptidao' => true,
-            'data_inscricao' => $extras['data_inscricao'] ?? now()->subDays(random_int(1, 8)),
+            'data_inscricao' => $extras['data_inscricao'] ?? $evento->inscricoes_inicio->copy()->addDays(random_int(1, 5)),
             'valor_taxa' => $extras['valor_taxa'] ?? null,
             'pagamento_confirmado_em' => $extras['pagamento_confirmado_em'] ?? null,
             'cancelada_em' => $extras['cancelada_em'] ?? null,
@@ -774,7 +791,7 @@ class DevSeeder extends Seeder
     private function inscricaoDe(Evento $evento, User $atleta, int $modalidade, int $categoria, array $extras = []): Inscricao
     {
         return Inscricao::where('evento_id', $evento->id)->where('atleta_id', $atleta->id)->first()
-            ?? $this->inscrever($evento, $atleta, $modalidade, $categoria, StatusInscricao::Confirmada, $extras + ['data_inscricao' => now()->subDays(random_int(20, 40))]);
+            ?? $this->inscrever($evento, $atleta, $modalidade, $categoria, StatusInscricao::Confirmada, $extras);
     }
 
     /** Cria as duas inscrições e a luta do algoritmo entre os atletas, num evento passado. */
@@ -783,24 +800,124 @@ class DevSeeder extends Seeder
         $inscA = $this->inscricaoDe($evento, $a, $modalidade, $categoria);
         $inscB = $this->inscricaoDe($evento, $b, $modalidade, $categoria);
 
-        $diff = abs(($this->lutasAte[$a->id] ?? 0) - ($this->lutasAte[$b->id] ?? 0));
-
-        $luta = $this->lutaEntre($evento, $inscA, $inscB, $modalidade, $categoria, $status, [
+        return $this->lutaEntre($evento, $inscA, $inscB, $modalidade, $categoria, $status, [
             'resultado' => $status === StatusLuta::Confirmada ? $resultado : null,
-            'diferenca_cartel' => $diff,
             'motivo_cancelamento' => $extras['motivo'] ?? null,
         ]);
+    }
 
-        // Mesma regra do CartelDoPerfil: confirmada, com resultado, em evento
-        // que já ocorreu. Contar as outras faria o `diferenca_cartel` gravado
-        // divergir dos cartéis que a tela mostra ao lado dele, e chegaria a
-        // passar do teto de veto numa luta que o algoritmo teria aceitado.
-        if ($status === StatusLuta::Confirmada && $resultado !== null && $evento->data_inicio->lt(now()->startOfDay())) {
-            $this->lutasAte[$a->id] = ($this->lutasAte[$a->id] ?? 0) + 1;
-            $this->lutasAte[$b->id] = ($this->lutasAte[$b->id] ?? 0) + 1;
+    private function quem(string $nome): User
+    {
+        return User::where('name', $nome)->firstOrFail();
+    }
+
+    /**
+     * Grava em cada luta do algoritmo a diferença entre os cartéis dos dois
+     * atletas na data do evento. Conta só o que o CartelDoPerfil conta (luta
+     * confirmada, com resultado, de evento publicado já ocorrido) e só de
+     * eventos anteriores ao da luta: assim o número gravado bate com os
+     * cartéis que a tela mostra ao lado dele nos eventos futuros, e nunca
+     * passa do teto de veto numa luta que o algoritmo teria aceitado.
+     */
+    private function recalcularDiferencasDeCartel(): void
+    {
+        $contadas = Luta::with(['evento', 'inscricaoA', 'inscricaoB'])
+            ->where('status', StatusLuta::Confirmada)
+            ->whereNotNull('resultado')
+            ->get()
+            ->filter(fn (Luta $l) => $l->evento->jaOcorreu());
+
+        $cartelEm = fn (int $atletaId, $data) => $contadas
+            ->filter(fn (Luta $l) => $l->evento->data_inicio->lt($data)
+                && in_array($atletaId, [$l->inscricaoA->atleta_id, $l->inscricaoB->atleta_id], true))
+            ->count();
+
+        $lutas = Luta::with(['evento', 'inscricaoA', 'inscricaoB'])->where('origem', OrigemLuta::Algoritmo)->get();
+        foreach ($lutas as $luta) {
+            $data = $luta->evento->data_inicio;
+            $luta->update([
+                'diferenca_cartel' => abs($cartelEm($luta->inscricaoA->atleta_id, $data) - $cartelEm($luta->inscricaoB->atleta_id, $data)),
+            ]);
         }
+    }
 
-        return $luta;
+    /**
+     * A série da Equipe Fênix na temporada anterior ao circuito. Cada item é
+     * [dias atrás, nome, modalidades, lutas], e cada luta é
+     * [atleta A, atleta B, modalidade, categoria, resultado].
+     */
+    private function temporadaFenix(): array
+    {
+        [$a, $b, $e] = [ResultadoLuta::AtletaA, ResultadoLuta::AtletaB, ResultadoLuta::Empate];
+        [$leveM, $medioM, $mmM, $galoM, $pesadoM, $penaM] = ['Peso Leve|masculino', 'Peso Médio|masculino', 'Peso Meio-Médio|masculino', 'Peso Galo|masculino', 'Peso Pesado|masculino', 'Peso Pena|masculino'];
+        [$penaF, $leveF, $galoF] = ['Peso Pena|feminino', 'Peso Leve|feminino', 'Peso Galo|feminino'];
+
+        return [
+            [420, 'Fênix Fight Series — Etapa 1', ['Muay Thai'], [
+                ['Gustavo Dias', 'Henrique Lacerda', 'Muay Thai', $leveM, $a],
+                ['Bruno Alves', 'Michel Fontes', 'Muay Thai', $leveM, $a],
+                ['Lucas Fontana', 'Paulo Serra', 'Muay Thai', $leveM, $a],
+                ['Murilo Torres', 'Kauê Silva', 'Muay Thai', $leveM, $b],
+                ['João Bentes', 'Samuel Áreas', 'Muay Thai', $medioM, $b],
+                ['Ricardo Nunes', 'Marcos Souza', 'Muay Thai', $medioM, $a],
+                ['Rafael Gomes', 'Vitor Hugo', 'Muay Thai', $medioM, $b],
+                ['Wagner Dutra', 'Alex Pontes', 'Muay Thai', $mmM, $a],
+                ['Wesley Pinto', 'Bruno Sales', 'Muay Thai', $mmM, $b],
+                ['Tiago Brandão', 'Danilo Prestes', 'Muay Thai', $penaM, $a],
+                ['Helena Souza', 'Juliana Reis', 'Muay Thai', $penaF, $a],
+                ['Sofia Almeida', 'Priscila Matos', 'Muay Thai', $penaF, $a],
+                ['Marina Alves', 'Fernanda Dias', 'Muay Thai', $leveF, $a],
+                ['Larissa Melo', 'Fernanda Reis', 'Muay Thai', $leveF, $b],
+                ['Sabrina Klein', 'Elisa Moraes', 'Muay Thai', $galoF, $a],
+                ['Rafaela Cordeiro', 'Tatiane Vargas', 'Muay Thai', $galoF, $b],
+            ]],
+            [360, 'Fênix Fight Series — Etapa 2', ['K1'], [
+                ['Gustavo Dias', 'Murilo Torres', 'K1', $leveM, $a],
+                ['Bruno Alves', 'Lucas Fontana', 'K1', $leveM, $a],
+                ['Michel Fontes', 'Henrique Lacerda', 'K1', $leveM, $a],
+                ['Leandro Dias', 'Sérgio Baptista', 'K1', $leveM, $a],
+                ['João Bentes', 'Ricardo Nunes', 'K1', $medioM, $a],
+                ['Samuel Áreas', 'Thiago Moura', 'K1', $medioM, $a],
+                ['Wagner Dutra', 'Wesley Pinto', 'K1', $mmM, $a],
+                ['Alex Pontes', 'Bruno Sales', 'K1', $mmM, $e],
+                ['Douglas Farias', 'Emerson Luz', 'K1', $galoM, $b],
+                ['Helena Souza', 'Sofia Almeida', 'K1', $penaF, $b],
+                ['Juliana Reis', 'Tainá Rocha', 'K1', $penaF, $a],
+                ['Marina Alves', 'Camila Dias', 'K1', $leveF, $a],
+                ['Fernanda Dias', 'Fernanda Reis', 'K1', $leveF, $e],
+                ['Sabrina Klein', 'Rafaela Cordeiro', 'K1', $galoF, $b],
+                ['Elisa Moraes', 'Camila Reis', 'K1', $galoF, $a],
+            ]],
+            [300, 'Fênix Fight Series — Etapa 3', ['Muay Thai', 'Boxe'], [
+                ['Gustavo Dias', 'Michel Fontes', 'Muay Thai', $leveM, $a],
+                ['Gabriel Almeida', 'Caio Mendes', 'Muay Thai', $leveM, $a],
+                ['Henrique Lacerda', 'Lucas Fontana', 'Muay Thai', $leveM, $b],
+                ['Paulo Serra', 'Cléber Antunes', 'Muay Thai', $leveM, $a],
+                ['Renato Galvão', 'Felipe Dorneles', 'Muay Thai', $leveM, $b],
+                ['Rodrigo Vasques', 'Paulo Reis', 'Muay Thai', $leveM, $e],
+                ['Samuel Áreas', 'Bruno Teixeira', 'Boxe', $medioM, $a],
+                ['Lucas Prado', 'Pedro Nunes', 'Boxe', $medioM, $e],
+                ['André Rocha', 'Marcos Souza', 'Boxe', $medioM, $b],
+                ['Emerson Luz', 'Alan Ribeiro', 'Muay Thai', $galoM, $e],
+                ['Ryan Costa', 'Jonas Ferrari', 'Boxe', $pesadoM, $a],
+                ['Danilo Prestes', 'Tiago Brandão', 'Muay Thai', $penaM, $e],
+                ['Camila Dias', 'Fernanda Reis', 'Muay Thai', $leveF, $a],
+            ]],
+            [250, 'Fênix Fight Series — Final', ['Muay Thai'], [
+                ['Gabriel Almeida', 'Bruno Alves', 'Muay Thai', $leveM, $e],
+                ['Rodrigo Vasques', 'Leandro Dias', 'Muay Thai', $leveM, $a],
+                ['Paulo Reis', 'Sérgio Baptista', 'Muay Thai', $leveM, $a],
+                ['Thiago Moura', 'Lucas Prado', 'Muay Thai', $medioM, $a],
+                ['Pedro Nunes', 'André Rocha', 'Muay Thai', $medioM, $a],
+                ['João Bentes', 'Vitor Hugo', 'Muay Thai', $medioM, $a],
+                ['Wagner Dutra', 'Bruno Sales', 'Muay Thai', $mmM, $b],
+                ['Alan Ribeiro', 'Douglas Farias', 'Muay Thai', $galoM, $a],
+                ['Jonas Ferrari', 'Ryan Costa', 'Muay Thai', $pesadoM, $a],
+                ['Helena Souza', 'Sofia Almeida', 'Muay Thai', $penaF, $a],
+                ['Marina Alves', 'Larissa Melo', 'Muay Thai', $leveF, $b],
+                ['Sabrina Klein', 'Tatiane Vargas', 'Muay Thai', $galoF, $a],
+            ]],
+        ];
     }
 
     private function lutaEntre(Evento $evento, Inscricao $a, Inscricao $b, int $modalidade, ?int $categoria, StatusLuta $status, array $extras = []): Luta
