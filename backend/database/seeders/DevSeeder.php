@@ -222,7 +222,7 @@ class DevSeeder extends Seeder
             'inscricoes_fim' => now()->addDays(22),
             'status' => StatusEvento::Publicado,
             'telefone_evento' => '(42) 99999-0001',
-            'email_evento' => 'contato@copafightflow.com.br',
+            'email_evento' => 'contato@copafightflow.test',
             'chaveamento_status' => StatusChaveamento::Concluido,
             'chaveamento_gerado_em' => now()->subDays(1),
             // Gerado e ainda NÃO divulgado de propósito: é o evento para o
@@ -316,7 +316,7 @@ class DevSeeder extends Seeder
             'inscricoes_fim' => now()->addDays(9),
             'status' => StatusEvento::Publicado,
             'telefone_evento' => '(42) 99999-0001',
-            'email_evento' => 'contato@copaguarapuava.com.br',
+            'email_evento' => 'contato@copaguarapuava.test',
         ], ['Muay Thai'], [
             ['Peso Leve', 'masculino'], ['Peso Pena', 'feminino'], ['Peso Médio', 'masculino'],
         ]);
@@ -505,7 +505,7 @@ class DevSeeder extends Seeder
             'inscricoes_fim' => now()->subDays(3),
             'status' => StatusEvento::Publicado,
             'telefone_evento' => '(42) 99999-0001',
-            'email_evento' => 'contato@copacamporeal.com.br',
+            'email_evento' => 'contato@copacamporeal.test',
             'chaveamento_status' => StatusChaveamento::Concluido,
             'chaveamento_gerado_em' => now()->subDays(2),
             'chaveamento_publicado_em' => now()->subDays(2),
