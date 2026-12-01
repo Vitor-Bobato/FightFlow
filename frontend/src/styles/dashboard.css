@@ -32,7 +32,7 @@
    390px, então a faixa rola na horizontal no celular em vez de empurrar a
    página. No desktop sobra espaço e nada rola. */
 .dash-vistas {
-  margin-bottom: var(--ff-e5);
+  margin-bottom: var(--ff-e4);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
@@ -46,7 +46,7 @@
 }
 
 .dash-nota {
-  margin: calc(var(--ff-e5) * -1 + var(--ff-e2)) 0 var(--ff-e5);
+  margin: calc(var(--ff-e4) * -1 + var(--ff-e2)) 0 var(--ff-e4);
   max-width: 68ch;
   font: 400 13px/1.6 var(--ff-corpo);
   color: var(--ff-texto-fraco);
