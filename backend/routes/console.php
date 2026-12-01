@@ -14,7 +14,7 @@ Artisan::command('inspire', function () {
  * O agendamento so acontece de verdade se o host chamar `schedule:run` a cada
  * minuto por cron. Em desenvolvimento, e na demonstracao, o comando roda a mao
  * (`php artisan eventos:expurgar-cancelados`), que e o caminho exercitado pelos
- * testes. A exigencia de cron esta registrada em docs/PENDENCIAS.md.
+ * testes.
  */
 Schedule::command('eventos:expurgar-cancelados')
     ->daily()

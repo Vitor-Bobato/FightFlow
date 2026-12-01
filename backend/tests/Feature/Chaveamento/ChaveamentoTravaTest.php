@@ -282,8 +282,8 @@ class ChaveamentoTravaTest extends ChaveamentoTestCase
      * Este é o único teste do arquivo que alterna de usuário entre chamadas
      * HTTP, então usa `actingAs` em vez do cabeçalho com token. O guard cacheia
      * o usuário resolvido na primeira chamada e não revalida o token nas
-     * seguintes (GOTCHAS, armadilha 11); `actingAs` define o usuário de forma
-     * explícita e por isso atravessa esse cache.
+     * seguintes; `actingAs` define o usuário de forma explícita e por isso
+     * atravessa esse cache.
      */
     public function test_depois_de_reabrir_o_atleta_de_ultima_hora_se_inscreve_pelo_caminho_normal(): void
     {

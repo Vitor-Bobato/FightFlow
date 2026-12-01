@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Sprint 9 — jornadas que atravessam as capacidades novas (divulgação, trava,
+ * Jornadas que atravessam as capacidades novas (divulgação, trava,
  * edição de luta, expurgo) e os caminhos menos percorridos pela suíte.
  *
  * O alvo aqui são costuras que um teste de requisito isolado não alcança: o
@@ -22,7 +22,7 @@ use Tests\TestCase;
  * junto a história de quem lutou em outro.
  *
  * Como em `JornadaDoAtletaTest`, tudo por HTTP e com `actingAs`, porque a
- * jornada alterna de usuário (GOTCHAS, armadilha 11).
+ * jornada alterna de usuário.
  */
 class JornadaDoOrganizadorTest extends TestCase
 {

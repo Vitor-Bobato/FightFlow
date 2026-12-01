@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Sprint 9 — jornada de ponta a ponta, atravessando requisitos.
+ * Jornada de ponta a ponta, atravessando requisitos.
  *
  * A suíte cobre cada requisito isolado. O que nenhum teste cobria até aqui é a
  * **costura**: o dado que nasce no cadastro (RF01) virar inscrição (RF07), a
@@ -27,7 +27,7 @@ use Tests\TestCase;
  *
  * **Por que `actingAs` e não cabeçalho com token:** a jornada alterna de usuário
  * o tempo todo, e o guard do Sanctum cacheia o usuário resolvido na primeira
- * chamada HTTP sem revalidar o token nas seguintes (GOTCHAS, armadilha 11).
+ * chamada HTTP sem revalidar o token nas seguintes.
  * `actingAs` define o usuário explicitamente e por isso atravessa esse cache.
  */
 class JornadaDoAtletaTest extends TestCase

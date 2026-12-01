@@ -277,8 +277,8 @@ class BenchmarkMatchmaking extends Command
             'chaveamento_erro' => null,
         ]);
 
-        // O cache do cartel dura o processo, e este comando roda muitas vezes
-        // em sequência (GOTCHAS, armadilha 24).
+        // O cache do cartel dura o processo inteiro, e este comando roda muitas
+        // vezes em sequência: sem limpar, uma rodada herdaria o cartel da outra.
         CartelDoPerfil::esquecer();
     }
 

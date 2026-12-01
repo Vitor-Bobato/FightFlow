@@ -83,10 +83,10 @@ class LutaController extends Controller
     }
 
     /**
-     * Edição completa de uma luta já estabelecida (decisão do Vitor em
-     * 2026-10-05). Resolve o imprevisto de véspera — lesão, desistência, atleta
-     * de última hora — sem obrigar a refazer o pareamento inteiro. Com o
-     * chaveamento travado é preciso destravar antes: travado é congelado.
+     * Edição completa de uma luta já estabelecida. Resolve o imprevisto de
+     * véspera — lesão, desistência, atleta de última hora — sem obrigar a
+     * refazer o pareamento inteiro. Com o chaveamento travado é preciso
+     * destravar antes: travado é congelado.
      *
      * A luta editada passa a valer como decisão manual do organizador, e não
      * mais como saída do algoritmo. Isso é honesto e é o que a protege: o Job

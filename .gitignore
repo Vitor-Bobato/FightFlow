@@ -20,7 +20,7 @@ matchmaking/**/__pycache__/
 matchmaking/**/*.pyc
 matchmaking/.pytest_cache/
 
-# Documentação viva (mantida fora do histórico do repositório, por decisão do Vitor)
+# Documentação de trabalho, mantida fora do repositório
 docs/
 CLAUDE.md
 SYNC-PENDENTE.md

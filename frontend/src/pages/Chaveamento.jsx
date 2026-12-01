@@ -248,7 +248,7 @@ export default function Chaveamento() {
     setReabrindo(true)
     try {
       // O input datetime-local devolve hora local sem fuso; converter na ida
-      // é o que evita o deslocamento de 3 horas (GOTCHAS, armadilha 23).
+      // é o que evita o deslocamento de 3 horas.
       const res = await api.reabrirInscricoes(id, inputLocalParaIso(novaDataFim), token)
       setResultado((r) => ({ ...r, ...res }))
       setReabrirAberto(false)
