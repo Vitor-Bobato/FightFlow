@@ -22,10 +22,10 @@ O pareamento agrupa os inscritos por modalidade e categoria de peso, que já sep
 ## Arquitetura
 
 ```mermaid
-flowchart LR
+flowchart TD
     F["Frontend<br/>React + Vite"] -- "HTTP / JSON" --> A["API<br/>Laravel + Sanctum"]
-    A --> D[("PostgreSQL")]
     A -- "enfileira o pareamento" --> R[("Redis")]
+    A -- "lê e grava" --> D[("PostgreSQL")]
     R --> W["Worker da fila"]
     W -- "JSON por stdin e stdout" --> P["Pareamento<br/>Python + networkx"]
     W -- "grava lutas e lista de espera" --> D
