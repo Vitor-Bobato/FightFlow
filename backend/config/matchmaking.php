@@ -2,7 +2,7 @@
 
 return [
 
-    // Executável Python do microsserviço de matchmaking. No dev é a venv em
+    // Executável Python do serviço de pareamento. No dev é a venv em
     // matchmaking/venv. Em outro ambiente, aponte MATCHMAKING_PYTHON_BIN para o
     // Python certo (ex.: matchmaking/venv/bin/python no Linux).
     'python_bin' => env(

@@ -1,17 +1,20 @@
 # Matchmaking (RF03)
 
-Microsserviço isolado que faz só a matemática do pareamento de lutas de um
-evento. Não tem banco, não tem HTTP, não guarda estado. Recebe a lista de
-inscrições e devolve os pares sugeridos mais a lista de espera.
+Serviço isolado que faz só a matemática do pareamento de lutas de um evento.
+Não tem banco, não tem HTTP, não guarda estado. Recebe a lista de inscrições e
+devolve os pares sugeridos mais a lista de espera.
 
-A integração com a fila Redis e o Laravel é do Sprint 6. Aqui é o núcleo.
+O Laravel o executa a partir do worker da fila, como um processo separado
+(`python -m pareamento`), passando as inscrições em JSON pela entrada padrão e
+lendo o resultado da saída padrão. Gravar as lutas e a lista de espera no banco
+é trabalho do Laravel; aqui fica só o núcleo.
 
 ## Ambiente
 
 ```bash
 cd matchmaking
-python -m venv venv            # já existe no repositório
-venv\Scripts\activate          # Windows
+python -m venv venv
+venv\Scripts\activate          # Linux e macOS: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -44,7 +47,7 @@ casada**, sempre montada à mão pelo organizador, nunca sugerida aqui.
 
 ## Uso
 
-Como módulo (é assim que o Sprint 6 vai chamar):
+Como módulo:
 
 ```python
 from pareamento.motor import parear
@@ -58,7 +61,7 @@ resultado.lutas          # [Luta(inscricao_a=1, inscricao_b=2, ..., diferenca_ca
 resultado.lista_espera   # []
 ```
 
-Pela linha de comando (verificação manual):
+Pela linha de comando, que é o caminho usado pelo Laravel:
 
 ```bash
 python -m pareamento < payload.json
@@ -82,8 +85,9 @@ a próxima, com o instante de entrada, tenta re-parear quando a composição mud
 que recebe o "agora" por parâmetro, sem relógio nem agendador) e emite um
 relatório para o organizador (`relatorio`).
 
-Persistência dessa fila no Redis e o gatilho de quando re-parear (inclusive se
-um cancelamento dispara re-pareamento automático) são do Sprint 6.
+A integração com o Laravel não usa esta classe. Lá, a lista de espera devolvida
+por `parear()` é gravada no PostgreSQL, e uma nova rodada acontece quando o
+organizador refaz o chaveamento.
 
 ## Testes
 
