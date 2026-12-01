@@ -39,6 +39,30 @@
   margin-bottom: var(--ff-e12);
 }
 
+.mi-inscricoes + .mi-inscricoes {
+  margin-top: var(--ff-e12);
+}
+
+/* Filtro por atleta. O .ff-seg não quebra linha, então com nomes longos a
+   faixa rola na horizontal no celular em vez de empurrar a página. */
+.mi-filtro {
+  margin-bottom: var(--ff-e4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.mi-filtro .ff-seg {
+  min-width: max-content;
+}
+
+@media (max-width: 640px) {
+  .mi-filtro .ff-seg > * {
+    padding: 12px 14px;
+  }
+}
+
 /* cartão de atleta vinculado: nome, placa do cartel e o caminho para o perfil */
 .mi-atleta {
   display: flex;

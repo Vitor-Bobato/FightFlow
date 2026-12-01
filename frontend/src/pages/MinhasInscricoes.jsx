@@ -17,6 +17,63 @@ const SELO_INSCRICAO = {
 // existe apenas para competidor e competidor + responsável.
 const TIPOS_QUE_COMPETEM = ['competidor', 'competidor_responsavel']
 const TIPOS_COM_ATLETAS = ['responsavel', 'competidor_responsavel']
+const TODOS = 'todos'
+
+function CartaoInscricao({ inscricao, userId, onCancelar }) {
+  const canceladaPeloOrganizador =
+    inscricao.status === 'cancelada' &&
+    inscricao.cancelada_por_id &&
+    inscricao.cancelada_por_id === inscricao.evento?.organizador_id
+  const ehDoProprioAtleta = inscricao.atleta_id === userId
+  const selo = SELO_INSCRICAO[inscricao.status]
+  // depois do evento a inscrição vira registro e não se cancela mais
+  const encerrado = Boolean(inscricao.evento?.ja_ocorreu)
+
+  return (
+    <article className={`ff-card mi-card${canceladaPeloOrganizador ? ' mi-card--organizador' : ''}`}>
+      <div className="mi-card-corpo">
+        <div className="mi-card-selos">
+          {selo && <span className={selo.classe}>{selo.rotulo}</span>}
+          {encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
+        </div>
+        <h3>{inscricao.evento?.nome}</h3>
+        <div className="mi-meta">
+          {!ehDoProprioAtleta && inscricao.atleta && <span>Atleta: {inscricao.atleta.name}</span>}
+          <span>Modalidade: {inscricao.modalidade?.nome}</span>
+          <span>Categoria: {inscricao.categoria_peso?.nome}</span>
+          <span>Data do evento: {formatarData(inscricao.evento?.data_inicio)}</span>
+          <span>Inscrição feita em: {formatarDataHora(inscricao.data_inscricao)}</span>
+        </div>
+
+        {inscricao.status === 'pendente' && (
+          <p className="mi-nota">Aguardando o organizador confirmar o pagamento.</p>
+        )}
+
+        {canceladaPeloOrganizador && (
+          <blockquote className="mi-citacao">
+            <span className="mi-citacao-quem">O organizador cancelou esta inscrição.</span>
+            {inscricao.motivo_cancelamento ? `“${inscricao.motivo_cancelamento}”` : 'Sem motivo informado.'}
+          </blockquote>
+        )}
+
+        {inscricao.status === 'cancelada' && !canceladaPeloOrganizador && (
+          <div className="mi-aviso">
+            Cancelada por {inscricao.cancelada_por?.name || 'você'}.
+            {inscricao.motivo_cancelamento && ` Motivo: ${inscricao.motivo_cancelamento}`}
+          </div>
+        )}
+      </div>
+
+      {inscricao.status !== 'cancelada' && !encerrado && (
+        <div className="mi-acoes">
+          <button type="button" className="ff-btn ff-btn--perigo" onClick={() => onCancelar(inscricao)}>
+            Cancelar inscrição
+          </button>
+        </div>
+      )}
+    </article>
+  )
+}
 
 export default function MinhasInscricoes() {
   const { user, token } = useAuth()
@@ -31,9 +88,21 @@ export default function MinhasInscricoes() {
   const [erroPerfil, setErroPerfil] = useState('')
   const [atletas, setAtletas] = useState(null)
   const [erroAtletas, setErroAtletas] = useState('')
+  const [filtroAtleta, setFiltroAtleta] = useState(TODOS)
 
   const compete = TIPOS_QUE_COMPETEM.includes(user?.tipo_conta)
   const temAtletas = TIPOS_COM_ATLETAS.includes(user?.tipo_conta)
+  const mostrarProprias = compete || !temAtletas
+  const listaPronta = !carregando && !erro
+  const proprias = inscricoes.filter((i) => i.atleta_id === user?.id)
+  const dosAtletas = inscricoes.filter((i) => i.atleta_id !== user?.id)
+  // As opções do filtro saem das inscrições, e não da lista de vinculados,
+  // para não esconder a inscrição de um atleta que deixou de estar vinculado.
+  const atletasInscritos = [
+    ...new Map(dosAtletas.map((i) => [String(i.atleta_id), i.atleta?.name ?? 'Atleta'])).entries(),
+  ].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'))
+  const filtradas =
+    filtroAtleta === TODOS ? dosAtletas : dosAtletas.filter((i) => String(i.atleta_id) === filtroAtleta)
 
   function carregar() {
     api
@@ -172,92 +241,84 @@ export default function MinhasInscricoes() {
         </section>
       )}
 
-      <div className="mi-secao-titulo">
-        <h2>Inscrições</h2>
-        <span className="ff-kicker">Eventos em que você está inscrito</span>
-      </div>
-
       {carregando && (
         <p className="mi-carregando">
           <span className="ff-spinner" aria-hidden="true" /> Carregando…
         </p>
       )}
       {erro && <div className="ff-erro">{erro}</div>}
-      {!carregando && !erro && inscricoes.length === 0 && (
-        <div className="ff-vazio">
-          <p>Você ainda não tem inscrições.</p>
-          <Link to="/mural" className="ff-btn ff-btn--primario">
-            Ver o mural
-          </Link>
-        </div>
+
+      {listaPronta && mostrarProprias && (
+        <section className="mi-inscricoes">
+          <div className="mi-secao-titulo">
+            <h2>Inscrições</h2>
+            <span className="ff-kicker">Eventos em que você está inscrito</span>
+          </div>
+
+          {proprias.length === 0 ? (
+            <div className="ff-vazio">
+              <p>Você ainda não tem inscrições.</p>
+              <Link to="/mural" className="ff-btn ff-btn--primario">
+                Ver o mural
+              </Link>
+            </div>
+          ) : (
+            <div className="mi-lista ff-grade">
+              {proprias.map((inscricao) => (
+                <CartaoInscricao key={inscricao.id} inscricao={inscricao} userId={user.id} onCancelar={setAlvo} />
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
-      <div className="mi-lista ff-grade">
-        {inscricoes.map((inscricao) => {
-          const canceladaPeloOrganizador =
-            inscricao.status === 'cancelada' &&
-            inscricao.cancelada_por_id &&
-            inscricao.cancelada_por_id === inscricao.evento?.organizador_id
-          const ehDoProprioAtleta = inscricao.atleta_id === user.id
-          const selo = SELO_INSCRICAO[inscricao.status]
-          // depois do evento a inscrição vira registro e não se cancela mais
-          const encerrado = Boolean(inscricao.evento?.ja_ocorreu)
+      {listaPronta && temAtletas && (
+        <section className="mi-inscricoes">
+          <div className="mi-secao-titulo">
+            <h2>Inscrições dos meus atletas</h2>
+            <span className="ff-kicker">Eventos em que os atletas vinculados a você estão inscritos</span>
+          </div>
 
-          return (
-            <article
-              className={`ff-card mi-card${canceladaPeloOrganizador ? ' mi-card--organizador' : ''}`}
-              key={inscricao.id}
-            >
-              <div className="mi-card-corpo">
-                <div className="mi-card-selos">
-                  {selo && <span className={selo.classe}>{selo.rotulo}</span>}
-                  {encerrado && <span className="ff-selo ff-selo--encerrado">Encerrado</span>}
-                </div>
-                <h3>{inscricao.evento?.nome}</h3>
-                <div className="mi-meta">
-                  {!ehDoProprioAtleta && inscricao.atleta && <span>Atleta: {inscricao.atleta.name}</span>}
-                  <span>Modalidade: {inscricao.modalidade?.nome}</span>
-                  <span>Categoria: {inscricao.categoria_peso?.nome}</span>
-                  <span>Data do evento: {formatarData(inscricao.evento?.data_inicio)}</span>
-                  <span>Inscrição feita em: {formatarDataHora(inscricao.data_inscricao)}</span>
-                </div>
-
-                {inscricao.status === 'pendente' && (
-                  <p className="mi-nota">Aguardando o organizador confirmar o pagamento.</p>
-                )}
-
-                {canceladaPeloOrganizador && (
-                  <blockquote className="mi-citacao">
-                    <span className="mi-citacao-quem">O organizador cancelou esta inscrição.</span>
-                    {inscricao.motivo_cancelamento
-                      ? `“${inscricao.motivo_cancelamento}”`
-                      : 'Sem motivo informado.'}
-                  </blockquote>
-                )}
-
-                {inscricao.status === 'cancelada' && !canceladaPeloOrganizador && (
-                  <div className="mi-aviso">
-                    Cancelada por {inscricao.cancelada_por?.name || 'você'}.
-                    {inscricao.motivo_cancelamento && ` Motivo: ${inscricao.motivo_cancelamento}`}
-                  </div>
-                )}
-              </div>
-
-              {inscricao.status !== 'cancelada' && !encerrado && (
-                <div className="mi-acoes">
+          {atletasInscritos.length > 1 && (
+            <div className="mi-filtro">
+              <div className="ff-seg" role="group" aria-label="Mostrar as inscrições de">
+                <button
+                  type="button"
+                  aria-pressed={filtroAtleta === TODOS}
+                  onClick={() => setFiltroAtleta(TODOS)}
+                >
+                  Todos
+                </button>
+                {atletasInscritos.map(([id, nome]) => (
                   <button
+                    key={id}
                     type="button"
-                    className="ff-btn ff-btn--perigo"
-                    onClick={() => setAlvo(inscricao)}
+                    aria-pressed={filtroAtleta === id}
+                    onClick={() => setFiltroAtleta(id)}
                   >
-                    Cancelar inscrição
+                    {nome}
                   </button>
-                </div>
-              )}
-            </article>
-          )
-        })}
-      </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {dosAtletas.length === 0 ? (
+            <div className="ff-vazio">
+              <p>Nenhum dos seus atletas tem inscrição ainda.</p>
+              <Link to="/mural" className="ff-btn ff-btn--primario">
+                Ver o mural
+              </Link>
+            </div>
+          ) : (
+            <div className="mi-lista ff-grade">
+              {filtradas.map((inscricao) => (
+                <CartaoInscricao key={inscricao.id} inscricao={inscricao} userId={user.id} onCancelar={setAlvo} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {compete && (
         <section className="mi-historico">
